@@ -45,11 +45,9 @@
 
 package org.visnow.vn.lib.basic.mappers.TimeGraphs;
 
-import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.geometries.parameters.FontParams;
-import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData.NormalizationMode;

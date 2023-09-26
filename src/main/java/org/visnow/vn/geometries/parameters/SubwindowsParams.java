@@ -60,24 +60,31 @@ public class SubwindowsParams
     public enum AreaPosition {ABSOLUTE, RELATED, AT_POINT}
     public enum Status       
     {
-        INACTIVE(     new Color(120, 120, 120)), 
-        MODULE_ACTIVE(new Color( 60, 90,  185)), 
-        ACTIVE(       new Color(  0, 60,  250));
+        INACTIVE(     new Color(120, 120, 120), new Color(40, 40,  40)), 
+        ACTIVE(       new Color( 40,  40, 255), new Color(0,   0, 127)), 
+        MODULE_ACTIVE(new Color( 64,  64, 192), new Color(22,   22,  64));
         
         private final Color baseColor;
+        private final Color gradientColor;
 
-        private Status(Color color)
+        private Status(Color baseColor, Color gradientColor)
         {
-            this.baseColor = color;
-        }        
+            this.baseColor = baseColor;
+            this.gradientColor = gradientColor;
+        }
 
         public Color getBaseColor()
         {
             return baseColor;
         }
+
+        public Color getGradientColor()
+        {
+            return gradientColor;
+        }
     }
     
-    private int     windowWidth = 1000, windowHeight = 1000;
+    private GlobalSubwindowsParams globalParams = new GlobalSubwindowsParams();
     
     private float[] relativeAreaDims = {.2f, .15f};  
     private float[] relativeOffset   = {.03f, .02f};
@@ -94,7 +101,6 @@ public class SubwindowsParams
     private boolean fillArea  = true;
     private boolean drawTopBar  = true;
     
-    private Color   windowBgrColor =  Color.BLACK;
     private Color   userBgrColor =    Color.BLACK;
     private boolean autoBgr = true;
     private float   bgrOpacity = .5f;
@@ -115,63 +121,57 @@ public class SubwindowsParams
     {
         titleComponent.addChangeListener(evt -> fireStateChanged());
     }
+
+    public GlobalSubwindowsParams getGlobalParams()
+    {
+        return globalParams;
+    }
+
+    public void setGlobalParams(GlobalSubwindowsParams globalParams)
+    {
+        this.globalParams = globalParams;
+    }
     
     /**
      * 
-     * @param windowWidth       3D display width (in pixels)
-     * @param windowHeight      3D display height (in pixels)
      * @param relativeAreaDims  content area dimensions relative to window dimensions (tentative, subject to content modifications)
      * @param relativeOffset    content offset from the point 3D current image relative to window dimensions   
      * @param fontSize          font size relative to window height
      */
-    public final void updateParams(int windowWidth, int windowHeight, 
-                                   float[] relativeAreaDims, 
+    public final void updateParams(float[] relativeAreaDims, 
                                    float[] relativeOffset, 
                                    float fontSize)
     {
         this.relativeAreaDims = relativeAreaDims;
         this.relativeOffset = relativeOffset;
         relativeFontHeight =  fontSize;
-        setWindowDimensions(windowWidth, windowHeight);
         updateFontRelatedParams();
         fireStateChanged();
     }
 
     /**
      * 
-     * @param windowWidth       3D display width (in pixels)
-     * @param windowHeight      3D display height (in pixels)
      * @param relativeAreaDims  content area dimensions relative to window dimensions (tentative, subject to content modifications)
      * @param relativeOffset    content offset from the point 3D current image relative to window dimensions   
      * @param fontSize          font size relative to window height
      */
-    public SubwindowsParams(int windowWidth, int windowHeight, 
-                  float[] relativeAreaDims, 
-                  float[] relativeOffset, 
-                  float fontSize)
+    public SubwindowsParams(float[] relativeAreaDims, 
+                            float[] relativeOffset, 
+                            float fontSize)
     {
         this();
-        updateParams(windowWidth, windowHeight, 
-                     relativeAreaDims, relativeOffset, 
+        updateParams(relativeAreaDims, relativeOffset, 
                      fontSize);
     }
     
     private void updateFontRelatedParams()
     {
-        fontHeight =     (int)Math.max(6, windowHeight * relativeFontHeight);
+        fontHeight =     (int)Math.max(6, globalParams.getWindowHeight() * relativeFontHeight);
         textLineHeight = (int)(1.2 * fontHeight);
         topBarHeight =   (int)(1.6 * fontHeight);
         textHeight =     topBarHeight + textLength * textLineHeight;
     }
     
-    
-    public final void setWindowDimensions(int w, int h)
-    {
-        windowWidth =    w;
-        windowHeight =   h;
-        updateFontRelatedParams();
-        fireStateChanged();
-    }
     
     public final void setRelativeFontHeight(float relativeFontHeight)
     {
@@ -196,15 +196,15 @@ public class SubwindowsParams
         this.relativePosition = relativePosition;
         fireStateChanged(); 
     }
-
+    
     public int getWindowWidth()
     {
-        return windowWidth;
+        return globalParams.getWindowWidth();
     }
-
+    
     public int getWindowHeight()
     {
-        return windowHeight;
+        return globalParams.getWindowHeight();
     }
     
     public int getFontHeight()
@@ -316,20 +316,15 @@ public class SubwindowsParams
         fireStateChanged();
     }
 
-    public void setWindowBgrColor(Color windowBgrColor)
-    {
-        this.windowBgrColor = windowBgrColor;
-        fireStateChanged();
-    }
     
     public Color getOpaqueBgrColor()
     {
-        return autoBgr ? windowBgrColor : userBgrColor;
+        return autoBgr ? globalParams.getWindowBgrColor() : userBgrColor;
     }
     
     public Color getBgrColor()
     {
-        Color bgrColor = autoBgr ? windowBgrColor : userBgrColor;
+        Color bgrColor = autoBgr ? globalParams.getWindowBgrColor() : userBgrColor;
         float[] colCmp = new float[4];
         bgrColor.getComponents(colCmp);
         return new Color(colCmp[0], colCmp[1], colCmp[2], bgrOpacity);

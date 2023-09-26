@@ -48,6 +48,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Shape;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.parameters.SubwindowsParams;
@@ -187,30 +188,28 @@ public class TimeGraphContent  extends Content
     @Override
     public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
     {
-        System.out.println("drawing");
-//        boolean darkBgr = isDark(params.getBgrColor());
-//        ix = (int)(ix - areaX - leftMargin);
-////        float x = ix / graphTransformMatrix[0][0];
-//        iy = (int)(iy - areaY);
-//        if (ix  < 0 || ix > width - leftMargin || iy < 0 || iy > height) 
-//            return;
-//        
-//        int index = Math.max(0,Math.min(Math.abs(java.util.Arrays.binarySearch(args, x)), args.length - 1));
-//        Shape clip = gr.getClip();
-//        this.gr.setClip(null);
-//        for (int i = 0, posY = iy + fontHeight + 3; i < dynamicValues.length; i++) 
-//            if (dynamicModes[i].isDisplayed()) { 
-//                this.gr.setColor(dynamicModes[i].getColor(darkBgr));
-//                int l  = Math.min(20, dynamicModes[i].name.length());
-//                String s = String.format("%20s " + dynamicModes[i].getFormat() + " " + dynamicModes[i].unit, 
-//                                            dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
-//                this.gr.drawLine(0, 0, ix, posY);
-//                this.gr.drawString(s, ix + 5, posY);
-//                
-//                posY += fontHeight + 3;
-//            }
-//        this.gr.setColor(fgrColor);
-//        this.gr.setClip(clip);
+        boolean darkBgr = isDark(params.getBgrColor());
+        if (ix  < 0 || ix > width - leftMargin || iy < 0 || iy > height) 
+            return;
+        float x = ix * (data.getTMax() - data.getTMin()) / (float)width;
+        int index = Math.max(0,Math.min(Math.abs(java.util.Arrays.binarySearch(args, x)), args.length - 1));
+        Shape clip = gr.getClip();
+        this.gr.setClip(null);
+        gr.setColor(fgrColor);
+        gr.setStroke(new BasicStroke(2));
+        this.gr.drawLine(ix, 0, ix, height);
+        for (int i = 0, posY = iy + fontHeight + 3; i < dynamicValues.length; i++) 
+            if (dynamicModes[i].isDisplayed()) { 
+                this.gr.setColor(dynamicModes[i].getColor(darkBgr));
+                int l  = Math.min(20, dynamicModes[i].name.length());
+                String s = String.format("%20s " + dynamicModes[i].getFormat() + " " +   dynamicModes[i].unit, 
+                                                   dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
+                this.gr.drawString(s, ix + 5, posY);
+                
+                posY += fontHeight + 3;
+            }
+        this.gr.setColor(fgrColor);
+        this.gr.setClip(clip);
     }
     
     private int getLegentItemLength(float[] thrs, String format)
@@ -356,7 +355,6 @@ public class TimeGraphContent  extends Content
             float[] p = new float[] {ix, iy};
             float[] q = new float[2];
             currentInverseTransform.transform(p, 0, q, 0, 1);
-            System.out.printf("%4d %4d %8.3f %8.3f", ix, iy, q[0], q[1]);
             popup = new Popup(true, ix, iy);
             return true;
         }

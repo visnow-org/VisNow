@@ -408,21 +408,19 @@ public class GeometryObject implements GeometryParent, Comparable
         geometryObj.removeChild(node);
     }
 
-   @Override
-   public synchronized boolean removeChild(GeometryObject child)
-   {
-      boolean success = true;
-      child.consumeRenderingWindowInfo(renderingWindow, SCENE_TREE_ABOUT_TO_REMOVE);
-      try
-      {
-         geomChildren.remove(child);
-         geometryObj.removeChild(child.getGeometryObj());
-      } catch (Exception e)
-      {
-      }
-      updateExtents();
-      return success;
-   }
+    @Override
+    public synchronized boolean removeChild(GeometryObject child)
+    {
+        boolean success = true;
+        child.consumeRenderingWindowInfo(renderingWindow, SCENE_TREE_ABOUT_TO_REMOVE);
+        try {
+            geomChildren.remove(child);
+            geometryObj.removeChild(child.getGeometryObj());
+        } catch (Exception e) {
+        }
+        updateExtents();
+        return success;
+    }
 
     public boolean isAncestor(GeometryObject obj)
     {

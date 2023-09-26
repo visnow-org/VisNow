@@ -48,6 +48,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.objects.Geometry2D;
+import org.visnow.vn.geometries.parameters.GlobalSubwindowsParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import static org.visnow.vn.geometries.parameters.SubwindowsParams.Status;
 import static org.visnow.vn.geometries.parameters.SubwindowsParams.AreaPosition;
@@ -70,6 +71,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         int size = -1;
         boolean active = false;
         abstract void action();
+        
         void setActive(boolean active)
         {
             this.active = active;
@@ -124,19 +126,17 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     {
         if (!(obj instanceof CanvasSubWindow))
             return -1;
-        float depth = ((CanvasSubWindow)obj).depth;
-        return depth > depth ? -1:
-               depth < depth ? 1:
+        CanvasSubWindow w = (CanvasSubWindow)obj;
+        return w.depth > this.depth || w.status ==    Status.ACTIVE ? 1:
+               w.depth < this.depth || this.status == Status.ACTIVE ? -1:
                0;
     }
     
-    
-    private Button[] topBarButtons;
-    
     protected final MultiWindows parent;
     protected SubwindowsParams params;
+    protected GlobalSubwindowsParams globalParams;
     protected final Content content;
-    protected Status status = Status.ACTIVE;
+    protected Status status = Status.MODULE_ACTIVE;
     
     protected J3DGraphics2D gr;
     
@@ -154,9 +154,13 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     protected int[]   position =         {0, 0};
     protected int[]   preDragPosition =  {0, 0};
     
-    protected int barHeight = 16;
+    protected int     barHeight = 16;
+    
+    private Button[]  topBarButtons;
+    protected float   titleLimit = 1;
+            
     protected boolean mirror = false;
-    protected int nRot = 0;
+    protected int     nRot = 0;
                         
     protected AreaPosition originalAreaPosition = AreaPosition.ABSOLUTE;
     protected AreaPosition areaPosition =         AreaPosition.ABSOLUTE;
@@ -209,7 +213,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         System.arraycopy(params.getRelativeOffset(), 0, this.relativeOffset, 0, 2);
         this.point3d = Arrays.copyOf(point3d, 3);
         originalAreaPosition = areaPosition = AreaPosition.AT_POINT;
-        if (content.transformable)
+        if (content.transformable) {
             topBarButtons = new Button[] {
                 new Button("x", "x", 1.1f, 1) {
                     @Override
@@ -251,7 +255,9 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                     }
                 }
             };
-        else 
+            titleLimit = 5.5f;
+        }
+        else {
             topBarButtons = new Button[] {
                 new Button("x", "x", 1.1f, 1) {
                     @Override
@@ -278,9 +284,9 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                     }
                 }
             };
+            titleLimit = 3;
+        }
     }
-    
-    
     
     public CanvasSubWindow(MultiWindows parent, Content content, int index, float[] point3d)
     {
@@ -309,8 +315,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
             relativePosition[i] = (float)position[i] / canvasDims[i];
         originalAreaPosition = areaPosition = AreaPosition.ABSOLUTE;
         
-        
-        if (content.transformable)
+        if (content.transformable) {
             topBarButtons = new Button[] {
                 new Button("x", "x", .9f, 1) {
                     @Override
@@ -339,7 +344,9 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                     }
                 }
             };
-        else 
+            titleLimit = 3.5f;
+        }
+        else {
             topBarButtons = new Button[] {
                 new Button("x", "x", .9f, 1) {
                     @Override
@@ -349,6 +356,8 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                     }
                 }
             };
+            titleLimit = 1;
+        }
     }
     
     private void updateParams()
@@ -457,8 +466,8 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         // top bar
         if (params.isDrawTopBar()) {
             Color col = gr.getColor();
-            gr.setPaint(new GradientPaint(0, py - barHeight, new Color(0,  0, 192),
-                                          0, py,             new Color(0,  0, 64)));
+            gr.setPaint(new GradientPaint(0, py - barHeight, status.getBaseColor(),
+                                          0, py,             status.getGradientColor()));
             gr.setComposite(makeComposite((1 + params.getBgrOpacity()) / 2));
             gr.fillRect(px, py - barHeight, effectiveContentWidth, barHeight);
             gr.setPaint(col);
@@ -467,7 +476,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                 topBarButtons[i].draw(gr);
             // window title
             if (title != null && !title.isEmpty()) {
-//                gr.setClip(px, py - barHeight, opSquareX - px, barHeight);
+                gr.setClip(px, py - barHeight, (int)(effectiveContentWidth - titleLimit * barHeight), barHeight);
                 gr.setColor(params.getFgrColor());
                 gr.drawString(title, px, py - (int)(.4 * params.getFontHeight()));
             }
@@ -525,6 +534,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         int rightEdge = effectiveContentWidth;
         if (iy < -barHeight || iy > 0 || ix < 0 || ix > rightEdge)      // y coordinate outside of the title bar
             return false;
+        status = Status.ACTIVE;
         for (Button topBarButton : topBarButtons) 
             if (topBarButton.click(ix, iy)) {
                 switch (nRot) {
@@ -592,6 +602,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         if (pr)  {
             dragging = true;
             storePosition();
+            status = Status.ACTIVE;
         }
         return pr;
     }
@@ -599,12 +610,13 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     public boolean lowerLeftCornerPressed(int[] p)
     {
         boolean pr =  !content.rigid &&
-                      position[0] < p[0] && p[0] < position[0] + 10 &&
-                      position[1] + effectiveContentHeight - 10 < p[1] && p[1] < position[1] + effectiveContentHeight;
+                      position[0] <= p[0]                               && p[0] <= position[0] + 10 &&
+                      position[1] + effectiveContentHeight - 10 <= p[1] && p[1] <= position[1] + effectiveContentHeight;
         if (pr) {
             lowLeftDragResizing = true;
             storePosition();
             System.arraycopy(areaDims, 0, preDragAreaDims, 0, 2);
+            status = Status.ACTIVE;
         }
         return pr;
     }
@@ -612,11 +624,12 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     public boolean lowerRightCornerPressed(int[] p)
     {
         boolean pr =  !content.rigid &&
-                      position[0] < p[0] + effectiveContentWidth - 0 && p[0] < position[0] + effectiveContentWidth &&
-                      position[1] + effectiveContentHeight - 10 < p[1] && p[1] < position[1] + effectiveContentHeight;
+                      position[0] + effectiveContentWidth  - 10 <= p[0] && p[0] <= position[0] + effectiveContentWidth &&
+                      position[1] + effectiveContentHeight - 10 <= p[1] && p[1] <= position[1] + effectiveContentHeight;
         if (pr) {
             System.arraycopy(areaDims, 0, preDragAreaDims, 0, 2);
             lowRightDragResizing = true;
+            status = Status.ACTIVE;
         }
         return pr;
     }
@@ -664,7 +677,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     
     public void prepare3DLocation(LocalToWindow ltw)
     {
-        depth = areaPosition == AreaPosition.ABSOLUTE ? 10000 : ltw.transformPt(point3d, point);
+        depth = areaPosition == AreaPosition.AT_POINT ? ltw.transformPt(point3d, point) : 10000;
     }
 
     @Override
@@ -714,10 +727,10 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                 gr.fillRect(position[0] + effectiveContentWidth - 10, position[1] + effectiveContentHeight - 10, 10, 10);
             }
         }
-        
     }
 
     private ChangeListener listener = null;
+    
     /**
      * Registers ChangeListener to receive events.
      * <p>
@@ -727,7 +740,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     {
         this.listener = listener;
     }
-
 
     /**
      * Notifies all registered listeners about the event.

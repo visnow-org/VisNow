@@ -33,12 +33,10 @@ package org.visnow.vn.lib.basic.mappers.PointProbe;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
-import javax.swing.event.ChangeEvent;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
-import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
@@ -48,7 +46,6 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickType;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
-import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindow;
 import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule.ModuleIdData;
@@ -63,8 +60,8 @@ import static org.visnow.vn.lib.basic.mappers.PointProbe.PointProbeShared.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModuleSubwindowCapable;
 import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphContent;
-import org.visnow.vn.lib.utils.events.MouseRestingEvent;
-import org.visnow.vn.lib.utils.events.MouseRestingListener;
+import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphLegendContent;
+import static ucar.unidata.util.Format.i;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -82,7 +79,6 @@ public class PointProbe extends OutFieldVisualizationModuleSubwindowCapable
     private final SubwindowsParams graphParams;
     private FieldDisplayParams fieldDisplayParams;
     private final Set<String> usedAliases = new HashSet<>();
-    private StringDataArray titleData;
     private Pick3DEvent lastEvt = null;
     private boolean fromGUI = false;
     
@@ -90,7 +86,7 @@ public class PointProbe extends OutFieldVisualizationModuleSubwindowCapable
     
     public PointProbe()
     {
-        outObj = multiWindows;
+        super();
         fontParams = parameters.get(FONT_PARAMS);
         fontParams.setDecoration(FontParams.Decoration.NONE);
         fontParams.setPosition(FontParams.Position.N);
@@ -120,44 +116,11 @@ public class PointProbe extends OutFieldVisualizationModuleSubwindowCapable
                 parameters.set(CLEAR_PROBES, false);
                 coords.clear();
                 break;
-            case TITLE_DATA_STRING:
-                if (inField != null) {
-                    titleData = (StringDataArray)inField.getComponent(parameters.get(TITLE_DATA).getComponentName());
-                    multiWindows.setTitles(titleData.getRawArray().getData());
-                }
-                break;
             }
-            parameters.get(TITLE_DATA).addChangeListener(evt -> {
-                if (inField != null) {
-                    titleData = (StringDataArray)inField.getComponent(parameters.get(TITLE_DATA).getComponentName());
-                    multiWindows.setTitles(titleData.getRawArray().getData());
-                    multiWindows.refreshView();
-                }});
             multiWindows.refreshView();
         });
     }
     
-    @Override
-    public ColorListener getBackgroundColorListener()
-    {
-        return multiWindows.getBackgroundColorListener();
-    };
-    
-    protected MouseRestingListener toolTipListener = new MouseRestingListener()
-    {
-        @Override
-        public void mouseResting(MouseRestingEvent e)
-        {
-//            if (!isSelected() || multiGraphObj.getNGraphs() < 1)
-//                return;
-//            graphParams.setTooltipPosition(new int[]{e.getX(), e.getY()});
-        }
-        @Override
-        public void stateChanged(ChangeEvent e)
-        {
-        }
-    };
-
     @Override
     public Pick3DListener getPick3DListener() {
         return new Pick3DListener(PickType.POINT)
@@ -165,11 +128,13 @@ public class PointProbe extends OutFieldVisualizationModuleSubwindowCapable
             @Override
             public void handlePick3D(Pick3DEvent e)
             {   
+                if (inField == null)
+                    return;
                 TimeGraphData graphData;
-                if (isSelected() && e.getEvt().isShiftDown() && e != lastEvt) {
+                if (e.getEvt().isShiftDown() && e != lastEvt) {
                     lastEvt = e;
                     float[] x = new float[3];
-                    System.arraycopy(e.getPoint(), 0, x, 0, 3); // x will always be not-null
+                    System.arraycopy(e.getPoint(), 0, x, 0, 3); 
                     double d = Double.MAX_VALUE;
                     int s = 0;
                     if (inField.getTrueNSpace() == 2) {
@@ -199,9 +164,10 @@ public class PointProbe extends OutFieldVisualizationModuleSubwindowCapable
                         new TimeGraphContent(multiWindows.getParams(), multiWindows,
                                              graphData, fieldDisplayParams);
                     CanvasSubWindow currentWindow = 
-                    new CanvasSubWindow(multiWindows, currentWindowContent, multiWindows.size(), x);
-                    coords.add(x);
+                        new CanvasSubWindow(multiWindows, currentWindowContent, multiWindows.size(), x);
                     multiWindows.addCanvasSubWindow(currentWindow);
+                    coords.add(x);
+                    
                 }
             }
         };
@@ -255,8 +221,13 @@ public class PointProbe extends OutFieldVisualizationModuleSubwindowCapable
                 parameters.get(TITLE_DATA).setContainerSchema(inField.getSchema());
                 computeUI.updateField();
             }
-            
             multiWindows.clear();
+            TimeGraphLegendContent legendContent = 
+                    new TimeGraphLegendContent(multiWindows.getParams(), 
+                                               multiWindows, fieldDisplayParams);
+            CanvasSubWindow legendWindow = 
+                new CanvasSubWindow(multiWindows, legendContent, -1, "", -1, -20);
+            multiWindows.addCanvasSubWindow(legendWindow);
             return;
         }
         fromGUI = false;

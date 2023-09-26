@@ -46,14 +46,13 @@ import org.visnow.vn.gui.events.DoubleValueModificationListener;
 public class SubwindowPositioner extends javax.swing.JPanel implements Serializable
 {
 
-    private boolean adjusting = false;
 
     private final Vector<DoubleValueModificationListener> listeners = new Vector<>();
     private int xc, yc, xcl, ycl, x, y, xl, yl;
     private int swWidth, swHeight;
     
     
-    private Color bgrColor = Color.DARK_GRAY;
+    private Color bgrColor = Color.LIGHT_GRAY;
     private Color fgrColor = Color.BLUE;
     private Color winColor = Color.GRAY;
     
@@ -115,13 +114,11 @@ public class SubwindowPositioner extends javax.swing.JPanel implements Serializa
 
     private void formMouseReleased(java.awt.event.MouseEvent evt)//GEN-FIRST:event_formMouseReleased
     {//GEN-HEADEREND:event_formMouseReleased
-        adjusting = false;
         fireDoubleValueModificationEvent();
     }//GEN-LAST:event_formMouseReleased
 
     private void formMousePressed(java.awt.event.MouseEvent evt)//GEN-FIRST:event_formMousePressed
     {//GEN-HEADEREND:event_formMousePressed
-        adjusting = true;
         xl = x = evt.getX();
         yl = y = getHeight() - evt.getY();
         xcl = xc;
@@ -135,7 +132,6 @@ public class SubwindowPositioner extends javax.swing.JPanel implements Serializa
         xc = xcl + x - xl;
         yc = ycl - y + yl;
         repaint();
-        adjusting = true;
     }//GEN-LAST:event_formMouseDragged
     
     

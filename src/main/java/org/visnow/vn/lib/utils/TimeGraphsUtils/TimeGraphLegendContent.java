@@ -76,13 +76,30 @@ public class TimeGraphLegendContent extends Content
     @Override
     public void prepare(J3DGraphics2D gr)
     {
+        FontMetrics fm = gr.getFontMetrics();
         nDisplayedData = 0;
+        int longestRow = 0;
         for (ComponentDisplayParams st : staticModes)
-            if (st.isDisplayed())
+            if (st.isDisplayed()) {
                 nDisplayedData += 1;
+                String s = (st.unit.isEmpty() || st.unit.equals("1")) ?
+                            "     " + st.name :
+                            "     " + st.name + "[" + st.unit + "]  ";
+                int rowLen = fm.stringWidth(s);
+                if (longestRow < rowLen)
+                    longestRow = rowLen;
+            }
         for (ComponentDisplayParams dyn : dynamicModes)
-            if (dyn.isDisplayed())
+            if (dyn.isDisplayed()) {
                 nDisplayedData += 1;
+                String s = (dyn.unit.isEmpty() || dyn.unit.equals("1")) ?
+                            "     " + dyn.name :
+                            "     " + dyn.name + "[" + dyn.unit + "]  ";
+                int rowLen = fm.stringWidth(s);
+                if (longestRow < rowLen)
+                    longestRow = rowLen;
+            }
+        width = 55 + longestRow;
     }
 
     @Override
@@ -94,7 +111,7 @@ public class TimeGraphLegendContent extends Content
     @Override
     public int getHeight()
     {
-        return (nDisplayedData + 1) * (fontHeight + 3) + 2;
+        return (nDisplayedData + 1) * (fontHeight + 3) + 5;
     }
 
     @Override
@@ -123,7 +140,6 @@ public class TimeGraphLegendContent extends Content
                     w = Math.max(w, fm.stringWidth("     " + mode.name + "[" + mode.unit + "]  "));
             }
 
-        int legendX = width - w - of;
         int currentY = fontHeight + 4;
         for (ComponentDisplayParams mode : dynamicModes)
             if (mode.isDisplayed()) {

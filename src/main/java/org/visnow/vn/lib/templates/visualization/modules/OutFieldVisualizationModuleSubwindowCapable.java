@@ -55,6 +55,7 @@ public abstract class OutFieldVisualizationModuleSubwindowCapable extends OutFie
     {
         outObj = multiWindows = new MultiWindows();
         outObj.setCreator(this);
+        multiWindows.setModuleCore(this);
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
         SwingInstancer.swingRunAndWait(() -> {
             ui = new FieldVisualizationGUI(true);
@@ -74,5 +75,11 @@ public abstract class OutFieldVisualizationModuleSubwindowCapable extends OutFie
             if (fieldGeometry != null && fieldGeometry instanceof RegularField3DGeometry)
                 ((RegularField3DGeometry) fieldGeometry).updateProjection(locToWin);
         };
+    }
+    
+    @Override
+    public void onSelectedChanged()
+    {
+        multiWindows.updataModuleSelectionStatus(isSelected());
     }
 }

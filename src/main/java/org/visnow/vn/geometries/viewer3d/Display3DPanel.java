@@ -42,6 +42,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.SortedSet;
+import java.util.Vector;
 import java.util.logging.Level;
 import javax.swing.JFrame;
 import org.jogamp.java3d.*;
@@ -78,6 +79,8 @@ import org.visnow.vn.geometries.viewer3d.MoviesManager.*;
 import org.visnow.vn.geometries.viewer3d.controls.SavedTransforms;
 import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
 import static org.visnow.vn.geometries.viewer3d.lights.EditableLight.LightType.*;
+import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
+import org.visnow.vn.geometries.viewer3d.subwindows.SubWindows;
 import org.visnow.vn.gui.events.ReplyingMouseListener;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
@@ -251,6 +254,8 @@ public final class Display3DPanel
     protected CheatSheet cheatSheet = new CheatSheet();
 
     protected ArrayList<Title> titles = null;
+    protected final SubWindows subwindows;
+    
     protected RenderingParams objectDisplayParams = new RenderingParams(this);
 
     protected boolean standardCenterPosition = true;
@@ -314,7 +319,7 @@ public final class Display3DPanel
     protected int timeToPopup = 5;
     protected boolean stereoActive = false;
     protected int transformedNode = TRANSFORMED_OBJECT;
-    private OpenBranchGroup myFogGroup = new OpenBranchGroup();
+    protected OpenBranchGroup myFogGroup = new OpenBranchGroup();
     protected Transform3D pickTransform = new Transform3D();
     protected float[][] rootExtents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
     protected float rootDim = 1;
@@ -646,6 +651,7 @@ public final class Display3DPanel
         backButton.addActionListener(evt ->   setView(StandardView.BACK_VIEW, fullReset));
         leftButton.addActionListener(evt ->   setView(StandardView.LEFT_VIEW, fullReset));
         rightButton.addActionListener(evt ->  setView(StandardView.RIGHT_VIEW, fullReset));
+        subwindows = new SubWindows(this);
     }
 
 
@@ -766,6 +772,7 @@ public final class Display3DPanel
     {
         this.application = application;
         pickObject.setApplication(application);
+        subwindows.setApplication(application);
     }
 
 
@@ -1748,7 +1755,11 @@ public final class Display3DPanel
         }
 
         try {
+            
+            subwindows.draw2D(vGraphics, ltw, w, h);
+            
             drawLocal2D(vGraphics, ltw, w, h);
+            
             rootObject.draw2D(vGraphics, ltw, w, h);            
             
             Font f = vGraphics.getFont();
@@ -1780,7 +1791,7 @@ public final class Display3DPanel
                 Font actualFont = new Font("Dialog", 0, 18);
                 vGraphics.setFont(actualFont);
                 vGraphics.setColor(Color.MAGENTA);
-                if(currentFPS >= 0.0 && !(new Float(currentFPS)).isInfinite() )
+                if(currentFPS >= 0 && currentFPS != Double.POSITIVE_INFINITY && currentFPS != Double.NEGATIVE_INFINITY)
                     vGraphics.drawString(String.format("FPS: %4.1f", currentFPS), 10, 10+actualFont.getSize());
                 else
                     vGraphics.drawString("FPS: n/a", 10, 10+actualFont.getSize());
@@ -1816,7 +1827,7 @@ public final class Display3DPanel
     {
         synchronized (this) {
             boolean wasRendererRunning = canvas.getCanvas3D().isRendererRunning();
-            if (rootObject.getChildren().contains(child))
+            if (child == null || rootObject.getChildren().contains(child))
                 return;
             if (wasRendererRunning)
                 canvas.stopRenderer();
@@ -1826,6 +1837,8 @@ public final class Display3DPanel
             child.setRenderingListener(renderListener);
             rootObject.addChild(child);
             addBgrColorListener(child.getBackgroundColorListener());
+            if (child instanceof MultiWindows) 
+                subwindows.registerSubWindows((MultiWindows)child);
             fireBgrColorChanged();
             updateExtents();
             if (wasRendererRunning) {
@@ -1839,7 +1852,9 @@ public final class Display3DPanel
     {
         synchronized (this) {
             boolean success = rootObject.removeChild(child);
-            if (success) {
+            if (success && child != null) {
+                if (child instanceof MultiWindows) 
+                    subwindows.unregisterSubWindows((MultiWindows)child);
                 child.setCurrentViewer(null);
                 child.setParentGeom(null);
             }
@@ -3031,7 +3046,7 @@ public final class Display3DPanel
     /**
      * Utility field holding list of MouseMotionListeners.
      */
-    private transient Set<MouseMotionListener> mouseMotionListenerList = new HashSet<>();
+    private transient Vector<MouseMotionListener> mouseMotionListenerList = new Vector<>();
 
     /**
      * Registers MouseListener to receive events.
