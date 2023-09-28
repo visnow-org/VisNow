@@ -35,6 +35,7 @@ import org.visnow.jscic.Field;
 import org.visnow.vn.datamaps.colormap1d.DefaultColorMap1D;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
+import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 
 /**
  *
@@ -68,6 +69,8 @@ public class DataMappedGeometryObject extends GeometryObject
     protected ByteLargeArray colors = null;
     protected DefaultColorMap1D colorMap = null;
     protected ColormapLegend colormapLegend = new ColormapLegend();
+    
+    protected MultiWindows multiWindows = null;
 
     /**
      * Transient place holder for all geometries created by the module - detached
@@ -144,4 +147,15 @@ public class DataMappedGeometryObject extends GeometryObject
     {
         return false;
     }
+
+    public MultiWindows getMultiWindows()
+    {
+        return multiWindows;
+    }
+
+    public void setMultiWindows(MultiWindows multiWindows)
+    {
+        this.multiWindows = multiWindows;
+    }
+    
 }

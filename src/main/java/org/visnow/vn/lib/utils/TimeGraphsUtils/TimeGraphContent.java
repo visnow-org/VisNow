@@ -46,6 +46,7 @@ package org.visnow.vn.lib.utils.TimeGraphsUtils;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
@@ -88,7 +89,6 @@ public class TimeGraphContent  extends Content
     private float[] valThresholds;
     private String  valFormat = "";
     
-    private double areaX = 0, areaY = 0, areaW = 200, areaH = 150;
     private int    fontHeight = 12, leftMargin = 0;
 
     private float physXMin = 0, physXMax = 10;
@@ -189,24 +189,25 @@ public class TimeGraphContent  extends Content
     public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
     {
         boolean darkBgr = isDark(params.getBgrColor());
-        if (ix  < 0 || ix > width - leftMargin || iy < 0 || iy > height) 
+        if (ix  < leftMargin || ix > width + leftMargin || iy < 0 || iy > height) 
             return;
-        float x = ix * (data.getTMax() - data.getTMin()) / (float)width;
+        float x = (ix - leftMargin) * (data.getTMax() - data.getTMin()) / (float)(width- leftMargin);
         int index = Math.max(0,Math.min(Math.abs(java.util.Arrays.binarySearch(args, x)), args.length - 1));
         Shape clip = gr.getClip();
         this.gr.setClip(null);
         gr.setColor(fgrColor);
         gr.setStroke(new BasicStroke(2));
         this.gr.drawLine(ix, 0, ix, height);
-        for (int i = 0, posY = iy + fontHeight + 3; i < dynamicValues.length; i++) 
+        int posY = iy + fontHeight + 3;
+        gr.drawString(String.format("t = %6.1f", x), ix + 5, posY);
+        for (int i = 0; i < dynamicValues.length; i++) 
             if (dynamicModes[i].isDisplayed()) { 
+                posY += fontHeight + 3;
                 this.gr.setColor(dynamicModes[i].getColor(darkBgr));
                 int l  = Math.min(20, dynamicModes[i].name.length());
                 String s = String.format("%20s " + dynamicModes[i].getFormat() + " " +   dynamicModes[i].unit, 
-                                                   dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
+                                          dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
                 this.gr.drawString(s, ix + 5, posY);
-                
-                posY += fontHeight + 3;
             }
         this.gr.setColor(fgrColor);
         this.gr.setClip(clip);
@@ -227,6 +228,8 @@ public class TimeGraphContent  extends Content
     public void prepare(J3DGraphics2D gr)
     {
         this.gr = gr;
+        fontHeight = params.getFontHeight();
+        gr.setFont(new Font(Font.MONOSPACED, fontHeight, Font.PLAIN));
         nDisplayedStaticData = 0;
         for (ComponentDisplayParams staticMode : staticModes)
             if (staticMode.isDisplayed()) 
@@ -234,7 +237,7 @@ public class TimeGraphContent  extends Content
         
         leftMargin = 0;
         if (data.getNDynamicData() > 0) {
-            valRange =      new Range(height / (2 * gr.getFont().getSize()), 
+            valRange =      new Range(height / (2 * fontHeight), 
                                       data.getValMinMax()[0], data.getValMinMax()[1]);
             valThresholds = valRange.getThresholds();
             valFormat =     valRange.getFormat();
@@ -258,11 +261,7 @@ public class TimeGraphContent  extends Content
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {
         this.gr = gr;
-        areaX = gr.getTransform().getTranslateX();
-        areaY = gr.getTransform().getTranslateY();
-        areaW = width;
-        areaH = height;
-        fontHeight = gr.getFont().getSize();
+        fontHeight = params.getFontHeight();
         if (data.getNDynamicData() > 0) {
             gr.setClip(new Rectangle(leftMargin,0, width,                 height));
             xyAffineTransforms(data.getTMin(),         data.getTMax(), 
@@ -352,9 +351,6 @@ public class TimeGraphContent  extends Content
     protected boolean resting(int ix, int iy)
     { 
         if (ix >= 0 && ix <= width && iy >= 0 && iy <= height) {
-            float[] p = new float[] {ix, iy};
-            float[] q = new float[2];
-            currentInverseTransform.transform(p, 0, q, 0, 1);
             popup = new Popup(true, ix, iy);
             return true;
         }

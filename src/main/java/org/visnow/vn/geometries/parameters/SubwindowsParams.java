@@ -167,7 +167,7 @@ public class SubwindowsParams
     private void updateFontRelatedParams()
     {
         fontHeight =     (int)Math.max(6, globalParams.getWindowHeight() * relativeFontHeight);
-        textLineHeight = (int)(1.2 * fontHeight);
+        textLineHeight = (int)(1.3 * fontHeight);
         topBarHeight =   (int)(1.6 * fontHeight);
         textHeight =     topBarHeight + textLength * textLineHeight;
     }

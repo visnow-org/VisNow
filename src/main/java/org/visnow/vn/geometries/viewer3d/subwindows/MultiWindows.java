@@ -34,20 +34,17 @@ package org.visnow.vn.geometries.viewer3d.subwindows;
 import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import java.util.HashSet;
 import java.util.Set;
-import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.engine.core.ModuleCore;
-import org.visnow.vn.geometries.events.ColorListener;
-import org.visnow.vn.geometries.events.ResizeListener;
 import org.visnow.vn.geometries.objects.DataMappedGeometryObject;
 import org.visnow.vn.geometries.objects.GeometryObject;
-import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 
 /**
  *
  * @author know
  */
-public class MultiWindows extends DataMappedGeometryObject
+public class MultiWindows
 {
+    protected DataMappedGeometryObject parent = null;
     protected SubwindowsParams params = new SubwindowsParams();
     protected Set<CanvasSubWindow> windows = new HashSet<>();
     protected CanvasSubWindow currentWindow = null;
@@ -55,9 +52,9 @@ public class MultiWindows extends DataMappedGeometryObject
     protected GeometryObject parentObj;
     private   ModuleCore moduleCore;
     
-    public MultiWindows()
+    public MultiWindows(DataMappedGeometryObject parent)
     {   
- 
+        this.parent = parent;
         params.addChangeListener(evt -> {
             if (params.isReset())
                reset();
@@ -84,17 +81,6 @@ public class MultiWindows extends DataMappedGeometryObject
         windows.clear();
     }
     
-    @Override
-    public ColorListener getBackgroundColorListener()
-    {
-        return backgroundColorListener;
-    }
-
-    public ResizeListener getResizeListener()
-    {
-        return resizeListener;
-    }
-
     public void addCanvasSubWindow(CanvasSubWindow w)
     {
         windows.add(w);
@@ -131,17 +117,6 @@ public class MultiWindows extends DataMappedGeometryObject
         refreshView();
     }
     
-    @Override
-    public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
-    {
-    }
-    
-    @Override
-    public boolean isEmpty()
-    {
-        return windows == null || windows.isEmpty();
-    }
-    
     public int size()
     {
         return windows.size();
@@ -149,7 +124,7 @@ public class MultiWindows extends DataMappedGeometryObject
     
     public void refreshView()
     {
-        if (getCurrentViewer() != null)
-            getCurrentViewer().refresh();
+        if (parent != null && parent.getCurrentViewer() != null)
+            parent.getCurrentViewer().refresh();
     }
 }

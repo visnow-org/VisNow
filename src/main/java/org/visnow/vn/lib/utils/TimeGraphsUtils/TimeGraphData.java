@@ -203,7 +203,7 @@ public class TimeGraphData
     {
         double exp = Math.log10(Math.max(Math.abs(currentExtents[cmp][0]), 
                                          Math.abs(currentExtents[cmp][1])));
-        int iexp = (int)(exp + 1000) - 1000;
+        int iexp = (int)Math.floor(exp);
         float normCoeff = (float)(Math.pow(10., iexp - 1));
         for (int j = 0; j < dynamicData[cmp].length; j++) 
            processedData[cmp][j] /= normCoeff; 

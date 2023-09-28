@@ -41,7 +41,10 @@ import java.awt.GradientPaint;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.Arrays;
+import javax.imageio.ImageIO;
 import javax.swing.JFrame;
 import javax.swing.JTextField;
 import javax.swing.event.ChangeEvent;
@@ -52,6 +55,8 @@ import org.visnow.vn.geometries.parameters.GlobalSubwindowsParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import static org.visnow.vn.geometries.parameters.SubwindowsParams.Status;
 import static org.visnow.vn.geometries.parameters.SubwindowsParams.AreaPosition;
+import org.visnow.vn.gui.icons.IconsContainer;
+import org.visnow.vn.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -62,15 +67,27 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     
     abstract class Button
     {
-       
-        String label;
-        String activeLabel ="";
-        float glyphVerticalOffset;
+        BufferedImage icon;
+        BufferedImage activeIcon;
         float hOffset;
+
         int cx = 0, cy = 0;
         int size = -1;
         boolean active = false;
         abstract void action();
+        
+        public Button(BufferedImage icon, BufferedImage activeIcon, float hOffset)
+        {
+            this.icon = icon;
+            this.activeIcon = activeIcon;
+            this.hOffset = hOffset;
+        }
+        
+        public Button(BufferedImage icon, float hOffset)
+        {
+            this.activeIcon = this.icon = icon;
+            this.hOffset = hOffset;
+        }
         
         void setActive(boolean active)
         {
@@ -87,16 +104,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
             }
             return false;
         }
-
-        public Button(String label, String activeLabel, float offset, float hOffset)
-        {
-            this.label = label;
-            this.activeLabel = activeLabel;
-            this.glyphVerticalOffset = offset;
-            this.hOffset = hOffset;
-        }
-
-        
         public void draw(J3DGraphics2D gr)
         {
             int x = (int)(effectiveContentWidth - hOffset * barHeight);
@@ -106,32 +113,32 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
             cy = y + size;
             x += position[0];
             y += position[1];
-            Color bck = gr.getColor();
-            Font bckFont = gr.getFont();
-            int fontHeight = bckFont.getSize();
-            gr.setColor(new Color(150, 150, 255));
-            gr.drawRect(x, y, 2 * size, 2 * size);
-            gr.setColor(new Color(200, 200, 255));
-            gr.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, (int)(1.4 * fontHeight)));
-            gr.drawString(active  ? activeLabel: label, 
-                          x + .3f * fontHeight, y + glyphVerticalOffset * fontHeight);
-            gr.setColor(bck);
-            gr.setFont(bckFont);
+            gr.drawImage(active ? activeIcon : icon, x, y, barHeight, barHeight, null);
         }
         
     }
-
-    @Override
-    public int compareTo(Object obj)
-    {
-        if (!(obj instanceof CanvasSubWindow))
-            return -1;
-        CanvasSubWindow w = (CanvasSubWindow)obj;
-        return w.depth > this.depth || w.status ==    Status.ACTIVE ? 1:
-               w.depth < this.depth || this.status == Status.ACTIVE ? -1:
-               0;
-    }
     
+    static BufferedImage REMOVE, RESET, POINT, WINDOW, MIRROR, ROTATE;
+    
+    static
+    {
+        try {
+            REMOVE = ImageIO.read(IconsContainer.class.getResource
+                         ("/org/visnow/vn/geometries/viewer3d/subwindows/icons/x.png"));
+            RESET  = ImageIO.read(IconsContainer.class.getResource
+                         ("/org/visnow/vn/geometries/viewer3d/subwindows/icons/asterisk.png"));
+            POINT  = ImageIO.read(IconsContainer.class.getResource
+                         ("/org/visnow/vn/geometries/viewer3d/subwindows/icons/arr.png"));
+            WINDOW = ImageIO.read(IconsContainer.class.getResource
+                         ("/org/visnow/vn/geometries/viewer3d/subwindows/icons/rect.png"));
+            MIRROR = ImageIO.read(IconsContainer.class.getResource
+                         ("/org/visnow/vn/geometries/viewer3d/subwindows/icons/sym.png"));
+            ROTATE = ImageIO.read(IconsContainer.class.getResource
+                         ("/org/visnow/vn/geometries/viewer3d/subwindows/icons/rot.png"));
+        } catch (IOException e) {
+        }
+    }
+
     protected final MultiWindows parent;
     protected SubwindowsParams params;
     protected GlobalSubwindowsParams globalParams;
@@ -215,21 +222,21 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         originalAreaPosition = areaPosition = AreaPosition.AT_POINT;
         if (content.transformable) {
             topBarButtons = new Button[] {
-                new Button("x", "x", 1.1f, 1) {
+                new Button(REMOVE, 1) {
                     @Override
                     void action()
                     {
                         removing = true;
                     }
                 },
-                new Button("*", "*", 1.3f, 2) {
+                new Button(RESET, 2) {
                     @Override
                     void action()
                     {
                         reset();
                     }
                 },
-                new Button("↙", "□", 1.1f, 3) {
+                new Button(POINT, WINDOW, 3) {
                     @Override
                     void action()
                     {
@@ -239,7 +246,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                             areaPosition = AreaPosition.AT_POINT;
                     }
                 },
-                new Button("+", "↔", 1.1f, 4.5f) {
+                new Button(MIRROR, 4.5f) {
                     @Override
                     void action()
                     {
@@ -247,7 +254,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                     }
                 },
                 
-                new Button("↷", "↷", 1.1f, 5.5f) {
+                new Button(ROTATE, 5.5f) {
                     @Override
                     void action()
                     {
@@ -259,21 +266,21 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         }
         else {
             topBarButtons = new Button[] {
-                new Button("x", "x", 1.1f, 1) {
+                new Button(REMOVE, 1) {
                     @Override
                     void action()
                     {
                         removing = true;
                     }
                 },
-                new Button("*", "*", 1.3f, 2) {
+                new Button(RESET, 2) {
                     @Override
                     void action()
                     {
                         reset();
                     }
                 },
-                new Button("↙", "□", 1.1f, 3) {
+                new Button(POINT, WINDOW, 3) {
                     @Override
                     void action()
                     {
@@ -286,6 +293,17 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
             };
             titleLimit = 3;
         }
+    }
+    
+    @Override
+    public int compareTo(Object obj)
+    {
+        if (!(obj instanceof CanvasSubWindow))
+            return -1;
+        CanvasSubWindow w = (CanvasSubWindow)obj;
+        return w.depth > this.depth || w.status ==    Status.ACTIVE ? 1:
+               w.depth < this.depth || this.status == Status.ACTIVE ? -1:
+               0;
     }
     
     public CanvasSubWindow(MultiWindows parent, Content content, int index, float[] point3d)
@@ -317,14 +335,14 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         
         if (content.transformable) {
             topBarButtons = new Button[] {
-                new Button("x", "x", .9f, 1) {
+                new Button(REMOVE, 1) {
                     @Override
                     void action()
                     {
                         removing = true;
                     }
                 },
-                new Button("+", "↔", .9f, 2.5f) {
+                new Button(MIRROR, 2.5f) {
                     @Override
                     void action()
                     {
@@ -332,7 +350,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                     }
                 },
                 
-                new Button("↷", "↷", .9f, 3.5f) {
+                new Button(ROTATE, 3.5f) {
                     @Override
                     void action()
                     {
@@ -348,7 +366,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         }
         else {
             topBarButtons = new Button[] {
-                new Button("x", "x", .9f, 1) {
+                new Button(REMOVE, 1) {
                     @Override
                     void action()
                     {
@@ -470,7 +488,7 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                                           0, py,             status.getGradientColor()));
             gr.setComposite(makeComposite((1 + params.getBgrOpacity()) / 2));
             gr.fillRect(px, py - barHeight, effectiveContentWidth, barHeight);
-            gr.setPaint(col);
+            gr.setPaint(params.getOpaqueBgrColor());
             
             for (int i = 0; i < topBarButtons.length; i++) 
                 topBarButtons[i].draw(gr);
@@ -677,13 +695,15 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     
     public void prepare3DLocation(LocalToWindow ltw)
     {
-        depth = areaPosition == AreaPosition.AT_POINT ? ltw.transformPt(point3d, point) : 10000;
+        float d = ltw.transformPt(point3d, point);
+        depth = areaPosition == AreaPosition.AT_POINT ? d : 10000;
     }
 
     @Override
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int w, int h)
     {
         this.gr = gr;
+        gr.setFont(new Font(Font.MONOSPACED, params.getFontHeight(), Font.PLAIN));
         canvasDims[0] = w;
         canvasDims[1] = h;
         if (originalSize) 

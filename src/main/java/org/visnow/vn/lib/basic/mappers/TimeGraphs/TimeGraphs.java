@@ -143,7 +143,7 @@ public class TimeGraphs extends OutFieldVisualizationModuleSubwindowCapable
             }
         else
             graphedField = inField;
-        multiWindows.setField(graphedField);
+        outObj.setField(graphedField);
         globalGraphData.setInField(graphedField);
         float[] inFldCoords = graphedField.hasCoords() ? 
                               graphedField.getCurrentCoords().getData() : 

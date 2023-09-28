@@ -63,21 +63,10 @@ public class GlobalSubwindowsParams
         return windowWidth;
     }
 
-    public void setWindowWidth(int windowWidth)
-    {
-        this.windowWidth = windowWidth;
-        fireStateChanged();
-    }
 
     public int getWindowHeight()
     {
         return windowHeight;
-    }
-
-    public void setWindowHeight(int windowHeight)
-    {
-        this.windowHeight = windowHeight;
-        fireStateChanged();
     }
 
     public Color getWindowBgrColor()
@@ -87,12 +76,16 @@ public class GlobalSubwindowsParams
 
     public void setWindowBgrColor(Color windowBgrColor)
     {
+        if (windowBgrColor == this.windowBgrColor)
+            return;
         this.windowBgrColor = windowBgrColor;
         fireStateChanged();
     }
     
     public void setWindowDimensions(int windowWidth, int windowHeight)
     {
+        if (windowWidth == this.windowWidth && windowHeight == this.windowHeight)
+            return;
         this.windowWidth = windowWidth;
         this.windowHeight = windowHeight;
         fireStateChanged();

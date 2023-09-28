@@ -74,6 +74,7 @@ import org.visnow.vn.lib.utils.events.MouseRestingEvent;
 import org.visnow.vn.lib.utils.events.MouseRestingListener;
 import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.vn.geometries.objects.DataMappedGeometryObject;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.*;
 import org.visnow.vn.geometries.viewer3d.controls.SavedTransforms;
@@ -1729,7 +1730,7 @@ public final class Display3DPanel
 
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
-
+        subwindows.draw2D(vGraphics, ltw, w, h);
     }
 
     @Override
@@ -1756,10 +1757,7 @@ public final class Display3DPanel
 
         try {
             
-            subwindows.draw2D(vGraphics, ltw, w, h);
-            
             drawLocal2D(vGraphics, ltw, w, h);
-            
             rootObject.draw2D(vGraphics, ltw, w, h);            
             
             Font f = vGraphics.getFont();
@@ -1837,8 +1835,8 @@ public final class Display3DPanel
             child.setRenderingListener(renderListener);
             rootObject.addChild(child);
             addBgrColorListener(child.getBackgroundColorListener());
-            if (child instanceof MultiWindows) 
-                subwindows.registerSubWindows((MultiWindows)child);
+            if (child instanceof DataMappedGeometryObject) 
+                subwindows.registerSubWindows(((DataMappedGeometryObject)child).getMultiWindows());
             fireBgrColorChanged();
             updateExtents();
             if (wasRendererRunning) {
@@ -1853,8 +1851,8 @@ public final class Display3DPanel
         synchronized (this) {
             boolean success = rootObject.removeChild(child);
             if (success && child != null) {
-                if (child instanceof MultiWindows) 
-                    subwindows.unregisterSubWindows((MultiWindows)child);
+            if (child instanceof DataMappedGeometryObject) 
+                subwindows.registerSubWindows(((DataMappedGeometryObject)child).getMultiWindows());
                 child.setCurrentViewer(null);
                 child.setParentGeom(null);
             }

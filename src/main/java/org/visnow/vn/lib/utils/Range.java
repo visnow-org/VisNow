@@ -317,8 +317,8 @@ public class Range
         double r = rangeMax - rangeMin;
         if (r <= 0)
             r = 1;
-        int iLogr = (int) (log10(r) + 1000) - 1000;
-        double mr = r / pow(10., 1. * iLogr);
+        int iLogr = (int)floor(log10(r));
+        double mr = r / pow(10., iLogr);
         float d;
         float rMin;
         float rMax;

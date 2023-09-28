@@ -73,16 +73,6 @@ public class SubWindows
     private int[] origDrag = {0,0};
     
     // listeners
-    protected final ResizeListener resizeListener = e -> {
-            if (e.getWidth() != lastW || e.getHeight() != lastH) {
-                lastW = e.getWidth();
-                lastH = e.getHeight();
-            }
-        };
-    
-    protected final ColorListener backgroundColorListener = (ColorEvent e) -> {
-            params.setWindowBgrColor(e.getSelectedColor());
-        };
     
     protected final MouseMotionListener mouseMotionListener = new ReplyingMouseMotionListener()
         {
@@ -217,11 +207,11 @@ public class SubWindows
     public SubWindows(Display3DPanel parentPanel)
     {   
         this.parentPanel = parentPanel;
-        parentPanel.addBgrColorListener(backgroundColorListener);
+        parentPanel.addBgrColorListener(evt -> params.setWindowBgrColor(evt.getSelectedColor()));
         parentPanel.addMouseListener(mouseListener);
         parentPanel.addMouseMotionListener(mouseMotionListener);
         parentPanel.addMouseRestingListener(mouseRestingListener);
-        parentPanel.addResizeListener(resizeListener);
+        parentPanel.addResizeListener(evt -> params.setWindowDimensions(evt.getWidth(), evt.getHeight()));
         params.setChangeListener(evt -> refreshView());
     }
 
@@ -237,6 +227,8 @@ public class SubWindows
     
     public void registerSubWindows(MultiWindows w)
     {
+        if (w == null)
+            return;
         multiWindowsSet.add(w);
         w.getParams().setGlobalParams(params);
         updateWindows();
@@ -300,8 +292,6 @@ public class SubWindows
     
     public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int width, int height)
     {
-        params.setWindowDimensions(width, height);
-        params.setWindowBgrColor(parentPanel.getBackgroundColor());
         updateWindows();
         for (CanvasSubWindow window : windows) 
             window.prepare3DLocation(ltw);

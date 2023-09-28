@@ -53,10 +53,11 @@ public abstract class OutFieldVisualizationModuleSubwindowCapable extends OutFie
      */
     public OutFieldVisualizationModuleSubwindowCapable()
     {
-        outObj = multiWindows = new MultiWindows();
         outObj.setCreator(this);
-        multiWindows.setModuleCore(this);
         outObj.getGeometryObj().setUserData(new ModuleIdData(this));
+        multiWindows = new MultiWindows(outObj);
+        multiWindows.setModuleCore(this);
+        outObj.setMultiWindows(multiWindows);
         SwingInstancer.swingRunAndWait(() -> {
             ui = new FieldVisualizationGUI(true);
             ui.getPresentationGUI().setPresentationParams(presentationParams);
