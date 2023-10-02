@@ -378,7 +378,7 @@ public class StringUtils
      * @param usedAliases  a set of already used abbreviations; the method will try to find abbreviation not occuring in this set
      * @return 
      */
-    public static String findSmartAlias(String name, Set<String> usedAliases)
+    public static final String findSmartAlias(String name, Set<String> usedAliases)
     {
         if (name.startsWith("image_data_"))                //this is a convebtion used by image reader causing spurious aliases
             name = name.substring("image_data_".length()); // stripping leading repeated part
@@ -442,9 +442,17 @@ public class StringUtils
         return name;
     }
     
+    public static final String[] smartAliases(String[] inStrings)
+    {
+        String[] aliases = new String[inStrings.length];
+        Set<String> usedAliases = new HashSet<>();
+        for (int i = 0; i < inStrings.length; i++) 
+            aliases[i] = findSmartAlias(inStrings[i], usedAliases);
+        return aliases;
+    }
+    
     private StringUtils()
     {
-
     }
 
     public static final void main(String[] args)
@@ -500,8 +508,8 @@ public class StringUtils
             "sea_ice_temperature", 
         };
         System.out.println("");
-        Set<String> used = new HashSet<>();
-        for (String s : in) 
-            System.out.printf("%10s <-> %s%n", findSmartAlias(s, used), s);
+        String[] aliases = smartAliases(in);
+        for (int i = 0; i < aliases.length; i++) 
+            System.out.printf("%10s <-> %s%n", aliases[i], in[i]);
     }
 }

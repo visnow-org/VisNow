@@ -34,6 +34,7 @@ import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.image.BufferedImage;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
@@ -95,36 +96,15 @@ public class ImageContent extends Content
         this.image = image;
     }
     
-    @Override
-    public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
-    {
-    }
     
-    public class Popup
-    {
-        final boolean valid;
-        final int ix, iy;
-        final String s;
-
-        public Popup(boolean valid, int ix, int iy, String s)
-        {
-            this.valid = valid;
-            this.ix = ix;
-            this.iy = iy;
-            this.s = s;
-        }
-    }
-    
-    Popup popup = new Popup(false, 0, 0, "");
-
     @Override
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int w, int h)
     {
         setScale(getTransform().reverse ? 
                 (float)Math.min((double)height/image.getWidth(), (double)width/image.getHeight()) :
                 (float)Math.min((double)width/image.getWidth(),  (double)height/image.getHeight()));
+        gr.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, window.params.getFontHeight()));
         gr.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,params.getBgrOpacity()));
-        
         gr.drawImage(image, currentTransform, null);
         // l is a vertical and horizontal axis
         float[] l = new float[] {image.getWidth(), image.getHeight(), 
@@ -143,8 +123,8 @@ public class ImageContent extends Content
         if (drawScaleBar) {
             int s = (int)(Math.floor(Math.log10(.5 * xExt)));
             double sc = Math.pow(10, s);
-            double barLength = sc * currentTransform.getScaleX();
-            gr.setColor(params.getBgrColor());
+            double barLength = sc * width / xExt;
+            gr.setColor(Color.GREEN);
             gr.setStroke(new BasicStroke(3));
             int lx = (int)(.03 * width);
             int ux = (int)(.03 * width + barLength);
@@ -159,11 +139,13 @@ public class ImageContent extends Content
             gr.drawString((sString + unit), (lx + ux - sw) / 2, y - 5);
         }
         
-        if (popup.valid)
-            drawPopUp(gr, popup);
+        if (popup.valid) {
+            drawPopUp(gr);
+        }
     }
 
-    public void drawPopUp(J3DGraphics2D gr, Popup popup)
+    @Override
+    public void drawPopUp(J3DGraphics2D gr)
     {
         Color c = window.gr.getColor();
         gr.setColor(window.params.getBgrColor());

@@ -1849,10 +1849,10 @@ public final class Display3DPanel
     public boolean removeChild(GeometryObject child)
     {
         synchronized (this) {
+            if (child != null && child instanceof DataMappedGeometryObject) 
+                subwindows.unregisterSubWindows(((DataMappedGeometryObject)child).getMultiWindows());
             boolean success = rootObject.removeChild(child);
             if (success && child != null) {
-            if (child instanceof DataMappedGeometryObject) 
-                subwindows.registerSubWindows(((DataMappedGeometryObject)child).getMultiWindows());
                 child.setCurrentViewer(null);
                 child.setParentGeom(null);
             }
@@ -1893,7 +1893,6 @@ public final class Display3DPanel
             } else if (node instanceof OpenTransformGroup) {
                 ((OpenTransformGroup) node).setCurrentViewer(this);
             }
-
             objScene.addChild(node);
         }
     }

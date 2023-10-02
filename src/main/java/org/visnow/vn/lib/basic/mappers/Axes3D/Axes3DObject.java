@@ -111,6 +111,8 @@ public class Axes3DObject extends DataMappedGeometryObject
 
     /**
      * Creates a new instance of Axes3DObject
+     * @param field  Axes will be dimensioned for this field extents
+     * @param params Axes3DParams dscribing axes appearance
      */
     public void update(Field field, Axes3DParams params)
     {

@@ -186,7 +186,7 @@ public class MultigraphData
         for (int i = 0; i <  dynamicModes.length; i++) {
             ComponentDisplayParams var = dynamicModes[i];
             if (var.isDisplayed()) {
-                preferredExtent[0] = Math.min(preferredExtent[0], physMax[i] + var.getShift());
+                preferredExtent[0] = Math.min(preferredExtent[0], physMin[i] + var.getShift());
                 preferredExtent[1] = Math.max(preferredExtent[1], physMax[i] + var.getShift());
                 globalValExtent[0] = Math.min(globalValExtent[0], realVarMin[i]);
                 globalValExtent[1] = Math.max(globalValExtent[1], realVarMax[i]);

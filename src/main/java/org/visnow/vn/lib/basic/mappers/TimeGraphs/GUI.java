@@ -94,11 +94,6 @@ public class GUI extends javax.swing.JPanel
         java.awt.GridBagConstraints gridBagConstraints;
 
         jTabbedPane1 = new javax.swing.JTabbedPane();
-        selectPanel = new javax.swing.JPanel();
-        downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
-        propertiesPanel = new javax.swing.JPanel();
-        jPanel1 = new javax.swing.JPanel();
-        filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 1000), new java.awt.Dimension(0, 32767));
         dataPanel = new javax.swing.JPanel();
         valuesPanel = new javax.swing.JPanel();
         commonRangeBox = new javax.swing.JCheckBox();
@@ -107,6 +102,11 @@ public class GUI extends javax.swing.JPanel
         jLabel1 = new javax.swing.JLabel();
         timeRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
         valuesDisplayController = new org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController();
+        selectPanel = new javax.swing.JPanel();
+        downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
+        propertiesPanel = new javax.swing.JPanel();
+        jPanel1 = new javax.swing.JPanel();
+        filler3 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 1000), new java.awt.Dimension(0, 32767));
         jPanel3 = new javax.swing.JPanel();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 32767));
 
@@ -114,26 +114,6 @@ public class GUI extends javax.swing.JPanel
         setLayout(new java.awt.BorderLayout());
 
         jTabbedPane1.setPreferredSize(new java.awt.Dimension(388, 1150));
-
-        selectPanel.setPreferredSize(new java.awt.Dimension(388, 1100));
-        selectPanel.setLayout(new javax.swing.BoxLayout(selectPanel, javax.swing.BoxLayout.Y_AXIS));
-
-        downsizeUI.setBorder(javax.swing.BorderFactory.createTitledBorder("select nodes"));
-        selectPanel.add(downsizeUI);
-
-        propertiesPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
-        propertiesPanel.setPreferredSize(new java.awt.Dimension(288, 705));
-        propertiesPanel.setLayout(new javax.swing.BoxLayout(propertiesPanel, javax.swing.BoxLayout.Y_AXIS));
-
-        jPanel1.setMinimumSize(new java.awt.Dimension(288, 65));
-        jPanel1.setPreferredSize(new java.awt.Dimension(288, 70));
-        jPanel1.setLayout(new java.awt.BorderLayout());
-        propertiesPanel.add(jPanel1);
-
-        selectPanel.add(propertiesPanel);
-        selectPanel.add(filler3);
-
-        jTabbedPane1.addTab("graphs", selectPanel);
 
         dataPanel.setMinimumSize(new java.awt.Dimension(200, 600));
         dataPanel.setPreferredSize(new java.awt.Dimension(220, 1000));
@@ -154,14 +134,16 @@ public class GUI extends javax.swing.JPanel
 
         graphComponentController.setFont(new java.awt.Font("SansSerif.plain", 0, 16)); // NOI18N
         graphComponentController.setMinimumSize(new java.awt.Dimension(180, 408));
-        graphComponentController.setPreferredSize(new java.awt.Dimension(296, 450));
+        graphComponentController.setPreferredSize(new java.awt.Dimension(296, 300));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         valuesPanel.add(graphComponentController, gridBagConstraints);
 
         normModeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "field global", "current", "per point" }));
+        normModeCombo.setSelectedIndex(1);
         normModeCombo.setSelectedItem("global");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
@@ -185,22 +167,43 @@ public class GUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         valuesPanel.add(timeRangeSlider, gridBagConstraints);
 
+        valuesDisplayController.setBorder(javax.swing.BorderFactory.createTitledBorder("time independent data"));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        valuesPanel.add(valuesDisplayController, gridBagConstraints);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.weighty = 1.0;
         dataPanel.add(valuesPanel, gridBagConstraints);
 
-        valuesDisplayController.setBorder(javax.swing.BorderFactory.createTitledBorder("time independent data"));
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        dataPanel.add(valuesDisplayController, gridBagConstraints);
-
         jTabbedPane1.addTab("displayed data", dataPanel);
+
+        selectPanel.setPreferredSize(new java.awt.Dimension(388, 1100));
+        selectPanel.setLayout(new javax.swing.BoxLayout(selectPanel, javax.swing.BoxLayout.Y_AXIS));
+
+        downsizeUI.setBorder(javax.swing.BorderFactory.createTitledBorder("select nodes"));
+        selectPanel.add(downsizeUI);
+
+        propertiesPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        propertiesPanel.setPreferredSize(new java.awt.Dimension(288, 705));
+        propertiesPanel.setLayout(new javax.swing.BoxLayout(propertiesPanel, javax.swing.BoxLayout.Y_AXIS));
+
+        jPanel1.setMinimumSize(new java.awt.Dimension(288, 65));
+        jPanel1.setPreferredSize(new java.awt.Dimension(288, 70));
+        jPanel1.setLayout(new java.awt.BorderLayout());
+        propertiesPanel.add(jPanel1);
+
+        selectPanel.add(propertiesPanel);
+        selectPanel.add(filler3);
+
+        jTabbedPane1.addTab("graphs", selectPanel);
 
         add(jTabbedPane1, java.awt.BorderLayout.CENTER);
 

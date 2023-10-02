@@ -54,13 +54,14 @@ public abstract class Content
     
     protected float aspect = -1;
     protected float scale = 1;
-    protected int width;
-    protected int height;
+    protected int width, height;
     
     protected CanvasSubWindow window = null;
     
     protected AffineTransform currentTransform;
     protected AffineTransform currentInverseTransform;
+    
+    protected Popup popup = new Popup(false, 0, 0, "");
 
     public Content(SubwindowsParams windowParams, boolean transformable, Transforms transform, boolean rigid)
     {
@@ -165,6 +166,11 @@ public abstract class Content
     {
         return height;
     }
+    
+    public int[] getDims()
+    {
+        return new int[] {width, height};
+    }
 
     public boolean isTransformable()
     {
@@ -245,13 +251,8 @@ public abstract class Content
     /**
      * called when mouse rests over subwindow content area - usually a tooltip displaying some numerical values
      * @param gr      graphic context
-     * @param width   subwindow width
-     * @param height  subwindow height
-     * @param ix      x position in the subwindow content areawindow
-     * @param iy      y position in the subwindow content areawindow
      */
-    abstract public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy);
-
+    abstract public void drawPopUp(J3DGraphics2D gr);
       
     /**
      * Draws a polyline with current color, stroke etc. with the point coordinates converted transparently from the user space

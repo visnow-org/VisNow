@@ -152,8 +152,11 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
                                                                Float.MAX_VALUE, 
                                                                parameters.get(SLICE_RESOLUTION));
                 pickedSlice.setCurrentIndex(currentIndex);
-                ImageContent sliceContent = new ImageContent(multiWindows.getParams(), pickedSlice.getSliceImage(),
-                                                             pickedSlice.getxExt(), pickedSlice.getyExt(), inField.getCoordsUnits()[0]);
+                String u = inField.getCoordsUnits()[0];
+                if (u.equals("1"))
+                    u = "";
+                SliceContent sliceContent = new SliceContent(multiWindows.getParams(), pickedSlice.getSliceImage(),
+                                                             pickedSlice.getxExt(), pickedSlice.getyExt(), u);
                 multiWindows.addCanvasSubWindow(new CanvasSubWindow(multiWindows, sliceContent, currentIndex, 
                                                                     currentProbe.getPlaneCenter()));
                 currentIndex += 1;

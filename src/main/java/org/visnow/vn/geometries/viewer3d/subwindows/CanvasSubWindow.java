@@ -56,7 +56,6 @@ import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import static org.visnow.vn.geometries.parameters.SubwindowsParams.Status;
 import static org.visnow.vn.geometries.parameters.SubwindowsParams.AreaPosition;
 import org.visnow.vn.gui.icons.IconsContainer;
-import org.visnow.vn.lib.utils.VisNowCallTrace;
 
 /**
  *
@@ -150,8 +149,8 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     protected int[]   canvasDims       = {1000, 1000};
     
     protected float[] relativeAreaDims = {.2f, .15f};  
-    protected int[]   areaDims         = {200, 150};
-    protected int[]   preDragAreaDims   = {200, 150};
+    protected int[]   areaDims         = {200, 100};
+    protected int[]   preDragAreaDims   = {200, 100};
     
     protected float[] relativeOffset   = {.03f, .02f};
     protected int[]   offset =           {30, 20};
@@ -189,7 +188,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
     protected boolean lowLeftDragResizing = false;
     protected boolean lowRightDragResizing = false;
     protected boolean removing = false;
-    protected boolean displayingTooltip = false;
     /**
      * point3d contain 3d coordinates of the point that the window is connected to
  if areaPosition is RELATIVE, the window will follow 3d position of this 
@@ -313,9 +311,9 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
 
     public CanvasSubWindow(MultiWindows parent, Content content, int index, String title, int origX, int origY)
     {
-
         this.parent = parent;
         params = parent.getParams();
+        canvasDims = params.getWindowDims();
         params.addChangeListener(evt -> updateParams());
         if (origX < 0)
             origX = params.getWindowWidth() + origX - areaDims[0];
@@ -398,11 +396,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         updateFromCanvasDims();
         originalPosition = originalSize = true;
     }
-
-    public SubwindowsParams getParams()
-    {
-        return params;
-    }
     
     protected void updateFromCanvasDims()
     {
@@ -446,6 +439,11 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
                 offset[i] = position[i] - point[i];
                 relativeOffset[i] = (float)offset[i] / canvasDims[i];
             }
+    }
+
+    public MultiWindows getParent()
+    {
+        return parent;
     }
 
     public Content getContent()
@@ -529,21 +527,10 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         return removing;
     }
 
-    public boolean isDisplayingTooltip()
-    {
-        return displayingTooltip;
-    }
-
-    public void setDisplayingTooltip(boolean displayingTooltip)
-    {
-        this.displayingTooltip = displayingTooltip;
-    }
-    
     public boolean shouldDisplayTooltip(int ix, int iy)
     {
         return content.resting(ix - position[0], iy - position[1]);
     }
-    
 
     public boolean topBarClicked(MouseEvent e)
     {
@@ -734,8 +721,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         Font origFt = gr.getFont();
         gr.setTransform(AffineTransform.getTranslateInstance(position[0], position[1]));
         content.draw2D(gr, ltw, areaDims[0], areaDims[1]);
-        if (displayingTooltip)
-            content.drawPopUp(gr, areaDims[0], areaDims[1], tooltipX, tooltipY);
         gr.setTransform(origTr);
         gr.setFont(origFt);
         if (params.isDrawFrame()) {

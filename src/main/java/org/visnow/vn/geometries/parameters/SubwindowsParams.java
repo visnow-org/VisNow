@@ -114,8 +114,9 @@ public class SubwindowsParams
     
     private boolean switchXY = false;
     
-    private final ComponentFeature titleComponent = new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING, 
-                                                                         true, true, false, PreferredExtentChangeBehavior.ALWAYS_RESET);
+    private final ComponentFeature titleComponent = 
+            new ComponentFeature(sch -> sch.getType() == DataArrayType.FIELD_DATA_STRING, 
+                                 true, true, false, PreferredExtentChangeBehavior.ALWAYS_RESET);
     
     public SubwindowsParams()
     {
@@ -205,6 +206,12 @@ public class SubwindowsParams
     public int getWindowHeight()
     {
         return globalParams.getWindowHeight();
+    }
+    
+    
+    public int[] getWindowDims()
+    {
+        return globalParams.getWindowDims();
     }
     
     public int getFontHeight()

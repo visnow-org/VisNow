@@ -302,6 +302,8 @@ public class GeometryObject implements GeometryParent, Comparable
                 return parent.removeChild(this);
             }
         }
+        if (renderingWindow != null && renderingWindow instanceof Display3DPanel)
+            return ((Display3DPanel)renderingWindow).removeChild(this);
         return false;
     }
 

@@ -374,7 +374,7 @@ abstract public class HeaderParser
                         for (int j = 0; j < substrings.size(); j++) 
                             vals[i] = vals[i].replace("__" + j, substrings.get(j));
                     }
-                    userData.put(key.toLowerCase(), vals);
+                    userData.put(key.toLowerCase().trim(), vals);
                 }
             } catch (Exception e) {
                 System.out.println("invalid user data entry");

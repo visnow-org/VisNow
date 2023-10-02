@@ -36,7 +36,6 @@ import java.util.HashSet;
 import java.util.Set;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.geometries.objects.DataMappedGeometryObject;
-import org.visnow.vn.geometries.objects.GeometryObject;
 
 /**
  *
@@ -44,17 +43,16 @@ import org.visnow.vn.geometries.objects.GeometryObject;
  */
 public class MultiWindows
 {
-    protected DataMappedGeometryObject parent = null;
+    protected DataMappedGeometryObject parentObj = null;
     protected SubwindowsParams params = new SubwindowsParams();
     protected Set<CanvasSubWindow> windows = new HashSet<>();
     protected CanvasSubWindow currentWindow = null;
     protected boolean isSelected;
-    protected GeometryObject parentObj;
     private   ModuleCore moduleCore;
     
     public MultiWindows(DataMappedGeometryObject parent)
     {   
-        this.parent = parent;
+        this.parentObj = parent;
         params.addChangeListener(evt -> {
             if (params.isReset())
                reset();
@@ -124,7 +122,7 @@ public class MultiWindows
     
     public void refreshView()
     {
-        if (parent != null && parent.getCurrentViewer() != null)
-            parent.getCurrentViewer().refresh();
+        if (parentObj != null && parentObj.getCurrentViewer() != null)
+            parentObj.getCurrentViewer().refresh();
     }
 }

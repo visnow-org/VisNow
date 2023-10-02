@@ -42,6 +42,7 @@
 //</editor-fold>
 package org.visnow.vn.lib.utils.TimeGraphsUtils;
 
+import java.awt.Font;
 import java.awt.FontMetrics;
 import org.jogamp.java3d.J3DGraphics2D;
 import static org.visnow.vn.geometries.utils.ColorUtils.isDark;
@@ -63,7 +64,6 @@ public class TimeGraphLegendContent extends Content
 
     public final float[] graphedValRange = {-1, 1};
 
-    private int fontHeight = 12;
 
     public TimeGraphLegendContent(SubwindowsParams windowParams, 
             MultiWindows parent, FieldDisplayParams fieldParams)
@@ -76,6 +76,7 @@ public class TimeGraphLegendContent extends Content
     @Override
     public void prepare(J3DGraphics2D gr)
     {
+        gr.setFont(new Font(Font.MONOSPACED, Font.PLAIN, params.getFontHeight()));
         FontMetrics fm = gr.getFontMetrics();
         nDisplayedData = 0;
         int longestRow = 0;
@@ -111,7 +112,7 @@ public class TimeGraphLegendContent extends Content
     @Override
     public int getHeight()
     {
-        return (nDisplayedData + 1) * (fontHeight + 3) + 5;
+        return (nDisplayedData + 1) * (params.getFontHeight() + 3) + 5;
     }
 
     @Override
@@ -121,10 +122,10 @@ public class TimeGraphLegendContent extends Content
         FontMetrics fm = gr.getFontMetrics();
         int of = fm.stringWidth("#####");
         int w = 0;
-        int h = fontHeight + 15;
+        int h = params.getFontHeight() + 15;
         for (ComponentDisplayParams mode : dynamicModes)
             if (mode.isDisplayed()) {
-                h += fontHeight + 3;
+                h += params.getFontHeight() + 3;
                 if (mode.unit.isEmpty() || mode.unit.equals("1"))
                     w = Math.max(w, fm.stringWidth("     " + mode.name));
                 else
@@ -133,27 +134,27 @@ public class TimeGraphLegendContent extends Content
         w += 50 - of;
         for (ComponentDisplayParams mode : staticModes)
             if (mode.isDisplayed()) {
-                h += fontHeight + 3;
+                h += params.getFontHeight() + 3;
                 if (mode.unit.isEmpty() || mode.unit.equals("1"))
                     w = Math.max(w, fm.stringWidth("     " + mode.name));
                 else
                     w = Math.max(w, fm.stringWidth("     " + mode.name + "[" + mode.unit + "]  "));
             }
 
-        int currentY = fontHeight + 4;
+        int currentY = params.getFontHeight() + 4;
         for (ComponentDisplayParams mode : dynamicModes)
             if (mode.isDisplayed()) {
                 gr.setColor(mode.getColor(darkBgr));
                 gr.setStroke(mode.getStroke());
-                gr.drawLine(5, currentY + fontHeight / 2,
-                           45, currentY + fontHeight / 2);
+                gr.drawLine(5, currentY + params.getFontHeight() / 2,
+                           45, currentY + params.getFontHeight() / 2);
                 if (mode.unit.isEmpty() || mode.unit.equals("1"))
                     gr.drawString(String.format("%4s %s", mode.getAlias(), mode.name), 
-                                  50, currentY + fontHeight);
+                                  50, currentY + params.getFontHeight());
                 else
                     gr.drawString(String.format("%4s %s[%s]", mode.getAlias(), mode.name, mode.unit), 
-                                  50, currentY + fontHeight);
-                currentY += fontHeight + 3;
+                                  50, currentY + params.getFontHeight());
+                currentY += params.getFontHeight() + 3;
             }
         for (ComponentDisplayParams mode : staticModes)
             if (mode.isDisplayed()) {
@@ -161,17 +162,16 @@ public class TimeGraphLegendContent extends Content
                 gr.setColor(mode.getColor(darkBgr));
                 if (mode.unit == null || mode.unit.isEmpty() || mode.unit.equals("1"))
                     gr.drawString(String.format("%4s %s", mode.getAlias(), mode.name),
-                                  50, currentY + fontHeight);
+                                  50, currentY + params.getFontHeight());
                 else
                     gr.drawString(String.format("%4s %s [%s]", mode.getAlias(), mode.name, mode.unit),
-                                  50, currentY + fontHeight);
-                currentY += fontHeight + 3;
+                                  50, currentY + params.getFontHeight());
+                currentY += params.getFontHeight() + 3;
             }
     }
 
     @Override
-    public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
+    public void drawPopUp(J3DGraphics2D gr)
     {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
 }

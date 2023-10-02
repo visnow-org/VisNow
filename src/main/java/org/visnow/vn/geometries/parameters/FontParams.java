@@ -163,6 +163,7 @@ public class FontParams
         this.color = color;
     }
 
+    @Override
     public FontParams clone()
     {
         FontParams clone = new FontParams(threeDimensional, size, precision, fontName, fontType, color);

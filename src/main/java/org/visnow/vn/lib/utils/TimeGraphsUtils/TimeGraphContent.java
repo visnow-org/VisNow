@@ -47,6 +47,7 @@ package org.visnow.vn.lib.utils.TimeGraphsUtils;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
@@ -57,6 +58,7 @@ import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 import org.visnow.vn.geometries.viewer3d.subwindows.Content;
 import org.visnow.vn.lib.utils.Range;
 import static org.visnow.vn.geometries.utils.ColorUtils.*;
+import org.visnow.vn.geometries.viewer3d.subwindows.Popup;
 
 
 /**
@@ -96,6 +98,7 @@ public class TimeGraphContent  extends Content
     
     private Color fgrColor = Color.LIGHT_GRAY;
 
+    
 
     public TimeGraphContent(SubwindowsParams windowParams, 
                             MultiWindows parent, TimeGraphData data, FieldDisplayParams fieldParams)
@@ -184,40 +187,42 @@ public class TimeGraphContent  extends Content
             }      
     }
     
-
     @Override
-    public void drawPopUp(J3DGraphics2D gr, int width, int height, int ix, int iy)
+    public void drawPopUp(J3DGraphics2D gr)
     {
         boolean darkBgr = isDark(params.getBgrColor());
-        if (ix  < leftMargin || ix > width + leftMargin || iy < 0 || iy > height) 
+        if (popup.ix  < leftMargin || popup.ix > width + leftMargin || popup.iy < 0 || popup.iy > height) 
             return;
-        float x = (ix - leftMargin) * (data.getTMax() - data.getTMin()) / (float)(width- leftMargin);
+        float x = (popup.ix - leftMargin) * (data.getTMax() - data.getTMin()) / (float)(width- leftMargin);
         int index = Math.max(0,Math.min(Math.abs(java.util.Arrays.binarySearch(args, x)), args.length - 1));
         Shape clip = gr.getClip();
         this.gr.setClip(null);
         gr.setColor(fgrColor);
         gr.setStroke(new BasicStroke(2));
-        this.gr.drawLine(ix, 0, ix, height);
-        int posY = iy + fontHeight + 3;
-        gr.drawString(String.format("t = %6.1f", x), ix + 5, posY);
+        this.gr.drawLine(popup.ix, 0, popup.ix, height);
+        int posY = popup.iy + fontHeight + 3;
+        gr.drawString(String.format("t = %6.1f", x), popup.ix + 5, posY);
         for (int i = 0; i < dynamicValues.length; i++) 
             if (dynamicModes[i].isDisplayed()) { 
                 posY += fontHeight + 3;
                 this.gr.setColor(dynamicModes[i].getColor(darkBgr));
                 int l  = Math.min(20, dynamicModes[i].name.length());
-                String s = String.format("%20s " + dynamicModes[i].getFormat() + " " +   dynamicModes[i].unit, 
-                                          dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
-                this.gr.drawString(s, ix + 5, posY);
+                String fmt = dynamicModes[i].unit.isEmpty() || dynamicModes[i].unit.equals("1") ?
+                             "%20s " + dynamicModes[i].getFormat() :
+                             "%20s " + dynamicModes[i].getFormat() + " " + dynamicModes[i].unit;
+                String s = String.format(fmt, dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
+                this.gr.drawString(s, popup.ix + 5, posY);
             }
         this.gr.setColor(fgrColor);
         this.gr.setClip(clip);
     }
     
-    private int getLegentItemLength(float[] thrs, String format)
+    private int maxFormattedNumberLength(float[] thrs, String format)
     {
-        int itemLength = 0;
+        FontMetrics fm = gr.getFontMetrics();
+        int itemLength = 1;
         for (float t : thrs) {
-            int l = gr.getFontMetrics().stringWidth(String.format(format, t));
+            int l = fm.stringWidth(String.format(format, t));
             if (l > itemLength)
                 itemLength = l;
         }
@@ -229,7 +234,7 @@ public class TimeGraphContent  extends Content
     {
         this.gr = gr;
         fontHeight = params.getFontHeight();
-        gr.setFont(new Font(Font.MONOSPACED, fontHeight, Font.PLAIN));
+        gr.setFont(new Font(Font.MONOSPACED, Font.PLAIN, fontHeight));
         nDisplayedStaticData = 0;
         for (ComponentDisplayParams staticMode : staticModes)
             if (staticMode.isDisplayed()) 
@@ -241,7 +246,7 @@ public class TimeGraphContent  extends Content
                                       data.getValMinMax()[0], data.getValMinMax()[1]);
             valThresholds = valRange.getThresholds();
             valFormat =     valRange.getFormat();
-            leftMargin =    getLegentItemLength(valThresholds, valFormat) + 10;
+            leftMargin =    maxFormattedNumberLength(valThresholds, valFormat) + 10;
         }
     }
 
@@ -280,7 +285,7 @@ public class TimeGraphContent  extends Content
             argRange =      new Range(5, data.getTMin(), data.getTMax());
             argFormat =     argRange.formatString();
             argThresholds = argRange.getThresholds();
-            int legendItemLength = getLegentItemLength(argThresholds, argFormat);
+            int legendItemLength = maxFormattedNumberLength(argThresholds, argFormat);
             int n = (int)(width / (1.5f * legendItemLength));
             argRange =      new Range(n, data.getTMin(), data.getTMax());
             argFormat =     argRange.formatString();
@@ -294,8 +299,8 @@ public class TimeGraphContent  extends Content
         }
         drawTimeIndependentData(width, height);
         gr.setClip(null);
-        if (popup.valid)
-            drawPopUp(gr, width, height, popup.ix, popup.iy);
+        if (popup.valid) 
+            drawPopUp(gr);
     }
 
     public void setPhysXExtents(float physXMin, float physXMax) {
@@ -331,31 +336,15 @@ public class TimeGraphContent  extends Content
         return data;
     }
 
-    public class Popup
-    {
-        final boolean valid;
-        final int ix, iy;
-
-        public Popup(boolean valid, int ix, int iy)
-        {
-            this.valid = valid;
-            this.ix = ix;
-            this.iy = iy;
-        }
-    }
-    
-    Popup popup = new Popup(false, 0, 0);
-    
-    
     @Override
     protected boolean resting(int ix, int iy)
     { 
         if (ix >= 0 && ix <= width && iy >= 0 && iy <= height) {
-            popup = new Popup(true, ix, iy);
+            popup = new Popup(true, ix, iy, "at " + ix + " " + iy);
             return true;
         }
         else
-            popup = new Popup(false, 0, 0);
+            popup = new Popup(false, 0, 0, "");
         return false;
     }
 }

@@ -101,89 +101,109 @@ public class TimeGraphData
         
         staticData = new String[fieldDisplayParams.staticParams.length];
         
-        DataArray effCmp, cmp;
-        for (int iDyn = 0; iDyn < dynamicData.length; iDyn++) {
-            effCmp = cmp = in.getComponent(fieldDisplayParams.dynamicParams[iDyn].cmpName);
+        int iDyn = 0;
+        for (DataArray cmp : in.getComponents()) {
+            if (!cmp.isNumeric() || !cmp.isTimeDependant())
+                continue;
+            DataArray effCmp = cmp;
             if (cmp.isCumulatedCategoryArray()) {
-                for (int i = 0; i < cmp.getNCategories(); i++)
-                    if ((cmp.getName() + ":" + cmp.getItems()[i].name).equals(fieldDisplayParams.dynamicParams[iDyn].name)) {
-                        effCmp = cmp.getSubcomponent(i);
-                        break;
-                    }
-            }
-            currentPreferredComponentExtents[iDyn][0] = preferredComponentExtents[iDyn][0] = (float)cmp.getPreferredPhysMinValue();
-            currentPreferredComponentExtents[iDyn][1] = preferredComponentExtents[iDyn][1] = (float)cmp.getPreferredPhysMaxValue();
-            float[] coeffs = fieldDisplayParams.dynamicParams[iDyn].coeffs;
-            int vLen = effCmp.getVectorLength();
-            for (int i = 0; i < timeSteps.length; i++) {
-                float[] vals = Arrays.copyOfRange(effCmp.getRawArray(timeSteps[i]).getFloatData(), vLen * node, vLen * (node + 1));
-                if (vLen == 1) 
-                    dynamicData[iDyn][i] = vals[0];
-                else {
-                    float val = 0;
-                    for (int j = 0; j < vLen; j++)
-                       val +=  vals[j] * vals[j];
-                    dynamicData[iDyn][i] = (float)Math.sqrt(val);
+                for (int i = 0; i < cmp.getVectorLength(); i++) {
+                    effCmp = cmp.getSubcomponent(i);
+                    currentPreferredComponentExtents[iDyn][0] = 
+                           preferredComponentExtents[iDyn][0] = 
+                           (float)effCmp.getPreferredPhysMinValue();
+                    currentPreferredComponentExtents[iDyn][1] = 
+                           preferredComponentExtents[iDyn][1] = 
+                           (float)effCmp.getPreferredPhysMaxValue();
+                    processDynamicData(effCmp, iDyn, node);
+                    iDyn += 1;
                 }
-                processedData[iDyn][i] = dynamicData[iDyn][i] = coeffs[0] * dynamicData[iDyn][i] + coeffs[1];
+            }
+            else {
+                currentPreferredComponentExtents[iDyn][0] = 
+                       preferredComponentExtents[iDyn][0] = 
+                       (float)cmp.getPreferredPhysMinValue();
+                currentPreferredComponentExtents[iDyn][1] = 
+                       preferredComponentExtents[iDyn][1] = 
+                       (float)effCmp.getPreferredPhysMaxValue();
+                processDynamicData(effCmp, iDyn, node);
+                iDyn += 1;
             }
         }
          
-        for (int iStat = 0; iStat < staticData.length; iStat++) {
-            effCmp = cmp = in.getComponent(fieldDisplayParams.staticParams[iStat].cmpName);
-            if (cmp.isCumulatedCategoryArray()) {
-                for (int i = 0; i < cmp.getNCategories(); i++)
-                    if ((cmp.getName() + ":" + cmp.getItems()[i].name).equals(fieldDisplayParams.staticParams[iStat].name)) {
-                        effCmp = cmp.getSubcomponent(i);
-                        break;
-                    }
-            }
-            int l = effCmp.getVectorLength();
-            switch (effCmp.getType()) {
-            case FIELD_DATA_BYTE:
-            case FIELD_DATA_SHORT:
-            case FIELD_DATA_INT:
-            case FIELD_DATA_LONG:
-                long[] val = effCmp.getLongElement(node);
-                if (l == 1)
-                    staticData[iStat] = String.format("%6d ", val[0]);
-                else {
-                    StringBuilder b = new StringBuilder("[");
-                    for (int i = 0; i < val.length; i++) 
-                        b.append(String.format("%d ", val[i]));
-                    staticData[iStat] = b.toString() + "]";
-                }
-                break;
-            case FIELD_DATA_FLOAT:
-            case FIELD_DATA_DOUBLE:
-                double[] dval = effCmp.getDoubleElement(node);
-                if (l == 1)
-                    staticData[iStat] = String.format("%9.4f ", dval[0]);
-                else {
-                    StringBuilder b = new StringBuilder("[");
-                    for (int i = 0; i < dval.length; i++) 
-                        b.append(String.format("%6.2f ", dval[i]));
-                    staticData[iStat] = b.toString() + "]";
-                }
-                break;
-            case FIELD_DATA_COMPLEX:
-                double[][] cVal = ((ComplexDataArray)effCmp).getComplexDoubleElement(node);
-                if (l == 1)
-                    staticData[iStat] = String.format("%6.2f + %6.2fi ", cVal[0][0], cVal[0][1]);
-                else {
-                    StringBuilder b = new StringBuilder("[");
-                    for (double[] cVal1 : cVal)
-                        b.append(String.format("%6.2f + %6.2fi ", cVal1[0], cVal1[1]));
-                    staticData[iStat] = b.toString() + "]";
-                }
-                break;
-            default:
-                staticData[iStat] = effCmp.getRawArray().get(node).toString();
-            }
-        }   
-        shiftData();
+        int iStat = 0;
+        for (DataArray cmp : in.getComponents()) {
+            if (cmp.isTimeDependant())
+                continue;
+            DataArray effCmp = cmp;
+            processStaticData(effCmp, iStat, node);
+            iStat += 1;
+        }
     }
 
+    private void processDynamicData(DataArray effCmp, int iDyn, int node)
+    {
+        float[] coeffs = fieldDisplayParams.dynamicParams[iDyn].coeffs;
+        int vLen = effCmp.getVectorLength();
+        for (int i = 0; i < timeSteps.length; i++) {
+            float[] vals = Arrays.copyOfRange(effCmp.getRawArray(timeSteps[i]).getFloatData(), vLen * node, vLen * (node + 1));
+            if (vLen == 1) 
+                dynamicData[iDyn][i] = vals[0];
+            else {
+                float val = 0;
+                for (int j = 0; j < vLen; j++)
+                   val +=  vals[j] * vals[j];
+                dynamicData[iDyn][i] = (float)Math.sqrt(val);
+            }
+            processedData[iDyn][i] = dynamicData[iDyn][i] = coeffs[0] * dynamicData[iDyn][i] + coeffs[1];
+        }
+    }
+    
+    private void processStaticData(DataArray effCmp, int iStat, int node)
+    {
+        int l = effCmp.getVectorLength();
+        switch (effCmp.getType()) {
+        case FIELD_DATA_BYTE:
+        case FIELD_DATA_SHORT:
+        case FIELD_DATA_INT:
+        case FIELD_DATA_LONG:
+            long[] val = effCmp.getLongElement(node);
+            if (l == 1)
+                staticData[iStat] = String.format("%6d ", val[0]);
+            else {
+                StringBuilder b = new StringBuilder("[");
+                for (int i = 0; i < val.length; i++) 
+                    b.append(String.format("%d ", val[i]));
+                staticData[iStat] = b.toString() + "]";
+            }
+            break;
+        case FIELD_DATA_FLOAT:
+        case FIELD_DATA_DOUBLE:
+            double[] dval = effCmp.getDoubleElement(node);
+            if (l == 1)
+                staticData[iStat] = String.format("%9.4f ", dval[0]);
+            else {
+                StringBuilder b = new StringBuilder("[");
+                for (int i = 0; i < dval.length; i++) 
+                    b.append(String.format("%6.2f ", dval[i]));
+                staticData[iStat] = b.toString() + "]";
+            }
+            break;
+        case FIELD_DATA_COMPLEX:
+            double[][] cVal = ((ComplexDataArray)effCmp).getComplexDoubleElement(node);
+            if (l == 1)
+                staticData[iStat] = String.format("%6.2f + %6.2fi ", cVal[0][0], cVal[0][1]);
+            else {
+                StringBuilder b = new StringBuilder("[");
+                for (double[] cVal1 : cVal)
+                    b.append(String.format("%6.2f + %6.2fi ", cVal1[0], cVal1[1]));
+                staticData[iStat] = b.toString() + "]";
+            }
+            break;
+        default:
+            staticData[iStat] = effCmp.getRawArray().get(node).toString();
+        }
+    }
     
     public final void shiftData()
     {

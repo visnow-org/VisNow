@@ -41,9 +41,6 @@ import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.J3DGraphics2D;
 import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.core.ModuleCore;
-import org.visnow.vn.geometries.events.ColorEvent;
-import org.visnow.vn.geometries.events.ColorListener;
-import org.visnow.vn.geometries.events.ResizeListener;
 import org.visnow.vn.geometries.parameters.GlobalSubwindowsParams;
 import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
@@ -188,19 +185,15 @@ public class SubWindows
             @Override
             public void mouseResting(MouseRestingEvent e)
             {
-                for (CanvasSubWindow window : windows) {
-                    window.setDisplayingTooltip(false);
+                for (CanvasSubWindow window : windows) 
                     if (window.shouldDisplayTooltip(e.getX(), e.getY())) {
-                        window.setDisplayingTooltip(true);
+                        parentPanel.refresh();
                         break;
                     }
-                }
             }
             @Override
             public void stateChanged(ChangeEvent e)
             {
-                for (CanvasSubWindow window : windows) 
-                    window.setDisplayingTooltip(false);
             }
         };
  
@@ -237,7 +230,6 @@ public class SubWindows
     
     public void unregisterSubWindows(MultiWindows w)
     {
-        System.out.println("unregistering " + w);
         multiWindowsSet.remove(w);
         updateWindows();
         refreshView();
@@ -248,7 +240,6 @@ public class SubWindows
         windows.clear();
         for (MultiWindows multiWindows : multiWindowsSet) 
             windows.addAll(multiWindows.windows);
-        
     }
 
     public Set<CanvasSubWindow> getWindows()
@@ -299,5 +290,4 @@ public class SubWindows
         for (CanvasSubWindow window : ordered) 
             window.draw2D(vGraphics, ltw, width, height);
     }
-    
 }

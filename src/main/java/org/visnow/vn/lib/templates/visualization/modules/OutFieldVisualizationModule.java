@@ -104,8 +104,6 @@ public abstract class OutFieldVisualizationModule extends VisualizationModule
         };
     }
 
-
-
     @Override
     protected void updatePendingGeometry()
     {
