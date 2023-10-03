@@ -85,6 +85,12 @@ public class MultiWindows
         refreshView();
     }
 
+    public void removeWindow(CanvasSubWindow w)
+    {
+        windows.remove(w);
+        refreshView();
+    }
+
     public Set<CanvasSubWindow> getWindows()
     {
         return windows;

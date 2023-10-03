@@ -122,7 +122,7 @@ public class SubWindows
                         for (CanvasSubWindow window : multiWindows.getWindows()) {
                             if (window.topBarClicked(e)) {
                                 if (window.isRemoving()) {
-                                    windows.remove(window);
+                                    multiWindows.removeWindow(window);
                                     break;
                                 }
                                 else {

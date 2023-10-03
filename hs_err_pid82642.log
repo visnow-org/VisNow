@@ -1,0 +1,179 @@
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x00007f8aa516113a, pid=82642, tid=82675
+#
+# JRE version: Java(TM) SE Runtime Environment (19.0+36) (build 19+36-2238)
+# Java VM: Java HotSpot(TM) 64-Bit Server VM (19+36-2238, mixed mode, sharing, tiered, compressed class ptrs, g1 gc, linux-amd64)
+# Problematic frame:
+# V  [libjvm.so+0xd6113a]  JVM_handle_linux_signal+0x13a
+#
+# Core dump will be written. Default location: Core dumps may be processed with "/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -- %E" (or dumping to /home/know/VNMaven9/VisNow/core.82642)
+#
+# If you would like to submit a bug report, please visit:
+#   https://bugreport.java.com/bugreport/crash.jsp
+#
+
+---------------  S U M M A R Y ------------
+
+Command Line: -Xmx100G --add-exports=java.desktop/sun.awt=ALL-UNNAMED org.visnow.vn.system.main.VisNow
+
+Host: Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz, 12 cores, 109G, Ubuntu 22.04.3 LTS
+Time: Mon Oct  2 21:20:02 2023 CEST elapsed time: 259.778186 seconds (0d 0h 4m 19s)
+
+---------------  T H R E A D  ---------------
+
+Current thread is native thread
+
+Stack: [0x00007f7088d00000,0x00007f7088e00000],  sp=0x00007f7088dfdf50,  free space=1015k
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+V  [libjvm.so+0xd6113a]  JVM_handle_linux_signal+0x13a
+
+
+siginfo: si_signo: 11 (SIGSEGV), si_code: 1 (SEGV_MAPERR), si_addr: 0x00007f70892bf03b
+
+Registers:
+RAX=0x00007f70892bf03b, RBX=0x0000000000000000, RCX=0x00007f8aa589bc9b, RDX=0x00007f8aa513a3f5
+RSP=0x00007f7088dfdf50, RBP=0x00007f7088dfe030, RSI=0x00007f70892bf03b, RDI=0x00007f7088dfe040
+R8 =0x0000000000000000, R9 =0x00007f7028003ba0, R10=0x0000000000000008, R11=0x0000000000000246
+R12=0x000000000000000b, R13=0x00007f7088dfdf80, R14=0x00007f7088dfe040, R15=0x00007f7088dfe170
+RIP=0x00007f8aa516113a, EFLAGS=0x0000000000010283, CSGSFS=0x002b000000000033, ERR=0x0000000000000004
+  TRAPNO=0x000000000000000e
+
+
+Top of Stack: (sp=0x00007f7088dfdf50)
+0x00007f7088dfdf50:   0000000000000000 0000000000000000
+0x00007f7088dfdf60:   0000000000000001 0000000b00000000
+0x00007f7088dfdf70:   00007f7088dff5c0 00007f70892bf03b
+0x00007f7088dfdf80:   00000000000004d8 0000000000000000 
+
+Instructions: (pc=0x00007f8aa516113a)
+0x00007f8aa516103a:   ad 50 ff ff ff 48 89 85 40 ff ff ff 8b 00 4c 89
+0x00007f8aa516104a:   ef 89 85 3c ff ff ff e8 aa 11 52 ff be 04 00 00
+0x00007f8aa516105a:   00 4c 89 ef e8 8d 19 52 ff be 07 00 00 00 4c 89
+0x00007f8aa516106a:   ef e8 80 19 52 ff be 08 00 00 00 4c 89 ef e8 73
+0x00007f8aa516107a:   19 52 ff be 0b 00 00 00 4c 89 ef e8 66 19 52 ff
+0x00007f8aa516108a:   be 05 00 00 00 4c 89 ef e8 59 19 52 ff 31 d2 4c
+0x00007f8aa516109a:   89 ee bf 01 00 00 00 e8 6a 12 52 ff e8 c5 a2 0e
+0x00007f8aa51610aa:   00 84 c0 74 08 e8 cc a2 0e 00 48 89 c3 48 89 de
+0x00007f8aa51610ba:   44 89 e7 e8 de c8 f3 ff 41 8d 44 24 f9 83 e0 fb
+0x00007f8aa51610ca:   75 19 4d 85 ff 74 14 48 8d 05 d8 6e 57 00 49 8b
+0x00007f8aa51610da:   77 10 48 3b 30 0f 84 23 01 00 00 48 c7 85 48 ff
+0x00007f8aa51610ea:   ff ff 00 00 00 00 4d 85 f6 74 0f 4c 89 f7 e8 f3
+0x00007f8aa51610fa:   72 f3 ff 48 89 85 48 ff ff ff 48 8b b5 48 ff ff
+0x00007f8aa516110a:   ff 4c 89 f2 44 89 e7 e8 fa 92 fd ff 84 c0 0f 85
+0x00007f8aa516111a:   10 01 00 00 41 83 fc 0d 0f 84 20 01 00 00 41 83
+0x00007f8aa516112a:   fc 19 0f 84 16 01 00 00 4c 89 f7 e8 b6 72 f3 ff
+0x00007f8aa516113a:   80 38 0f 48 89 c2 0f 84 5a 01 00 00 48 85 db 0f
+0x00007f8aa516114a:   84 21 01 00 00 48 8b 03 48 89 df ff 50 40 84 c0
+0x00007f8aa516115a:   0f 84 10 01 00 00 48 89 d9 4c 89 f2 4c 89 fe 44
+0x00007f8aa516116a:   89 e7 e8 0f 76 f3 ff 84 c0 0f 85 b5 00 00 00 48
+0x00007f8aa516117a:   8d 05 09 80 57 00 ba 01 00 00 00 0f b6 00 84 c0
+0x00007f8aa516118a:   0f 85 f0 00 00 00 8b 8d 30 ff ff ff 85 c9 0f 84
+0x00007f8aa516119a:   a2 01 00 00 84 d2 0f 84 9a 01 00 00 48 8b 95 48
+0x00007f8aa51611aa:   ff ff ff 4c 89 f9 4d 89 f0 48 89 df 44 89 e6 e8
+0x00007f8aa51611ba:   02 4e 16 00 48 8d 05 eb 6d 57 00 be a3 02 00 00
+0x00007f8aa51611ca:   48 8d 3d 9f 78 27 00 48 8b 00 c6 00 58 e8 c4 13
+0x00007f8aa51611da:   8d ff e8 ff d2 f2 ff 48 8b 9d 40 ff ff ff 8b 8d
+0x00007f8aa51611ea:   3c ff ff ff 31 c0 89 0b 48 81 c4 b8 00 00 00 5b
+0x00007f8aa51611fa:   41 5c 41 5d 41 5e 41 5f 5d c3 0f 1f 40 00 4c 89
+0x00007f8aa516120a:   f7 e8 c0 32 8d ff 89 c2 4d 85 f6 0f 85 2d 01 00
+0x00007f8aa516121a:   00 48 c7 85 48 ff ff ff 00 00 00 00 84 d2 0f 84
+0x00007f8aa516122a:   d6 fe ff ff b8 01 00 00 00 48 8b 9d 40 ff ff ff 
+
+
+
+---------------  P R O C E S S  ---------------
+
+VM state: at safepoint (shutting down)
+
+VM Mutex/Monitor currently owned by a thread:  ([mutex/lock_event])
+[0x00007f8aa0027380] Threads_lock - owner thread: 0x00007f8aa0125d10
+[0x00007f8aa0027430] Heap_lock - owner thread: 0x00007f8aa055dae0
+
+CDS archive(s) mapped at: [0x0000000800000000-0x0000000800c4f000-0x0000000800c4f000), size 12906496, SharedBaseAddress: 0x0000000800000000, ArchiveRelocationMode: 0.
+Compressed class space mapped at: 0x0000000801000000-0x0000000841000000, reserved size: 1073741824
+Narrow klass base: 0x0000000800000000, Narrow klass shift: 0, Narrow klass range: 0x100000000
+
+GC Precious Log:
+<Skipped>
+
+Heap:
+ garbage-first heap   total 1081344K, used 397671K [0x00007f7188000000, 0x00007f8a88000000)
+  region size 32768K, 5 young (163840K), 1 survivors (32768K)
+ Metaspace       used 50887K, committed 51328K, reserved 1114112K
+  class space    used 5150K, committed 5376K, reserved 1048576K
+
+Heap Regions: E=young(eden), S=young(survivor), O=old, HS=humongous(starts), HC=humongous(continues), CS=collection set, F=free, OA=open archive, CA=closed archive, TAMS=top-at-mark-start (previous, next)
+|   0|0x00007f7188000000, 0x00007f718a000000, 0x00007f718a000000|100%| O|  |TAMS 0x00007f718a000000, 0x00007f7188000000| Untracked 
+|   1|0x00007f718a000000, 0x00007f718c000000, 0x00007f718c000000|100%| O|  |TAMS 0x00007f718c000000, 0x00007f718a000000| Untracked 
+|   2|0x00007f718c000000, 0x00007f718c3b8400, 0x00007f718e000000| 11%| O|  |TAMS 0x00007f718c000000, 0x00007f718c000000| Untracked 
+|   3|0x00007f718e000000, 0x00007f7190000000, 0x00007f7190000000|100%| O|  |TAMS 0x00007f718ebddc00, 0x00007f718e000000| Untracked 
+|   4|0x00007f7190000000, 0x00007f7192000000, 0x00007f7192000000|100%| O|  |TAMS 0x00007f7190000000, 0x00007f7190000000| Untracked 
+|   5|0x00007f7192000000, 0x00007f7194000000, 0x00007f7194000000|100%| O|  |TAMS 0x00007f7194000000, 0x00007f7192000000| Untracked 
+|   6|0x00007f7194000000, 0x00007f7194000000, 0x00007f7196000000|  0%| F|  |TAMS 0x00007f7194000000, 0x00007f7194000000| Untracked 
+|   7|0x00007f7196000000, 0x00007f7196000000, 0x00007f7198000000|  0%| F|  |TAMS 0x00007f7196000000, 0x00007f7196000000| Untracked 
+|   8|0x00007f7198000000, 0x00007f7198000000, 0x00007f719a000000|  0%| F|  |TAMS 0x00007f7198000000, 0x00007f7198000000| Untracked 
+|   9|0x00007f719a000000, 0x00007f719a000000, 0x00007f719c000000|  0%| F|  |TAMS 0x00007f719a000000, 0x00007f719a000000| Untracked 
+|  10|0x00007f719c000000, 0x00007f719c000000, 0x00007f719e000000|  0%| F|  |TAMS 0x00007f719c000000, 0x00007f719c000000| Untracked 
+|  11|0x00007f719e000000, 0x00007f719e000000, 0x00007f71a0000000|  0%| F|  |TAMS 0x00007f719e000000, 0x00007f719e000000| Untracked 
+|  12|0x00007f71a0000000, 0x00007f71a0000000, 0x00007f71a2000000|  0%| F|  |TAMS 0x00007f71a0000000, 0x00007f71a0000000| Untracked 
+|  13|0x00007f71a2000000, 0x00007f71a2000000, 0x00007f71a4000000|  0%| F|  |TAMS 0x00007f71a2000000, 0x00007f71a2000000| Untracked 
+|  14|0x00007f71a4000000, 0x00007f71a4000000, 0x00007f71a6000000|  0%| F|  |TAMS 0x00007f71a4000000, 0x00007f71a4000000| Untracked 
+|  15|0x00007f71a6000000, 0x00007f71a6000000, 0x00007f71a8000000|  0%| F|  |TAMS 0x00007f71a6000000, 0x00007f71a6000000| Untracked 
+|  16|0x00007f71a8000000, 0x00007f71a8000000, 0x00007f71aa000000|  0%| F|  |TAMS 0x00007f71a8000000, 0x00007f71a8000000| Untracked 
+|  17|0x00007f71aa000000, 0x00007f71aa000000, 0x00007f71ac000000|  0%| F|  |TAMS 0x00007f71aa000000, 0x00007f71aa000000| Untracked 
+|  18|0x00007f71ac000000, 0x00007f71ac000000, 0x00007f71ae000000|  0%| F|  |TAMS 0x00007f71ac000000, 0x00007f71ac000000| Untracked 
+|  19|0x00007f71ae000000, 0x00007f71ae000000, 0x00007f71b0000000|  0%| F|  |TAMS 0x00007f71ae000000, 0x00007f71ae000000| Untracked 
+|  20|0x00007f71b0000000, 0x00007f71b0000000, 0x00007f71b2000000|  0%| F|  |TAMS 0x00007f71b0000000, 0x00007f71b0000000| Untracked 
+|  21|0x00007f71b2000000, 0x00007f71b2000000, 0x00007f71b4000000|  0%| F|  |TAMS 0x00007f71b2000000, 0x00007f71b2000000| Untracked 
+|  22|0x00007f71b4000000, 0x00007f71b4000000, 0x00007f71b6000000|  0%| F|  |TAMS 0x00007f71b4000000, 0x00007f71b4000000| Untracked 
+|  23|0x00007f71b6000000, 0x00007f71b79a5890, 0x00007f71b8000000| 80%| E|  |TAMS 0x00007f71b6000000, 0x00007f71b6000000| Complete 
+|  24|0x00007f71b8000000, 0x00007f71ba000000, 0x00007f71ba000000|100%|HS|  |TAMS 0x00007f71b8000000, 0x00007f71b8000000| Complete 
+|  25|0x00007f71ba000000, 0x00007f71bc000000, 0x00007f71bc000000|100%|HS|  |TAMS 0x00007f71ba000000, 0x00007f71ba000000| Complete 
+|  26|0x00007f71bc000000, 0x00007f71be000000, 0x00007f71be000000|100%| E|CS|TAMS 0x00007f71bc000000, 0x00007f71bc000000| Complete 
+|  27|0x00007f71be000000, 0x00007f71c0000000, 0x00007f71c0000000|100%|HS|  |TAMS 0x00007f71be000000, 0x00007f71be000000| Complete 
+|  28|0x00007f71c0000000, 0x00007f71c2000000, 0x00007f71c2000000|100%| E|CS|TAMS 0x00007f71c0000000, 0x00007f71c0000000| Complete 
+|  53|0x00007f71f2000000, 0x00007f71f2059bf0, 0x00007f71f4000000|  1%| S|CS|TAMS 0x00007f71f2000000, 0x00007f71f2000000| Complete 
+|  54|0x00007f71f4000000, 0x00007f71f6000000, 0x00007f71f6000000|100%| E|CS|TAMS 0x00007f71f4000000, 0x00007f71f4000000| Complete 
+|3198|0x00007f8a84000000, 0x00007f8a85fb7000, 0x00007f8a86000000| 99%|OA|  |TAMS 0x00007f8a85fb7000, 0x00007f8a84000000| Untracked 
+|3199|0x00007f8a86000000, 0x00007f8a86091000, 0x00007f8a88000000|  1%|CA|  |TAMS 0x00007f8a86000000, 0x00007f8a86000000| Untracked 
+
+Card table byte_map: [0x00007f716f000000,0x00007f717b800000] _byte_map_base: 0x00007f31b63c0000
+
+Marking Bits (Prev, Next): (CMBitMap*) 0x00007f8aa007d7c0, (CMBitMap*) 0x00007f8aa007d800
+ Prev Bits: [0x00007f70fe800000, 0x00007f7162800000)
+ Next Bits: [0x00007f709a800000, 0x00007f70fe800000)
+
+Polling page: 0x00007f8aa5bb2000
+
+Metaspace:
+
+Usage:
+  Non-class:     44,67 MB used.
+      Class:      5,03 MB used.
+       Both:     49,70 MB used.
+
+Virtual space:
+  Non-class space:       64,00 MB reserved,      44,88 MB ( 70%) committed,  1 nodes.
+      Class space:        1,00 GB reserved,       5,25 MB ( <1%) committed,  1 nodes.
+             Both:        1,06 GB reserved,      50,12 MB (  5%) committed. 
+
+Chunk freelists:
+   Non-Class:  2,65 MB
+       Class:  2,78 MB
+        Both:  5,43 MB
+
+MaxMetaspaceSize: unlimited
+CompressedClassSpaceSize: 1,00 GB
+Initial GC threshold: 21,00 MB
+Current GC threshold: 81,69 MB
+CDS: on
+MetaspaceReclaimPolicy: balanced
+ - commit_granule_bytes: 65536.
+ - commit_granule_words: 8192.
+ - virtual_space_node_default_size: 8388608.
+ - enlarge_chunks_in_place: 1.
+ - new_chunks_are_fully_committed: 0.
+ - uncommit_free_chunks: 1.
+ - use_allocation_guard: 0.
