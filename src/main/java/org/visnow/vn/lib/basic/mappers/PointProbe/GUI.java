@@ -80,11 +80,11 @@ public class GUI extends javax.swing.JPanel
             });
         normModeCombo.setSelectedIndex(1);
         commonRangeBox.addActionListener(evt -> params.set(COMMON_RANGE, commonRangeBox.isSelected()));
-//        timeRangeSlider.addChangeListener(evt -> {
-//                if (!timeRangeSlider.isAdjusting())
-//                    params.set(TIME_RANGE, new float[] {timeRangeSlider.getLow(),
-//                                                        timeRangeSlider.getUp()});
-//            });
+        timeRangeSlider.addChangeListener(evt -> {
+                if (!timeRangeSlider.isAdjusting())
+                    params.set(TIME_RANGE, new float[] {timeRangeSlider.getLow(),
+                                                        timeRangeSlider.getUp()});
+            });
     }
 
     /**
@@ -99,11 +99,11 @@ public class GUI extends javax.swing.JPanel
         valuesPanel = new javax.swing.JPanel();
         valuesPanel1 = new javax.swing.JPanel();
         commonRangeBox = new javax.swing.JCheckBox();
-        graphComponentController = new org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController();
+        graphComponentController = new org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayController();
         normModeCombo = new javax.swing.JComboBox<>();
         jLabel1 = new javax.swing.JLabel();
         timeRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
-        valuesDisplayController = new org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController();
+        valuesDisplayController = new org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayController();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 500), new java.awt.Dimension(0, 32767));
 
         setOpaque(false);
@@ -197,11 +197,11 @@ public class GUI extends javax.swing.JPanel
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox commonRangeBox;
     private javax.swing.Box.Filler filler1;
-    private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController graphComponentController;
+    private org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayController graphComponentController;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JComboBox<String> normModeCombo;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
-    private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController valuesDisplayController;
+    private org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayController valuesDisplayController;
     private javax.swing.JPanel valuesPanel;
     private javax.swing.JPanel valuesPanel1;
     // End of variables declaration//GEN-END:variables

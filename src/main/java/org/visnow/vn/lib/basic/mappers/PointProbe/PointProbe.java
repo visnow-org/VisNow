@@ -52,7 +52,7 @@ import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule.Mod
 import org.visnow.vn.lib.types.VNField;
 import static org.visnow.vn.lib.utils.StringUtils.*;
 import org.visnow.vn.lib.utils.field.FieldInterpolateToMesh;
-import org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayParams;
+import org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.MultigraphData;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData;
@@ -61,7 +61,6 @@ import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationMo
 import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphContent;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphLegendContent;
-import static ucar.unidata.util.Format.i;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl)
@@ -96,8 +95,8 @@ public class PointProbe extends OutFieldVisualizationModuleSubwindowCapable
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GUI();
             computeUI.setSubwindowParams(multiWindows.getParams());
-            setPanel(computeUI);
             computeUI.setParams(parameters);
+            ui.addComputeGUI(computeUI);
         });
         parameters.addParameterChangelistener((String name) -> {
             fromGUI = true;

@@ -65,7 +65,6 @@ public class SubWindows
     protected final Set<CanvasSubWindow> windows = new HashSet<>();
     protected CanvasSubWindow currentWindow = null;
     protected boolean isSelected;
-    private int lastW = -1, lastH = -1;
     private int lastXClick = -1, lastYClick = -1;
     private int[] origDrag = {0,0};
     
@@ -185,11 +184,13 @@ public class SubWindows
             @Override
             public void mouseResting(MouseRestingEvent e)
             {
+                boolean displayPopup = false;
                 for (CanvasSubWindow window : windows) 
-                    if (window.shouldDisplayTooltip(e.getX(), e.getY())) {
-                        parentPanel.refresh();
-                        break;
-                    }
+                    if (window.content.resting(e.getX() - window.position[0], 
+                                               e.getY() - window.position[1])) 
+                        displayPopup = true;
+                if (displayPopup)
+                    parentPanel.refresh();
             }
             @Override
             public void stateChanged(ChangeEvent e)

@@ -155,8 +155,7 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
                 String u = inField.getCoordsUnits()[0];
                 if (u.equals("1"))
                     u = "";
-                SliceContent sliceContent = new SliceContent(multiWindows.getParams(), pickedSlice.getSliceImage(),
-                                                             pickedSlice.getxExt(), pickedSlice.getyExt(), u);
+                SliceContent sliceContent = new SliceContent(pickedSlice, dataMappingParams, multiWindows.getParams());
                 multiWindows.addCanvasSubWindow(new CanvasSubWindow(multiWindows, sliceContent, currentIndex, 
                                                                     currentProbe.getPlaneCenter()));
                 currentIndex += 1;
@@ -238,31 +237,15 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
     
     public PlanarSlice()
     {
-        backGroundColorListener = new ColorListener()
-        {
-            @Override
-            public void colorChoosen(ColorEvent e) 
-            {
-                for (ProbeDisplay display : slicesDisplay.getDisplays()) 
-                    ((SliceDisplay)display).setBgr(e.getSelectedColor());
-                refreshDisplay();
-            }
-        };
-        
         parameters.addParameterChangelistener(parameterListener);
         
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                computeUI = new GUI();
-                ui.getPresentationGUI().hideTransformPanel();
-                ui.addComputeGUI(computeUI, "Probe");
-                computeUI.setParameters(parameters);
-                computeUI.setComponentFeature(isoComponent);
-                setPanel(ui);
-            }
+        SwingInstancer.swingRunAndWait(() -> {
+            computeUI = new GUI();
+            ui.getPresentationGUI().hideTransformPanel();
+            ui.addComputeGUI(computeUI, "Probe");
+            computeUI.setParameters(parameters);
+            computeUI.setComponentFeature(isoComponent);
+            setPanel(ui);
         });
         outObj.addPickListener(graphPickingListener);
     }   
@@ -349,7 +332,7 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
         outObj.setExtents(inField.getPreferredExtents());
         ui.showPresentation();
     }
-    
+
     @Override
     public void onActive()
     {
@@ -358,14 +341,14 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
             outObj.clearGeometries2D();
             return;
         }
-        if (fromParams) 
+        if (fromParams)
             fromParams = false;
         else {
             Field newField = ((VNField) getInputFirstValue("inField")).getField();
             boolean isDifferentField = (inField == null || !Arrays.equals(inField.getComponentNames(), newField.getComponentNames()));
             boolean isNewField = newField != inField;
             inField = newField;
-            dataMappingParams.setInData(inField, (DataContainer)null);
+            dataMappingParams.setInData(inField, (DataContainer) null);
             isoComponent.setContainerSchema(inField.getSchema());
             validateParamsAndSetSmart(isDifferentField && !isFromVNA());
             notifyGUIs(parameters, isFromVNA() || isDifferentField, isFromVNA() || isNewField);
@@ -385,10 +368,10 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
                 currentProbe = geometricProbe = new BasicPlanarSlice(presentationParams);
                 geometricProbe.setInData(inField, dataMappingParams);
                 geometricProbeGlyph = geometricProbe.getGlyph();
-                int visibleWidgets = U_ROT_VIS   | V_ROT_VIS   | W_ROT_VIS |
-                                     U_TRANS_VIS | V_TRANS_VIS |W_TRANS_VIS |
-                                     U_RANGE_VIS | V_RANGE_VIS | 
-                                     SCALE_VIS   | AXES_VIS;
+                int visibleWidgets = U_ROT_VIS | V_ROT_VIS | W_ROT_VIS
+                        | U_TRANS_VIS | V_TRANS_VIS | W_TRANS_VIS
+                        | U_RANGE_VIS | V_RANGE_VIS
+                        | SCALE_VIS | AXES_VIS;
                 geometricProbeGlyph.getParams().setVisibleWidgets(visibleWidgets);
                 geometricProbeGlyph.getComputeUI().updateWidgetVisibility();
                 geometricProbeGlyph.getParams().setShow(true);
@@ -399,25 +382,27 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
                     indexProbeGlyph = indexProbe.getGlyphGeometry();
                     indexProbe.addChangeListener(probeListener);
                 }
-                computeUI.setProbePanels(geometricProbe != null ? geometricProbe.getGlyphGUI() : null,
-                                         indexProbe != null ?     indexProbe.getGlyphGUI() :     null);
+                SwingInstancer.swingRunAndWait(() -> {
+                        computeUI.setProbePanels(geometricProbe != null ? geometricProbe.getGlyphGUI() : null,
+                                indexProbe != null ? indexProbe.getGlyphGUI() : null);
+                });
                 currentProbeGlyph = currentProbe.getGlyphGeometry();
                 outField = null;
                 probeField = currentProbe.getSliceAreaField();
                 prepareOutputGeometry();
                 fieldGeometry = irregularFieldGeometry;
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
-                dataMappingParams.getTransparencyParams().getComponentRange().setComponentSchema((DataArraySchema)null);
+                dataMappingParams.getTransparencyParams().getComponentRange().setComponentSchema((DataArraySchema) null);
                 dataMappingParams.addRenderEventListener(dataMapListener);
                 if (indexProbe != null)
                     indexProbe.setDataMappingParams(dataMappingParams);
                 slicesDisplay.updateDataMaps(ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams());
                 geometricProbe.setDataMappingParams(dataMappingParams);
                 outField = null;
-                setOutputValue("outField", null);
+                setOutputValue("outField", null);       
                 computeUI.setTimeRange(inField.getStartTime(), inField.getEndTime());
                 show();
-            }
+            } 
         }
         if (outputChanged)
             doOutput();

@@ -58,6 +58,7 @@ public abstract class Content
     
     protected CanvasSubWindow window = null;
     
+    protected LocalToWindow ltw;
     protected AffineTransform currentTransform;
     protected AffineTransform currentInverseTransform;
     
@@ -282,6 +283,34 @@ public abstract class Content
             iy[i] = (int)ixy[2 * i + 1];
         }
         gr.drawPolyline(ix, iy, n);
+    }
+    
+    /**
+     * Draws a polyline with current color, stroke etc. with the point coordinates converted transparently from the user space
+     * 
+     * introduced since ordinary java graphics2d transforms the pixels modifying line width and font rendering horribly
+     * and using the shape machinery is rather cumbersome
+     * @param gr  Graphics2D got from the canvas
+     * @param x   x coordinates of the polyline nodes
+     * @param y   y coordinates of the polyline nodes
+     */
+    public void drawUserDotCloud(J3DGraphics2D gr, float[] x, float[] y)
+    {
+        if (x == null || y == null || x.length != y.length)
+            return;
+        int n = x.length;
+        float[] xy =  new float[2 * n];
+        float[] ixy = new float[2 * n];
+        for (int i = 0; i < n; i++) {
+            xy[2 * i] =     x[i];
+            xy[2 * i + 1] = y[i];
+        }
+        currentTransform.transform(xy, 0, ixy, 0, n);
+        for (int i = 0; i < n; i++) {
+            int ix = (int)ixy[2 * i];
+            int iy = (int)ixy[2 * i + 1];
+            gr.drawLine(ix, i-1, ix, iy);
+        }
     }
     
   /**

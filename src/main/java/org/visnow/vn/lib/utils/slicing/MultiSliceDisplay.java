@@ -36,7 +36,6 @@ import org.visnow.jscic.RegularField;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay.Position;
-import static org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay.Position.*;
 import org.visnow.vn.lib.utils.probeInterfaces.MultiDisplay;
 import org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay;
 
@@ -52,7 +51,6 @@ public class MultiSliceDisplay extends MultiDisplay
     protected OpenBranchGroup parentSlicesGroup  = new OpenBranchGroup();
     protected IrregularField mergedField = null;
     protected int resolution = 300;
-    private int lastIX = -1, lastIY = -1;
     
     
     public MultiSliceDisplay(BasicPlanarSliceParams parameters)
@@ -134,17 +132,17 @@ public class MultiSliceDisplay extends MultiDisplay
     
     public void showTooltip(int ix, int iy, int scrX, int scrY)
     {
-        if (ix == lastIX && iy == lastIY)
-            return;
-        lastIX = ix;
-        lastIY = iy;
-        try {
-            for (ProbeDisplay display : displays) {
-                SliceDisplay sliceDisplay = (SliceDisplay)display;
-                sliceDisplay.setTooltipLocation(ix, iy);
-            }
-        } catch (Exception e) {
-        }
+//        if (ix == lastIX && iy == lastIY)
+//            return;
+//        lastIX = ix;
+//        lastIY = iy;
+//        try {
+//            for (ProbeDisplay display : displays) {
+//                SliceDisplay sliceDisplay = (SliceDisplay)display;
+//                sliceDisplay.setTooltipLocation(ix, iy);
+//            }
+//        } catch (Exception e) {
+//        }
     }
     
     public static RegularField repositionInterpolatedPlane(RegularField planarInterpolatedSliceField,
@@ -204,46 +202,6 @@ public class MultiSliceDisplay extends MultiDisplay
     @Override
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int width, int height)
     {   
-        windowWidth = width;
-        windowHeight = height;
-        int fontSize = (int)(relativeFontHeight * height);
-        ltw.update();
-        int ix = 10, iy = 10 + fontSize;
-        int index = 0;
-        for (ProbeDisplay probeDisplay : displays) {
-            SliceDisplay slice = (SliceDisplay)probeDisplay;
-            slice.updateScreenCoords(ltw);
-            int[] sDims = slice.getImageDims();
-            float s = slice2DScale * (float)Math.sqrt((double)(width * height) / (sDims[0] * sDims[1]));
-            int w = (int)(s * sDims[0]);
-            int h = (int)(s * sDims[1]);
-            switch (probesPosition) {
-            case AT_POINT:
-                int[] point = slice.getScreenHandle();
-                slice.draw(gr, ltw, point[0], point[1], w, h, fontSize, String.format(" %d ", index)); 
-                break;
-            case RIGHT:
-                slice.draw(gr, ltw, windowWidth - w - 10, iy + h, w, h, fontSize, String.format(" %d ", index));
-                iy += h + 10 + fontSize;
-                break;
-            case LEFT:
-                slice.draw(gr, ltw, 10, iy + h, w, h, fontSize, String.format(" %d ", index));
-                iy += h + 10 + fontSize;
-                break;
-            case BOTTOM:
-                slice.draw(gr, ltw, ix, (int)(height - 1.5 * fontSize), w, h, fontSize, String.format(" %d ", index));
-                ix += w + 10;
-                break;
-            case TOP:
-                slice.draw(gr, ltw, ix, h + 10, w, h, fontSize, String.format(" %d ", index));
-                ix += w + 10;
-                break;
-            }
-            index += 1;
-        }
-        for (ProbeDisplay probeDisplay : displays) 
-            ((SliceDisplay)probeDisplay).showTooltip(gr);
-        xSort = probesPosition == TOP || probesPosition == BOTTOM;
     }
     
     void updateSlicesGroup()

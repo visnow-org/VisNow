@@ -62,7 +62,7 @@ import org.visnow.vn.lib.templates.visualization.modules.VisualizationModule.Mod
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNPointField;
 import static org.visnow.vn.lib.utils.StringUtils.*;
-import org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayParams;
+import org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.FieldDisplayParams;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.MultigraphData;
 import org.visnow.vn.lib.utils.TimeGraphsUtils.TimeGraphData;

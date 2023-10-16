@@ -105,7 +105,8 @@ public class ImageContent extends Content
                 (float)Math.min((double)width/image.getWidth(),  (double)height/image.getHeight()));
         gr.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, window.params.getFontHeight()));
         gr.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,params.getBgrOpacity()));
-        gr.drawImage(image, currentTransform, null);
+        if (image != null)
+            gr.drawImage(image, currentTransform, null);
         // l is a vertical and horizontal axis
         float[] l = new float[] {image.getWidth(), image.getHeight(), 
                                  0,                image.getHeight(),

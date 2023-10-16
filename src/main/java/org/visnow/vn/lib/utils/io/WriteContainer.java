@@ -131,7 +131,16 @@ public class WriteContainer
     
     public static final void writeUserData(Map<String, String[]> userData, PrintWriter headerWriter)
     {
-        if (userData.size() == 1 && userData.containsKey("USER_DATA")) {
+        if (userData.isEmpty() ||
+            userData.size() == 1 && 
+            userData.containsKey("USER_DATA") && 
+            (userData.get("USER_DATA") == null ||
+             userData.get("USER_DATA").length == 0)) {
+            return;
+        }
+        if (userData.containsKey("USER_DATA") &&
+            userData.get("USER_DATA") != null &&
+            userData.get("USER_DATA").length >=1) {
             headerWriter.print(", user:");
             String[] udata = userData.get("USER_DATA");
             for (int j = 0; j < udata.length; j++) {
@@ -141,7 +150,7 @@ public class WriteContainer
             }
             headerWriter.println();
         }
-        else if (!userData.isEmpty()) {
+        else {
             headerWriter.println(", user: {");
             for (String key : userData.keySet()) {
                 String[] val = userData.get(key);

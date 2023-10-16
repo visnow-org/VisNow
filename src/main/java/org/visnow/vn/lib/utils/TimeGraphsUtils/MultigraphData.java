@@ -43,6 +43,7 @@
 
 package org.visnow.vn.lib.utils.TimeGraphsUtils;
 
+import org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayParams;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;

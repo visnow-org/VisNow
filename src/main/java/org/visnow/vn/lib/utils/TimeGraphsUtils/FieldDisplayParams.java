@@ -29,6 +29,7 @@
 
 package org.visnow.vn.lib.utils.TimeGraphsUtils;
 
+import org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayParams;
 import java.awt.Color;
 import java.util.ArrayList;
 import javax.swing.event.ChangeEvent;

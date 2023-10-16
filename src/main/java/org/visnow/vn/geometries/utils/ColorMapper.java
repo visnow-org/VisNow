@@ -1706,6 +1706,8 @@ public class ColorMapper
 
         }
         switch (dataMappingParams.getColorMapModification()) {
+            case DataMappingParams.NO_MAP_MODIFICATION:
+                break;
             case DataMappingParams.SAT_MAP_MODIFICATION:
                 modMapParams = dataMappingParams.getSatParams();
                 if (modMapParams != null && modMapParams.getDataComponentName() != null)

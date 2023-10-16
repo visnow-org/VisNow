@@ -43,6 +43,7 @@ import org.jogamp.java3d.IndexedGeometryArray;
 import org.jogamp.java3d.IndexedLineArray;
 import org.jogamp.java3d.IndexedLineStripArray;
 import org.jogamp.java3d.J3DGraphics2D;
+import org.jogamp.vecmath.Color3f;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
@@ -54,15 +55,13 @@ import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
-import org.visnow.vn.geometries.utils.ColorMapper;
+import static org.visnow.vn.geometries.utils.ColorMapper.map;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.lib.utils.interpolation.FieldPosition;
 import org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay;
 import org.visnow.vn.lib.utils.interpolation.RegularInterpolation;
-import static org.visnow.vn.lib.utils.interpolation.RegularInterpolation.*;
 import static org.visnow.vn.lib.utils.interpolation.SubsetGeometryComponents.*;
 import org.visnow.vn.lib.utils.probeInterfaces.NumericDisplay;
-import org.visnow.vn.system.main.VisNow;
 
 
 /**
@@ -89,8 +88,10 @@ public class SliceDisplay extends ProbeDisplay
     
     protected IrregularField planarSlice;
     protected FieldPosition[] sliceImageInterpolationData;
+    protected RegularField sliceImageField;
     protected int[] imDims = {100, 100};
     protected BufferedImage sliceImage;
+    protected final float[][] sliceAffine = new float[4][3];
     
     protected final OpenShape3D sliceRect         = new OpenShape3D();
     protected final OpenShape3D sliceRect1        = new OpenShape3D();
@@ -135,6 +136,7 @@ public class SliceDisplay extends ProbeDisplay
         imDims[1] = (int) (rY / delta) + 1;
         planarSlice = computePlaneSlice(this.fld, planeCenter, planeX, planeY);
         sliceImageInterpolationData = interpolatePlanarSlice(planarSlice, resolution);
+        
         updateImage();
         computeSliceBoundary();
     }
@@ -302,24 +304,14 @@ public class SliceDisplay extends ProbeDisplay
         planeSliceField.setCoords(planeCoords, 0);
         planeSliceField.checkTrueNSpace();
         CellSetGeometryUtilities.addGeometryDataToCellSets(planeSliceField.getCellSets(), planeCoords);
+        for (int i = 0; i < 3; i++) {
+            sliceAffine[3][i] = cornerCoords[i];
+            sliceAffine[0][i] = cornerCoords[i + 3] - cornerCoords[i];
+            sliceAffine[1][i] = cornerCoords[i + 6] - cornerCoords[i];
+        }
         return planeSliceField;
     }
    
-    public static final FieldPosition[] getFieldPositions(Field field, float[][] boxAffine, int[] resolution)
-    {
-        int[] outDims = new int[resolution.length];
-        float[][] outAffine = new float[4][3];
-        for (int i = 0; i < 3; i++) {
-             outAffine[3][i] = boxAffine[3][i];
-             for (int j = 0; j < resolution.length; j++) {
-                outDims[j] = resolution[j] + 1;
-                outAffine[j][i] =boxAffine[j][i] / resolution[j];
-            }
-        }
-        for (int j = resolution.length; j < 3; j++) 
-            outAffine[j][j] = 1;
-        return computePositions(field, outDims, outAffine);
-    }
     
     private FieldPosition[] interpolatePlanarSlice(IrregularField planeSliceField, 
                                                    int avgResolution)
@@ -357,6 +349,7 @@ public class SliceDisplay extends ProbeDisplay
         }
         for (int j = resolution.length; j < 2; j++) 
             outAffine[j][j] = 1;
+        sliceImageField = RegularInterpolation.interpolate(planeSliceField, boxAffine, resolution);
         return RegularInterpolation.computePositions(planeSliceField, imDims, outAffine);
     }
     
@@ -365,6 +358,7 @@ public class SliceDisplay extends ProbeDisplay
         this. dataMappingParams = dataMappingParams;
         updateImage();
     }
+    
     
     private void updateImage()
     {
@@ -401,8 +395,11 @@ public class SliceDisplay extends ProbeDisplay
                                                  daTr.getTimeData().getValue(time), vlenTr).
                                                  getFloatData();
         }
-        int[] buffer = ColorMapper.mapArraysToInt(imData0, vlen0, imData1, vlen1, imDataTr, vlenTr, mask,
-                                                  dataMappingParams, VisNow.availableProcessors(), null);
+//        int[] buffer = ColorMapper.mapArraysToInt(imData0, vlen0, imData1, vlen1, imDataTr, vlenTr, mask,
+//                                                  dataMappingParams, VisNow.availableProcessors(), null);
+        int[] buffer = map(sliceImageField, dataMappingParams, new Color3f(0, 0, 0), null,
+                            false, imDims[0], imDims[1]);
+        
         int[] t = new int[imDims[0]];
         if (buffer ==  null)
             return;
@@ -424,6 +421,16 @@ public class SliceDisplay extends ProbeDisplay
         this.time = time;
         updateImage();
     }
+    
+    public RegularField getSliceField()
+    {
+        return sliceImageField;
+    }
+
+    public float[][] getSliceAffine()
+    {
+        return sliceAffine;
+    }
 
     public BufferedImage getSliceImage()
     {
@@ -435,70 +442,6 @@ public class SliceDisplay extends ProbeDisplay
         return new int[] {sliceImage.getWidth(), sliceImage.getHeight()};
     }
     
-    private int width = 1000, height = 1000;
-    private Color bgr = Color.BLACK;
-    private int tooltipIx = -1, tooltipIy = -1;
-
-    boolean isDark(Color c)
-    {
-        float[] v = new float[3];
-        c.getRGBColorComponents(v);
-        return 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2] < .5;
-    }
-    
-    public void setBgr(Color bgr) {
-        this.bgr = bgr;
-    }
-    
-    public void setTooltipLocation(int ix, int iy)
-    {
-        tooltipIx = ix;
-        tooltipIy = iy;
-    }
-    
-    public boolean pointInside(int ix, int iy)
-    {
-        return ix >= ixmin && ix <= ixmax &&
-               iy >= iymin && iy <= iymax;
-    }
-
-    
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, float scale,String title)
-    {
-    }
-    
-    public void showTooltip(J3DGraphics2D gr)
-    {
-        if (!pointInside(tooltipIx, tooltipIy))
-            return;
-        int ix = (int)((tooltipIx - screenX) * sliceImage.getWidth() / (float)screenW);
-        int iy = (int)((screenY - tooltipIy) * sliceImage.getHeight() / (float)screenH);
-        FieldPosition fp = sliceImageInterpolationData[iy * sliceImage.getWidth() + ix];
-        
-        Vector<String> names = new Vector<>(); 
-        Vector<float[]> vals = new Vector<>();
-        for (int i = 0, l = 0; i < planarSlice.getNComponents(); i++) {
-            DataArray component = planarSlice.getComponent(i);
-            String componentName = component.getName();
-            if (componentName.equalsIgnoreCase(NODE_POSITIONS) ||
-                componentName.equalsIgnoreCase(INDEX_COORDS) ||
-                componentName.equalsIgnoreCase(NODE_INDICES) &&
-                component.isNumeric())
-                continue;
-            int vLen = component.getVectorLength();
-            FloatLargeArray cmpData = component.getRawFloatArray();
-            names.add(componentName);
-            vals.add(fp.getInterpolatedVal(cmpData, vLen));
-        }
-        NumericDisplay.displayPointValues(gr, tooltipIx, tooltipIy, 
-                                              names, vals, width, height, bgr);
-    }
-    
-    @Override
-    public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int w, int h, 
-                             float scale, int index, int ix, int iy, String title)
-    {
-    }
 
     public void setResolution(int resolution)
     {
@@ -512,70 +455,6 @@ public class SliceDisplay extends ProbeDisplay
         return sliceGroup;
     }
     
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, 
-                     int x, int y, int w, int h, 
-                     int fontSize, String index)
-    {
-        if (sliceImage == null)
-            return;
-        screenX = x;
-        screenY = y;
-        screenW = w;
-        screenH = h;
-        gr.setFont(new java.awt.Font("Dialog", 0, fontSize));
-        gr.setColor(isDark(bgr) ? Color.LIGHT_GRAY : Color.DARK_GRAY);
-        gr.setStroke(new BasicStroke(2));
-        if (title != null && !title.isEmpty())
-            gr.drawString(title, x, y + fontSize);
-        gr.setColor(selected ? Color.RED : new Color(.6f, .6f, .8f));
-        if (pointerLine)
-            switch (probesPosition) {
-            case TOP:
-                gr.drawLine(x + w / 2, y,         screenHandle[0], screenHandle[1]);
-                break;
-            case BOTTOM:
-                gr.drawLine(x + w / 2, y - h - 2, screenHandle[0], screenHandle[1]);
-                break;
-            case LEFT:
-            case AT_POINT:
-                gr.drawLine(x + w,     y - h / 2, screenHandle[0], screenHandle[1]);
-                break;
-            case RIGHT:
-                gr.drawLine(x,         y - h / 2, screenHandle[0], screenHandle[1]);
-                break;
-            }
-        else {
-            gr.setFont(new Font(Font.DIALOG, Font.BOLD, (int)(1.4 * fontSize)));
-            gr.drawString(index, x, y+18);
-            gr.drawString(index, screenHandle[0], screenHandle[1]);
-        }
-        gr.setColor(Color.WHITE);
-        gr.drawImage(sliceImage, x, y - h, w, h, null);
-        ixmin = x; ixmax = x + w; 
-        iymin = y - h; iymax = y;
-        gr.setStroke(new BasicStroke(2));
-        gr.setColor(Color.RED);
-        gr.drawLine(x - 2, y + 2, x + w + 2, y + 2);
-        gr.setColor(Color.BLUE);
-        gr.drawLine(x - 2, y + 2, x - 2, y - h - 2);
-        gr.setStroke(new BasicStroke(.5f));
-        gr.setColor(Color.RED);
-        gr.drawLine(x - 2, y - h - 2, x + w + 2, y - h - 2);
-        gr.setColor(Color.BLUE);
-        gr.drawLine(x + w + 2, y + 2, x + w + 2, y - h - 2);
-        showTooltip(gr);
-    }
-
-    @Override
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
-    @Override
-    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int x, int y, int width, int height, int fontSize, String title, int index) 
-    {
-    }
-
     public int getCurrentIndex()
     {
         return currentIndex;
@@ -595,6 +474,18 @@ public class SliceDisplay extends ProbeDisplay
     {
         return yExt;
     }
+
+    @Override
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, String title)
+    {}
+
+    @Override
+    public void drawOnMargin(J3DGraphics2D gr, LocalToWindow ltw, int width, int height, float scale, int index, int ix, int iy, String title)
+    {}
+
+    @Override
+    public void draw(J3DGraphics2D gr, LocalToWindow ltw, int x, int y, int width, int height, int fontSize, String title, int index)
+    {}
     
 
 }

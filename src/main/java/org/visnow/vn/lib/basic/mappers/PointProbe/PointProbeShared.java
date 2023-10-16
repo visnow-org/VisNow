@@ -80,7 +80,7 @@ public class PointProbeShared
     public static final ParameterName<Boolean>            OUTPUT =               new ParameterName<>(OUTPUT_STRING);
     public static final ParameterName<ProbeType>          PROBE_TYPE =           new ParameterName<>(PROBE_TYPE_STRING);
     public static final ParameterName<FontParams>         FONT_PARAMS =          new ParameterName<>(FONT_PARAMS_STRING);
-    public static final ParameterName<SubwindowsParams> GRAPH_PARAMS =      new ParameterName<>(GRAPH_PARAMS_STRING);
+    public static final ParameterName<SubwindowsParams>   GRAPH_PARAMS =         new ParameterName<>(GRAPH_PARAMS_STRING);
     public static final ParameterName<FieldDisplayParams> FIELD_DISPLAY_PARAMS = new ParameterName<>(FIELD_DISPLAY_PARAMS_STRING);
     public static final ParameterName<NormalizationMode>  NORMALIZATION =        new ParameterName<>(NORMALIZATION_STRING);
     public static final ParameterName<Boolean>            COMMON_RANGE =         new ParameterName<>(COMMON_RANGE_STRING);

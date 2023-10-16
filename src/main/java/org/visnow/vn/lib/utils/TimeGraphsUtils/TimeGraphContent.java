@@ -44,6 +44,7 @@
 
 package org.visnow.vn.lib.utils.TimeGraphsUtils;
 
+import org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayParams;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -173,7 +174,7 @@ public class TimeGraphContent  extends Content
         gr.setStroke(new BasicStroke(params.getLineWidth()));
     }
     
-    private void drawTimeIndependentData(int width, int height)
+    private void drawTimeIndependentData(int height)
     {
         boolean darkBgr = isDark(params.getBgrColor());
         int posY = height + fontHeight + 5; 
@@ -196,8 +197,29 @@ public class TimeGraphContent  extends Content
         float x = (popup.ix - leftMargin) * (data.getTMax() - data.getTMin()) / (float)(width- leftMargin);
         int index = Math.max(0,Math.min(Math.abs(java.util.Arrays.binarySearch(args, x)), args.length - 1));
         Shape clip = gr.getClip();
+        int maxWIdth = 0;
+        int maxL = 0;
+        int popHeight = fontHeight + 6;
+        for (int i = 0; i < dynamicValues.length; i++) 
+            if (dynamicModes[i].isDisplayed()) { 
+                int l  = Math.min(20, dynamicModes[i].name.length());
+                if (l > maxL)
+                    maxL = l;
+                String fmt = dynamicModes[i].unit.isEmpty() || dynamicModes[i].unit.equals("1") ?
+                             "%20s " + dynamicModes[i].getFormat() :
+                             "%20s " + dynamicModes[i].getFormat() + " " + dynamicModes[i].unit;
+                String s = String.format(fmt, dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
+                int w = gr.getFontMetrics().stringWidth(s);
+                if (w > maxWIdth)
+                    maxWIdth = w;
+                popHeight +=  fontHeight + 3;
+            }
         this.gr.setClip(null);
+        gr.setColor(params.getBgrColor());
+        gr.setStroke(new BasicStroke(1));
+        gr.fillRect(popup.ix + 1, popup.iy, maxWIdth + 8, popHeight);
         gr.setColor(fgrColor);
+        gr.drawRect(popup.ix + 1, popup.iy, maxWIdth + 8, popHeight);
         gr.setStroke(new BasicStroke(2));
         this.gr.drawLine(popup.ix, 0, popup.ix, height);
         int posY = popup.iy + fontHeight + 3;
@@ -208,8 +230,8 @@ public class TimeGraphContent  extends Content
                 this.gr.setColor(dynamicModes[i].getColor(darkBgr));
                 int l  = Math.min(20, dynamicModes[i].name.length());
                 String fmt = dynamicModes[i].unit.isEmpty() || dynamicModes[i].unit.equals("1") ?
-                             "%20s " + dynamicModes[i].getFormat() :
-                             "%20s " + dynamicModes[i].getFormat() + " " + dynamicModes[i].unit;
+                             "%" + maxL + "s " + dynamicModes[i].getFormat() :
+                             "%" + maxL + "s " + dynamicModes[i].getFormat() + " " + dynamicModes[i].unit;
                 String s = String.format(fmt, dynamicModes[i].name.substring(0, l), dynamicValues[i][index]);
                 this.gr.drawString(s, popup.ix + 5, posY);
             }
@@ -297,7 +319,7 @@ public class TimeGraphContent  extends Content
             drawAxes();
             gr.translate(-leftMargin, 0);
         }
-        drawTimeIndependentData(width, height);
+        drawTimeIndependentData(height);
         gr.setClip(null);
         if (popup.valid) 
             drawPopUp(gr);

@@ -451,6 +451,16 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         return content;
     }
 
+    public int[] getPosition()
+    {
+        return position;
+    }
+
+    public GlobalSubwindowsParams getGlobalParams()
+    {
+        return globalParams;
+    }
+
     public String getTitle()
     {
         return title;
@@ -461,6 +471,11 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         this.title = title;
     }
 
+    public int getnRot()
+    {
+        return nRot;
+    }
+    
     protected static AlphaComposite makeComposite(float alpha)
     {
         int type = AlphaComposite.SRC_OVER;
@@ -639,7 +654,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         return pr;
     }
     
-    
     public void mouseReleased(int ix, int iy)
     {
         dragging = lowLeftDragResizing = lowRightDragResizing = false;
@@ -679,11 +693,12 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         }
     }
     
-    
     public void prepare3DLocation(LocalToWindow ltw)
     {
         float d = ltw.transformPt(point3d, point);
-        depth = areaPosition == AreaPosition.AT_POINT ? d : 10000;
+        depth = 
+            areaPosition == AreaPosition.AT_POINT && !content.popup.valid ? 
+            d : 10000;
     }
 
     @Override

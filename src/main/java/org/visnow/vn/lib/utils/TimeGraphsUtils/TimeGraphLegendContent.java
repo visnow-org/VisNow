@@ -42,6 +42,7 @@
 //</editor-fold>
 package org.visnow.vn.lib.utils.TimeGraphsUtils;
 
+import org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayParams;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import org.jogamp.java3d.J3DGraphics2D;
@@ -122,10 +123,8 @@ public class TimeGraphLegendContent extends Content
         FontMetrics fm = gr.getFontMetrics();
         int of = fm.stringWidth("#####");
         int w = 0;
-        int h = params.getFontHeight() + 15;
         for (ComponentDisplayParams mode : dynamicModes)
             if (mode.isDisplayed()) {
-                h += params.getFontHeight() + 3;
                 if (mode.unit.isEmpty() || mode.unit.equals("1"))
                     w = Math.max(w, fm.stringWidth("     " + mode.name));
                 else
@@ -134,7 +133,6 @@ public class TimeGraphLegendContent extends Content
         w += 50 - of;
         for (ComponentDisplayParams mode : staticModes)
             if (mode.isDisplayed()) {
-                h += params.getFontHeight() + 3;
                 if (mode.unit.isEmpty() || mode.unit.equals("1"))
                     w = Math.max(w, fm.stringWidth("     " + mode.name));
                 else

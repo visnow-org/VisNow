@@ -46,7 +46,9 @@ package org.visnow.vn.lib.utils;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.Vector;
 
@@ -386,6 +388,24 @@ public class StringUtils
         String vowels = "AEIOUYaeiouy";
         String vowelsPattern = "[AEIOUYaeiouy]";
         StringBuilder aliasBuilder = new StringBuilder();
+        for (int i = 0; i < Math.min(4, words.length); i++) 
+            aliasBuilder.append(words[i].charAt(0));
+        String alias = aliasBuilder.toString().toLowerCase();
+        if (!usedAliases.contains(alias)) {
+            usedAliases.add(alias);
+            return alias;
+        }
+        aliasBuilder = new StringBuilder();
+        for (String word : words) {
+            String consonantsInWord = word.replaceAll(vowelsPattern, "");
+            aliasBuilder.append(consonantsInWord.charAt(0));
+            alias = aliasBuilder.toString().toLowerCase();
+            if (!usedAliases.contains(alias)) {
+                usedAliases.add(alias);
+                return alias;
+            }
+        }
+        aliasBuilder = new StringBuilder();
         for (String word : words) {
             if (word == null || word.isEmpty())
                 continue;
@@ -396,7 +416,7 @@ public class StringUtils
             }
             for (int i = k + 1; i < 3 && i < word.length() && !vowels.contains(word.substring(i, i + 1)); i++) 
                 aliasBuilder.append(word.charAt(i));
-            String alias = aliasBuilder.toString().toLowerCase();
+            alias = aliasBuilder.toString().toLowerCase();
             if (!usedAliases.contains(alias)) {
                 usedAliases.add(alias);
                 return alias;
@@ -411,7 +431,7 @@ public class StringUtils
             String consonantsInWord = word.replaceAll(vowelsPattern, "");
             for (int j = 0; j < consonantsInWord.length(); j++) {
                 aliasBuilder.append(consonantsInWord.charAt(j));
-                String alias = aliasBuilder.toString().toLowerCase();
+                alias = aliasBuilder.toString().toLowerCase();
                 if (!usedAliases.contains(alias)) {
                     usedAliases.add(alias);
                     return alias;
@@ -422,7 +442,7 @@ public class StringUtils
         for (String word : words) {
             for (int j = 0; j < word.length(); j++) {
                 aliasBuilder.append(word.charAt(j));
-                String alias = aliasBuilder.toString().toLowerCase();
+                alias = aliasBuilder.toString().toLowerCase();
                 if (!usedAliases.contains(alias)) {
                     usedAliases.add(alias);
                     return alias;
@@ -433,7 +453,7 @@ public class StringUtils
         for (String word : words)
             aliasBuilder.append(word.charAt(0));
         for (int i = 0; i < 1000; i++) {
-            String alias = String.format(aliasBuilder.toString().toLowerCase() + "%d", i);
+            alias = String.format(aliasBuilder.toString().toLowerCase() + "%d", i);
             if (!usedAliases.contains(alias)) {
                 usedAliases.add(alias);
                 return alias;
@@ -442,12 +462,12 @@ public class StringUtils
         return name;
     }
     
-    public static final String[] smartAliases(String[] inStrings)
+    public static final Map<String, String> smartAliases(String[] inStrings)
     {
-        String[] aliases = new String[inStrings.length];
+        Map<String, String> aliases = new HashMap<>();
         Set<String> usedAliases = new HashSet<>();
-        for (int i = 0; i < inStrings.length; i++) 
-            aliases[i] = findSmartAlias(inStrings[i], usedAliases);
+        for (String inString : inStrings) 
+            aliases.put(inString, findSmartAlias(inString, usedAliases));
         return aliases;
     }
     
@@ -508,8 +528,8 @@ public class StringUtils
             "sea_ice_temperature", 
         };
         System.out.println("");
-        String[] aliases = smartAliases(in);
-        for (int i = 0; i < aliases.length; i++) 
-            System.out.printf("%10s <-> %s%n", aliases[i], in[i]);
+        Map<String, String> aliases = smartAliases(in);
+        for (String s : in)
+            System.out.printf("%10s <-> %s%n", aliases.get(s), s);
     }
 }

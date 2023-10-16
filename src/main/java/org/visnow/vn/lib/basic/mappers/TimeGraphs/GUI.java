@@ -97,11 +97,11 @@ public class GUI extends javax.swing.JPanel
         dataPanel = new javax.swing.JPanel();
         valuesPanel = new javax.swing.JPanel();
         commonRangeBox = new javax.swing.JCheckBox();
-        graphComponentController = new org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController();
+        graphComponentController = new org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayController();
         normModeCombo = new javax.swing.JComboBox<>();
         jLabel1 = new javax.swing.JLabel();
         timeRangeSlider = new org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider();
-        valuesDisplayController = new org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController();
+        valuesDisplayController = new org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayController();
         selectPanel = new javax.swing.JPanel();
         downsizeUI = new org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI();
         propertiesPanel = new javax.swing.JPanel();
@@ -246,7 +246,7 @@ public class GUI extends javax.swing.JPanel
     private org.visnow.vn.lib.gui.FieldBasedUI.DownsizeUI.DownsizeUI downsizeUI;
     private javax.swing.Box.Filler filler1;
     private javax.swing.Box.Filler filler3;
-    private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController graphComponentController;
+    private org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayController graphComponentController;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel3;
@@ -255,7 +255,7 @@ public class GUI extends javax.swing.JPanel
     private javax.swing.JPanel propertiesPanel;
     private javax.swing.JPanel selectPanel;
     private org.visnow.vn.gui.widgets.FloatSubRangeSlider.ExtendedFloatSubRangeSlider timeRangeSlider;
-    private org.visnow.vn.lib.utils.TimeGraphsUtils.ComponentDisplayController valuesDisplayController;
+    private org.visnow.vn.lib.utils.WindowedGraphsUtils.ComponentDisplayController valuesDisplayController;
     private javax.swing.JPanel valuesPanel;
     // End of variables declaration//GEN-END:variables
 }

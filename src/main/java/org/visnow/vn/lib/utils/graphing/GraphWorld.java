@@ -54,7 +54,6 @@ import static org.visnow.vn.lib.utils.graphing.GraphParams.DATA;
 import static org.visnow.vn.lib.utils.graphing.GraphParams.TIME;
 import org.visnow.vn.lib.utils.probeInterfaces.NumericDisplay;
 import org.visnow.vn.lib.utils.sort.IndirectComparator;
-import org.visnow.vn.lib.utils.sort.IndirectLongComparator;
 import org.visnow.vn.lib.utils.sort.IndirectSort;
 
 /**

@@ -227,6 +227,21 @@ public class LocalToWindow
         return depth;
     }
 
+    public float[] transformPts(double[] coords, int[] wCoords)
+    {
+        if (coords == null || coords.length % 3 != 0 || wCoords.length / 2 < coords.length / 3)
+            return null;
+        float[] depths = new float[coords.length / 3];
+        double[] c3 = new double[3];
+        for (int i = 0, l = 0; i < coords.length; i += 3, l++) {
+            System.arraycopy(coords, i, c3, 0, 3);
+            depths[l] = transformPt(new Point3d(c3), tempPt2d);
+            wCoords[2 * l] =     (int) round(tempPt2d.x);
+            wCoords[2 * l + 1] = (int) round(tempPt2d.y);
+        }
+        return depths;
+    }
+
     public float transformPt(double[] coords, int[] wCoords)
     {
         if (coords == null || coords.length < 3)
@@ -262,6 +277,16 @@ public class LocalToWindow
         if (coords == null || coords.length < 3)
             return 0;
         return transformPt(new double[]{coords[0], coords[1], coords[2]}, wCoords);
+    }
+    
+    public float[] transformPts(float[] coords, int[] wCoords)
+    {
+        if (coords == null || coords.length % 3 != 0 || wCoords.length / 2 < coords.length / 3)
+            return null;
+        double[] dCoords = new double[coords.length];
+        for (int i = 0; i < dCoords.length; i++) 
+            dCoords[i] = coords[i];
+        return transformPts(dCoords, wCoords);
     }
 
     public float transformPt(float[] coords, float[] wCoords)
