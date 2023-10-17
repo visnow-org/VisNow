@@ -35,6 +35,7 @@ import org.visnow.vn.geometries.objects.generics.*;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
+import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 import org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay.Position;
 import org.visnow.vn.lib.utils.probeInterfaces.MultiDisplay;
 import org.visnow.vn.lib.utils.probeInterfaces.ProbeDisplay;
@@ -49,18 +50,14 @@ public class MultiSliceDisplay extends MultiDisplay
 {
     protected OpenBranchGroup slicesGroup  = new OpenBranchGroup();
     protected OpenBranchGroup parentSlicesGroup  = new OpenBranchGroup();
-    protected IrregularField mergedField = null;
+    protected final MultiWindows multiWindows;
     protected int resolution = 300;
     
     
-    public MultiSliceDisplay(BasicPlanarSliceParams parameters)
+    public MultiSliceDisplay(MultiWindows multiWindows)
     {
         super();
-    }
-    
-    public MultiSliceDisplay()
-    {
-        super();
+        this.multiWindows = multiWindows;
     }
     
     @Override
@@ -80,24 +77,6 @@ public class MultiSliceDisplay extends MultiDisplay
         updateSlicesGroup();
     }
     
-    public void addDisplay(Field field, DataMappingParams dataMappingParams,
-                           float[] planeCenter, float[] planeX, float[] planeY, 
-                           float rX, float rY)
-    {
-        if (field != null) {
-            SliceDisplay display = new SliceDisplay(field, dataMappingParams,
-                                                    planeCenter, planeX, planeY, 
-                                                    rX, rY, resolution);
-            display.setProbesPosition(probesPosition);
-            display.setPointerLine(pointerLine);
-            display.updateImage(dataMappingParams);
-            displays.add(display);
-            startTime = field.getStartTime();
-            endTime   = field.getEndTime();
-        }
-        computeMergedField();
-        updateSlicesGroup();
-    }
     
     public void setTime(float time)
     {

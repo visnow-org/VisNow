@@ -114,7 +114,6 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
             y += position[1];
             gr.drawImage(active ? activeIcon : icon, x, y, barHeight, barHeight, null);
         }
-        
     }
     
     static BufferedImage REMOVE, RESET, POINT, WINDOW, MIRROR, ROTATE;

@@ -75,6 +75,12 @@ public class ImageContent extends Content
         this(windowParams, Transforms.ROT_0, image, xExt, yExt, unit);
     }
 
+    public ImageContent(SubwindowsParams windowParams, 
+                                         float xExt, float yExt, String unit)
+    {
+        this(windowParams, Transforms.ROT_0, null, xExt, yExt, unit);
+    }
+
     public BufferedImage getImage()
     {
         return image;

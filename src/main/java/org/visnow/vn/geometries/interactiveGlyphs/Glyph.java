@@ -72,7 +72,7 @@ abstract public class Glyph extends OpenBranchGroup
     
     abstract public void update();
     
-    public Glyph(InteractiveGlyphParams params)
+    public Glyph(InteractiveGlyphParams params, boolean useRadius)
     {
         super();
         setName("glyph");
@@ -81,6 +81,7 @@ abstract public class Glyph extends OpenBranchGroup
             for (int j = 0; j < 3; j++)
                 lineColors[3 * i + j] = currentColors[i][j];
         this.params = params;
+        this.useRadius = useRadius;
         lineAttr.setLineAntialiasingEnable(true);
         lineAttr.setLineWidth(1.5f);
         lineApp.setLineAttributes(lineAttr);
@@ -93,10 +94,9 @@ abstract public class Glyph extends OpenBranchGroup
         addChild(glyphGroup);
     }
     
-    public Glyph(InteractiveGlyphParams params, boolean useRadius)
+    public Glyph(InteractiveGlyphParams params)
     {
-        this(params);
-        this.useRadius = useRadius;
+        this(params, false);
     }
     
     public void updateColors()

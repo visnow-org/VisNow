@@ -35,14 +35,18 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
 import org.jogamp.java3d.J3DGraphics2D;
+import org.jogamp.vecmath.Color3f;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.parameters.SubwindowsParams;
+import static org.visnow.vn.geometries.utils.ColorMapper.map;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import org.visnow.vn.geometries.viewer3d.subwindows.ImageContent;
+import org.visnow.vn.lib.utils.interpolation.FieldPosition;
 
 /**
  *
@@ -59,10 +63,10 @@ public class SliceContent extends ImageContent
     int[] dims;
     
     
-    public SliceContent(SliceDisplay slice, DataMappingParams dataMappingParams, SubwindowsParams windowParams)
+    public SliceContent(SliceDisplay slice, SubwindowsParams windowParams)
     {
-        super(windowParams, slice.getSliceImage(), slice.getxExt(), slice.getyExt(), "");
-        this.dataMappingParams = dataMappingParams;
+        super(windowParams, slice.getxExt(), slice.getyExt(), "");
+        this.dataMappingParams = slice.getDataMappingParams();
         this.slice =  slice;
         sliceField =  slice.getSliceField();
         sliceCorners3D = slice.getCornerCoords();
@@ -74,30 +78,40 @@ public class SliceContent extends ImageContent
             sliceAffine[1][i] = (sliceCorners3D[i + 6] - sliceCorners3D[i]) / dims[1];
             sliceAffine[2][i] = 0;
         }
+        updateImage();
     }
 
-    private void updateImage()
+    public final void updateImage()
     {
+        FieldPosition[] sliceImageInterpolationData = slice.getSliceImageInterpolationData();
+        byte[] mask = new byte[dims[0] * dims[1]];
+        for (int i = 0; i < mask.length; i++)
+            mask[i] = sliceImageInterpolationData[i] != null ? (byte)1 : (byte)0;
+        int[] buffer = map(sliceField, dataMappingParams, new Color3f(0, 0, 0), null,
+                           false, dims[0], dims[1]);
         
+        int[] t = new int[dims[0]];
+        if (buffer ==  null)
+            return;
+        for (int i = 0; i < dims[1] / 2; i++) {                 //image inversion in y coordinate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+            System.arraycopy(buffer,                   i * dims[0], 
+                             t,                                    0, dims[0]);
+            System.arraycopy(buffer, (dims[1] - 1 - i) * dims[0], 
+                             buffer,                   i * dims[0], dims[0]);
+            System.arraycopy(t,                                   0, 
+                             buffer, (dims[1] - 1 - i) * dims[0], dims[0]);
+        }
+
+        image = new BufferedImage(dims[0], dims[1], BufferedImage.TYPE_INT_ARGB);
+        image.setRGB(0, 0, dims[0], dims[1], buffer, 0, dims[0]);
+        setImage(image);
     }
-    
     
     @Override
     public void draw2D(J3DGraphics2D gr, LocalToWindow ltw, int w, int h)
     {
-        super.draw2D(gr, ltw, w, h);
         this.ltw = ltw;
-//        AffineTransform tr = new AffineTransform(gr.getTransform());
-//        gr.setTransform(new AffineTransform());
-//        gr.setStroke(new BasicStroke(2));
-//        gr.setColor(Color.red);
-//        int[] pp = new int[8];
-//        ltw.transformPts(sliceCorners3D, pp);
-//        gr.drawLine(pp[0], pp[1], pp[2], pp[3]);
-//        gr.drawLine(pp[2], pp[3], pp[6], pp[7]);
-//        gr.drawLine(pp[4], pp[5], pp[6], pp[7]);
-//        gr.drawLine(pp[4], pp[5], pp[0], pp[1]);
-//        gr.setTransform(tr);
+        super.draw2D(gr, ltw, w, h);
     }
     
     @Override

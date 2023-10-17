@@ -45,8 +45,6 @@ import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.engine.core.ParameterProxy;
-import org.visnow.vn.geometries.events.ColorEvent;
-import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyph;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickEvent;
@@ -55,10 +53,10 @@ import static org.visnow.vn.lib.basic.mappers.PlanarSlice.PlanarSliceShared.*;
 import static org.visnow.vn.lib.basic.mappers.PlanarSlice.PlanarSliceShared.ProbeType.*;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
 import static org.visnow.vn.geometries.interactiveGlyphs.InteractiveGlyphParams.*;
+import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 import org.visnow.vn.geometries.viewer3d.subwindows.CanvasSubWindow;
-import org.visnow.vn.geometries.viewer3d.subwindows.ImageContent;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.gui.FieldBasedUI.IndexSliceUI.IndexSliceParams;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModuleSubwindowCapable;
@@ -95,7 +93,7 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
     
     protected OpenBranchGroup currentProbeGlyph;
     
-    protected MultiSliceDisplay slicesDisplay = new MultiSliceDisplay();
+    protected MultiSliceDisplay slicesDisplay;
     protected SliceDisplay pickedSlice = null;
     protected int windowWidth  = 500;
     protected int windowHeight = 500;
@@ -120,7 +118,7 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
                     for (ProbeDisplay display : slicesDisplay.getDisplays())  {
                         SliceDisplay sliceDisp = (SliceDisplay)display;
                         if (window.index == sliceDisp.getCurrentIndex()){
-                             ((ImageContent)window.getContent()).updateImage(sliceDisp.getSliceImage());
+                             ((SliceContent)window.getContent()).updateImage();
                     }
                 }
                 refreshDisplay();
@@ -150,17 +148,15 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
                                                currentProbe == geometricProbe ?
                                                                currentProbe.getRY() :
                                                                Float.MAX_VALUE, 
-                                                               parameters.get(SLICE_RESOLUTION));
+                                                               parameters.get(SLICE_RESOLUTION),
+                                               multiWindows.getParams());
                 pickedSlice.setCurrentIndex(currentIndex);
-                String u = inField.getCoordsUnits()[0];
-                if (u.equals("1"))
-                    u = "";
-                SliceContent sliceContent = new SliceContent(pickedSlice, dataMappingParams, multiWindows.getParams());
+                SliceContent sliceContent = new SliceContent(pickedSlice, multiWindows.getParams());
                 multiWindows.addCanvasSubWindow(new CanvasSubWindow(multiWindows, sliceContent, currentIndex, 
                                                                     currentProbe.getPlaneCenter()));
                 currentIndex += 1;
-                slicesDisplay.addDisplay(pickedSlice, probeField, dataMappingParams);
                 dataMappingParams = ui.getPresentationGUI().getDataMappingGUI().getDataMappingParams();
+                slicesDisplay.addDisplay(pickedSlice, probeField, dataMappingParams);
                 outputChanged = true;
                 startAction();
                 break;
@@ -198,6 +194,8 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
                 if (outField != null)
                     outField.setCurrentTime(parameters.get(TIME));
                 fieldGeometry.updateDataMap();
+                for (CanvasSubWindow window : multiWindows.getWindows()) 
+                    ((SliceContent)window.getContent()).updateImage();
                 refreshDisplay();
                 break;
             default:
@@ -248,9 +246,9 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
             setPanel(ui);
         });
         outObj.addPickListener(graphPickingListener);
+        slicesDisplay= new MultiSliceDisplay(multiWindows);
     }   
     
-
     @Override
     protected Parameter[] createDefaultParameters()
     {
@@ -274,6 +272,11 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
         parameters.setParameterActive(true);
     }
     
+    @Override
+    public Pick3DListener getPick3DListener()
+    {
+        return geometricProbeGlyph.getPick3DListener();
+    }
     
     @Override
     protected void notifySwingGUIs(ParameterProxy clonedParameterProxy, 
