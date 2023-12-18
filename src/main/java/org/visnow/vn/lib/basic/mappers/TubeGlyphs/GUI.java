@@ -106,12 +106,12 @@ public class GUI extends javax.swing.JPanel
         scaleSlider.setPreferredSize(new java.awt.Dimension(200, 60));
         scaleSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 scaleSliderUserChangeAction(evt);
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();

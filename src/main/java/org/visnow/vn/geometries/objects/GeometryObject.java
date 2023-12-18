@@ -170,7 +170,7 @@ public class GeometryObject implements GeometryParent, Comparable
         transformObj.addChild(geometryObj);
         outObj.addChild(transformObj);
         outObj.setName(name);
-        outObj2DStruct.setName(name);
+        outObj2DStruct.setName(name);   
 
         currentTransformListener = new TransformListener()
         {

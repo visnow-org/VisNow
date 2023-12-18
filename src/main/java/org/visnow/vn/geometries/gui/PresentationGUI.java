@@ -28,15 +28,20 @@
 
 package org.visnow.vn.geometries.gui;
 
+import java.awt.BorderLayout;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.LineNumberReader;
 import java.io.PrintWriter;
 import java.util.Vector;
+import javax.swing.JButton;
 import javax.swing.JFileChooser;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 import org.visnow.vn.geometries.objects.SignalingTransform3D;
 import javax.swing.JTree;
+import javax.swing.SwingConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreeSelectionModel;
@@ -44,6 +49,7 @@ import org.apache.log4j.Logger;
 import org.visnow.vn.geometries.parameters.PresentationParams;
 import org.visnow.vn.lib.basic.readers.GaussianCubeReader.GaussianCubeReader;
 import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.filechooser.VNFileChooser;
 
 /**
  *
@@ -57,6 +63,9 @@ public class PresentationGUI extends javax.swing.JPanel
     protected PresentationParams currentParams = null;
     protected DefaultMutableTreeNode top = null;
     protected String lastPath = null;
+    protected JPanel writeOBJPanel  = new JPanel();
+    private final FileNameExtensionFilter objFilesFilter = 
+            new FileNameExtensionFilter("Wavefront OBJ files (*.obj)", "obj", "OBJ");
 
     /**
      * Creates new form ColoringGUI
@@ -67,6 +76,36 @@ public class PresentationGUI extends javax.swing.JPanel
         if (!VisNow.isDebug()) loadSavePanel.setVisible(false);
         FileNameExtensionFilter dataFilter = new FileNameExtensionFilter("presentation params files", "prp", "PRP");
         paramsFileChooser.setFileFilter(dataFilter);
+        createWriteOBJPanel();
+        extendedTabbedPane.addTab("Save", writeOBJPanel);
+    }
+    
+    private void createWriteOBJPanel()
+    {
+        JButton writeButton = new JButton();
+        JLabel comment = new JLabel();
+        javax.swing.JFileChooser objFileChooser = new javax.swing.JFileChooser();
+        objFileChooser.addChoosableFileFilter(objFilesFilter);
+        writeButton.addActionListener(evt -> {  
+            int returnVal = objFileChooser.showSaveDialog(null);
+            if (returnVal == JFileChooser.APPROVE_OPTION) {
+                File objFile = VNFileChooser.fileWithExtensionAddedIfNecessary
+                               (objFileChooser.getSelectedFile(), objFilesFilter);
+                params.getIoParams().setFileName(objFile.getPath());
+            }
+        });
+        writeOBJPanel.setLayout(new BorderLayout());
+        writeButton.setText("save to OBJ file");
+        writeOBJPanel.add(writeButton, BorderLayout.NORTH);
+
+        comment.setText(
+                "<html>OBJ files have some limitations and inconsistencies with the Javs3D objects specifications<p><p>" + 
+                "nOnly surface objects can be properly written, thus to save linear or point cloud objects <p><p>" + 
+                "one has to use tubes module or sphere glyphs from the <b>glyph</b> module , respectively<p><p>" + 
+                "some irregularities can occur when savind node-colored surfaces - currently no workaround is known<p><p>" + 
+                "textured surfaces are written correctly together with the texture images");
+        comment.setVerticalAlignment(SwingConstants.TOP);
+        writeOBJPanel.add(comment, BorderLayout.CENTER);
     }
 
     private void setChildrenParams(DefaultMutableTreeNode node, PresentationParams params)

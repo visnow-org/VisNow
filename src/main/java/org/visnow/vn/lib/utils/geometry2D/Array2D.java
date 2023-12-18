@@ -30,11 +30,8 @@ package org.visnow.vn.lib.utils.geometry2D;
 
 import java.awt.BasicStroke;
 import java.awt.Graphics2D;
-import java.awt.Point;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Point2D;
 import org.visnow.jscic.RegularField;
-import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
