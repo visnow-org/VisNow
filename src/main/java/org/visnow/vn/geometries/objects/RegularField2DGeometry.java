@@ -1109,15 +1109,15 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                 break;
             case DataMappingParams.RGB:
                 if (componentSchemas.contains(dataMappingParams.getRedParams().getDataComponentSchema()) ||
-                        componentSchemas.contains(dataMappingParams.getGreenParams().getDataComponentSchema()) ||
-                        componentSchemas.contains(dataMappingParams.getBlueParams().getDataComponentSchema()))
+                    componentSchemas.contains(dataMappingParams.getGreenParams().getDataComponentSchema()) ||
+                    componentSchemas.contains(dataMappingParams.getBlueParams().getDataComponentSchema()))
                     return;
                 break;
             case DataMappingParams.UVTEXTURED:
                 if ((componentSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema()) ||
-                        pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())) &&
-                        (componentSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema()) ||
-                        pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())))
+                    pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())) &&
+                    (componentSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema()) ||
+                    pseudoCmpSchemas.contains(dataMappingParams.getUParams().getDataComponentSchema())))
                     return;
                 break;
         }

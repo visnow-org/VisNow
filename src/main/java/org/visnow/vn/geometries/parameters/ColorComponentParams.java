@@ -248,6 +248,10 @@ public class ColorComponentParams implements Cloneable
             listener.renderExtentChanged(new RenderEvent(this, RenderEvent.COLORS, colorRange.isAdjusting()));
     }
 
+    public void setColorRange(ComponentSubrange colorRange)
+    {
+        this.colorRange = colorRange.clone();
+    }
 
     public float getColorComponentMin()
     {

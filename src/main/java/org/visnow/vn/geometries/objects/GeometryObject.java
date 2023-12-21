@@ -107,7 +107,7 @@ public class GeometryObject implements GeometryParent, Comparable
     protected GeometryParent parent = null;
     protected String name = null;
     protected boolean needToKnowProjection = false;
-    protected SortedSet<GeometryObject> geomChildren = Collections.synchronizedSortedSet(new TreeSet<GeometryObject>());
+    protected SortedSet<GeometryObject> geomChildren = Collections.synchronizedSortedSet(new TreeSet<>());
     protected RenderingParams renderingParams = new RenderingParams(this);
     protected DataMappingParams dataMappingParams = null;
     protected OpenAppearance appearance = null;
@@ -125,7 +125,7 @@ public class GeometryObject implements GeometryParent, Comparable
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
     protected Texture2D texture = null;
     protected TextureAttributes ta = new TextureAttributes();
-    protected Vector<Geometry2D> geometries2D = new Vector<Geometry2D>();
+    protected Vector<Geometry2D> geometries2D = new Vector<>();
     protected SignalingTransform3D currentTransform = new SignalingTransform3D();
     protected LocalToWindow localToWindow = null;
     protected TransformListener currentTransformListener;
@@ -172,14 +172,7 @@ public class GeometryObject implements GeometryParent, Comparable
         outObj.setName(name);
         outObj2DStruct.setName(name);   
 
-        currentTransformListener = new TransformListener()
-        {
-            @Override
-            public void transformChanged(TransformEvent e)
-            {
-                updateExtents();
-            }
-        };
+        currentTransformListener = (evt -> updateExtents());
         currentTransform.addTransformListener(currentTransformListener);
     }
 
@@ -194,6 +187,7 @@ public class GeometryObject implements GeometryParent, Comparable
         this("object");
     }
 
+    @Override
     public String toString()
     {
         return name;
@@ -207,7 +201,7 @@ public class GeometryObject implements GeometryParent, Comparable
     /**
      * Utility field holding list of PickListeners.
      */
-    protected transient ArrayList<PickListener> PickListenerList = new ArrayList<PickListener>();
+    protected transient ArrayList<PickListener> PickListenerList = new ArrayList<>();
 
     /**
      * Registers PickListener to receive events.

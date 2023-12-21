@@ -51,7 +51,7 @@ import javax.swing.event.ChangeListener;
  * @author know
  */
 public class IOParams {
-    private String file = null;
+    private String file = "";
 
     public String getFileName() {
         return file;

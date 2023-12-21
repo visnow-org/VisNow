@@ -28,6 +28,7 @@
 
 package org.visnow.vn.lib.basic.writers.WriteOBJ;
 
+import java.awt.image.BufferedImage;
 import java.awt.image.RenderedImage;
 import java.io.*;
 import java.text.NumberFormat;
@@ -946,7 +947,7 @@ public class OBJWriter extends FilterWriter
                 if (texture != null) {
                     ImageComponent2D imageComponent = (ImageComponent2D) texture.getImage(0);
                     RenderedImage image = imageComponent.getRenderedImage();
-                    File imageFile = new File(this.mtlFileName.substring(0, this.mtlFileName.length() - 4) + "_" + appearanceName + ".jpg");
+                    File imageFile = new File(this.mtlFileName.substring(0, this.mtlFileName.length() - 4) + ".jpg");
                     ImageIO.write(image, "JPEG", imageFile);
                     writer.write("map_Kd " + imageFile.getName() + "\n");
                 }

@@ -49,4 +49,9 @@ public class ColorUtils
         c.getComponents(fc);
         return new Color3f(fc);
     }
+    
+    
+    public static Color color(Color3f c) {
+        return new Color(c.x, c.y, c.z);    
+    }
 }

@@ -30,9 +30,6 @@ package org.visnow.vn.geometries.parameters;
 
 import java.awt.Color;
 import java.awt.Font;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.ConcurrentModificationException;
 import org.jogamp.java3d.Material;
@@ -56,7 +53,6 @@ import org.visnow.vn.geometries.objects.generics.OpenMaterial;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
-import org.visnow.vn.lib.basic.writers.WriteOBJ.OBJWriter;
 import org.visnow.vn.system.main.VisNow;
 
 /**
