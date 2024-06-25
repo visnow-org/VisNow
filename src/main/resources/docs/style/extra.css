@@ -1,0 +1,8 @@
+table, tr, td {
+ border: none;
+ border-collapse: collapse;
+}
+
+.wm-page-content {
+  max-width: 80%;  /* Windmill theme: setting the width of help page content in the window (none = 100%)  */
+}

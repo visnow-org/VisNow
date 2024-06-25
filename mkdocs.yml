@@ -1,20 +1,19 @@
 site_name: VisNow User Guide
 
-docs_dir: src/main/resources/docs   
+docs_dir: src/main/resources/docs
 
 markdown_extensions:
     - toc:
-        baselevel: 1
+        baselevel: 2
 
 theme: windmill
-
 
 extra:
     logo: common/images/logo_horizontal_265x64_white_outlined.png
     version: v1.4.1
 
 extra_css:
-    - extra.css
+    - style/extra.css
 
 nav:
     - 'Home': 'index.md'
@@ -27,9 +26,8 @@ nav:
         - 'Presentation panel': 'common/presentation_panel.md'
         - 'Colormap editor': 'common/colormap_editor.md'
     - 'Modules':
-        - 'readers':
-             - 'Field Viewer 3D': 'modules/org.visnow.vn.lib.basic.viewers.fieldviewer3d/index.md'
         - '3D field mappers':
-             - 'Isosurface': 'modules/org.visnow.vn.lib.basic.mappers.isosurface/index.md'
-        - 'Field Viewer 3D': 'modules/org.visnow.vn.lib.basic.viewers.fieldviewer3d/index.md'
+             - 'Isosurface': 'org/visnow/vn/lib/basic/mappers/Isosurface/index.md'
+        - 'Viewers':            
+             - 'Field Viewer 3D': 'org/visnow/vn/lib/basic/viewers/FieldViewer3D/index.md'
     - 'visnow.org': 'https://visnow.org'

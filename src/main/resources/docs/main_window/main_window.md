@@ -1,4 +1,4 @@
-# Teamplate
+# Template
 
 Lorem ipsum dolor...
 
