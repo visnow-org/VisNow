@@ -186,7 +186,7 @@ public class InterpolateToMesh extends OutFieldVisualizationModule
 
 //        valid = new LogicLargeArray((int) outField.getNNodes());
         if (inField.hasCoords()) {
-            outField = new FieldInterpolateToMesh(inField, inMesh).interpolate();
+            outField = FieldInterpolateToMesh.interpolate(inField, inMesh);
 //            interpolateIrregularFieldToMesh();
         } else {
             outField = inMesh.cloneShallow();
