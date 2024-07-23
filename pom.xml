@@ -627,6 +627,12 @@
             <artifactId>laszip4j</artifactId>
             <version>0.8-SNAPTHOT</version>
         </dependency>
+        <dependency>
+            <groupId>org.zeromq</groupId>
+            <artifactId>jeromq</artifactId>
+            <version>0.6.0</version>
+        </dependency>
+
     </dependencies>
    
     <repositories>
