@@ -3,12 +3,12 @@
     <fullName>VisNow</fullName>
     <version>1.4.1</version> <!-- For non-release builds this version is extended below with the timestamp to form A.B.C-timestamp  -->
     <installerFilename>${product_shortname}-${product_version}-${platform_name}-installer.${platform_exec_suffix}</installerFilename>
-    <readmeFile>dist/README.TXT</readmeFile>
-    <licenseFile>dist/LICENSE</licenseFile>
+    <readmeFile>target/README.TXT</readmeFile>
+    <licenseFile>target/LICENSE</licenseFile>
     <wrapLicenseFileText>0</wrapLicenseFileText>
     <leftImage>icons/leftSideImage.png</leftImage>
     <logoImage>icons/vn.png</logoImage>
-    <splashImage>src/splash/splash10_bg.png</splashImage>
+    <splashImage>src/main/resources/splash/splash10_bg.png</splashImage>
     <wmImage>icons/vn.png</wmImage>
     <componentList>
         <component>
@@ -25,26 +25,20 @@
                     <platforms>all</platforms>
                     <distributionFileList>
                         <distributionFile>
-                            <origin>dist/COPYING</origin>
+                            <origin>target/LICENSE</origin>
                         </distributionFile>
                         <distributionFile>
-                            <origin>dist/LICENSE</origin>
+                            <origin>target/README.TXT</origin>
                         </distributionFile>
                         <distributionFile>
-                            <origin>dist/LICENSE-Java3D</origin>
-                        </distributionFile>
-                        <distributionFile>
-                            <origin>dist/README.TXT</origin>
-                        </distributionFile>
-                        <distributionFile>
-                            <origin>dist/VisNow.jar</origin>
+                            <origin>target/VisNow-${product_version}.jar</origin>
                         </distributionFile>
                         <distributionDirectory>
-                            <origin>dist/config_templates</origin>
+                            <origin>target/config_templates</origin>
                         </distributionDirectory>
-                        <distributionDirectory>
-                            <origin>dist/doc</origin>
-                        </distributionDirectory>
+                        <distributionFile>
+                            <origin>target/VisNow-${product_version}-help.jar</origin>
+                        </distributionFile>
                         <distributionDirectory>
                             <origin>sample_data</origin>
                         </distributionDirectory>
@@ -55,12 +49,12 @@
                 </folder>
                 <folder>
                     <description>Libraries</description>
-                    <destination>${installdir}/lib</destination>
+                    <destination>${installdir}/libs</destination>
                     <name>libraries</name>
                     <platforms>all</platforms>
                     <distributionFileList>
                         <distributionDirectory>
-                            <origin>dist/lib/*</origin>
+                            <origin>target/libs/*</origin>
                             <allowWildcards>1</allowWildcards>
                             <excludeFiles>*/native</excludeFiles>
                         </distributionDirectory>
@@ -68,40 +62,40 @@
                 </folder>
                 <folder>
                     <description>Native Libraries</description>
-                    <destination>${installdir}/lib/native</destination>
+                    <destination>${installdir}/libs/native</destination>
                     <name>native_libraries_linux</name>
                     <platforms>linux-x64</platforms>
                     <distributionFileList>
                         <distributionDirectory>
-                            <origin>dist/lib/native/cuda</origin>
+                            <origin>target/libs/native/cuda</origin>
                         </distributionDirectory>
                         <distributionDirectory>
-                            <origin>dist/lib/native/linux</origin>
+                            <origin>target/libs/native/linux</origin>
                         </distributionDirectory>                    
                     </distributionFileList>
                 </folder>
                 <folder>
                     <description>Native Libraries</description>
-                    <destination>${installdir}/lib/native</destination>
+                    <destination>${installdir}/libs/native</destination>
                     <name>native_libraries_windows</name>
                     <platforms>windows-x64</platforms>
                     <distributionFileList>
                         <distributionDirectory>
-                            <origin>dist/lib/native/cuda</origin>
+                            <origin>target/libs/native/cuda</origin>
                         </distributionDirectory>
                         <distributionDirectory>
-                            <origin>dist/lib/native/windows</origin>
+                            <origin>target/libs/native/windows</origin>
                         </distributionDirectory>                    
                     </distributionFileList>
                 </folder>
                 <folder>
                     <description>Native Libraries</description>
-                    <destination>${installdir}/lib/native</destination>
+                    <destination>${installdir}/libs/native</destination>
                     <name>native_libraries_osx</name>
                     <platforms>osx</platforms>
                     <distributionFileList>
                         <distributionDirectory>
-                            <origin>dist/lib/native/macOS</origin>
+                            <origin>target/libs/native/macOS</origin>
                         </distributionDirectory>                    
                     </distributionFileList>
                 </folder>
@@ -128,12 +122,12 @@
             <actionList>
                 <readFile>
                     <name>ts</name>
-                    <path>${build_project_directory}/build/build.txt</path>
+                    <path>${build_project_directory}/target/build.txt</path>
                     <show>0</show>
                 </readFile>
                 <globalVariables names="${ts}"/>
                 <setInstallerVariable name="jrepath" value="/root/installbuilder/jres"/> <!--this path must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value /root/installbuilder/jres for gitlab-ci -->
-                <setInstallerVariable name="jreversion" value="jre1.8.0_252"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value jre1.8.0_252 for gitlab-ci --> 
+                <setInstallerVariable name="jreversion" value="jdk17.0.3"/>   <!--this version must be set locally to JRE runtimes downloaded from https://installbuilder.bitrock.com/java keep value jre1.8.0_252 or jdk17.0.3 for gitlab-ci --> 
                 <setInstallerVariable> <!-- remove this section for release build to use A.B.C version instead of A.B.C-timestamp -->
                     <name>project.version</name>
                     <value>${project.version}-${ts}</value> 
@@ -144,7 +138,7 @@
     <initializationActionList>
         <setInstallerVariable>
             <name>java_launcher_jar</name>
-            <value>VisNow.jar</value>
+            <value>VisNow-${product_version}.jar</value>
         </setInstallerVariable>
     </initializationActionList>
     <createOsxBundleDmg>1</createOsxBundleDmg>

@@ -1,0 +1,58 @@
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ * 
+ *  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ *
+ *  This code is free software; you can redistribute it and/or modify it
+ *  under the terms of the GNU General Public License version 3, 
+ *  or (at your option) any later version, as published by the Free Software Foundation.  
+ *  The authors designate this particular file as subject to the "Classpath" exception 
+ *  as provided in the LICENSE file that accompanied this code.
+ *
+ *  This code is distributed in the hope that it will be useful, but WITHOUT
+ *  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ *  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+ *  version 3 for more details (a copy is included in the LICENSE file that
+ *  accompanied this code).
+ *
+ *  You should have received a copy of the GNU General Public License version 3
+ *  along with this work; if not, see http://www.gnu.org/licenses/gpl-3.0.txt 
+ *
+ *  Please contact visnow.org or visit www.visnow.org if you need additional information or
+ *  have any questions.
+ *
+ */
+
+package org.visnow.vn.lib.basic.viewers.HapticViewer3D;
+
+import org.jogamp.java3d.Transform3D;
+
+/**
+ *
+ * @author Łukasz Czerwiński <czerwinskilukasz1 [#] gmail.com>, ICM, University of Warsaw, 2013
+ */
+public interface ITrackerToVworldGetter
+{
+
+    /**
+     * Read position from the sensor bound with the pointer and stores it in
+     * <code>out_sensorInVworld</code>.
+     * <p/>
+     * @param out_trackerToVworld Transform from tracker (device) to Java3D's vworld coordinate
+     *                            system. To convert sensor position, multiply it by this transform.
+     */
+    void getTrackerToVworld(Transform3D out_trackerToVworld);
+
+    /**
+     * Used by ITrackerToVworldGetter or OTHER CLASSES (ForceContext) when a transform
+     * tracker -> vworld could not be fetched. <br/>
+     * The reason could be for example that a reference to
+     * ITrackerToVworldGetter in ForceContext is null.
+     */
+    public class NoDataException extends Exception
+    {
+    }
+}

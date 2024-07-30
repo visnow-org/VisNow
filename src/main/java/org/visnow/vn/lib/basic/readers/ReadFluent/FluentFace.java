@@ -1,0 +1,314 @@
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ * 
+ *  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ *
+ *  This code is free software; you can redistribute it and/or modify it
+ *  under the terms of the GNU General Public License version 3, 
+ *  or (at your option) any later version, as published by the Free Software Foundation.  
+ *  The authors designate this particular file as subject to the "Classpath" exception 
+ *  as provided in the LICENSE file that accompanied this code.
+ *
+ *  This code is distributed in the hope that it will be useful, but WITHOUT
+ *  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ *  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+ *  version 3 for more details (a copy is included in the LICENSE file that
+ *  accompanied this code).
+ *
+ *  You should have received a copy of the GNU General Public License version 3
+ *  along with this work; if not, see http://www.gnu.org/licenses/gpl-3.0.txt 
+ *
+ *  Please contact visnow.org or visit www.visnow.org if you need additional information or
+ *  have any questions.
+ *
+ */
+
+package org.visnow.vn.lib.basic.readers.ReadFluent;
+
+/**
+ * @author Bartosz Borucki (babor@icm.edu.pl)
+ * University of Warsaw
+ * Interdisciplinary Centre for Mathematical and Computational Modelling *
+ */
+public class FluentFace implements Cloneable
+{
+
+    //Fluent face types
+    public static final int FACE_TYPE_MIXED = 0;
+    public static final int FACE_TYPE_LINEAR = 2;
+    public static final int FACE_TYPE_TRIANGULAR = 3;
+    public static final int FACE_TYPE_QUADRILATERAL = 4;
+    public static final int FACE_TYPE_POLYGONAL = 5;
+
+    //FLuent Boundary Condition types
+    public static final int BC_TYPE_INTERIOR = 2;
+    public static final int BC_TYPE_WALL = 3;
+    public static final int BC_TYPE_PRESSURE_INLET = 4;
+    public static final int BC_TYPE_PRESSURE_OUTLET = 5;
+    public static final int BC_TYPE_SYMMETRY = 7;
+    public static final int BC_TYPE_PERIODIC_SHADOW = 8;
+    public static final int BC_TYPE_PRESSURE_FAR_FIELD = 9;
+    public static final int BC_TYPE_VELOCITY_INLET = 10;
+    public static final int BC_TYPE_PERIODIC = 12;
+    public static final int BC_TYPE_FAN = 14;
+    public static final int BC_TYPE_MASS_FLOW_INLET = 20;
+    public static final int BC_TYPE_INTERFACE = 24;
+    public static final int BC_TYPE_PARENT = 31;
+    public static final int BC_TYPE_OUTFLOW = 36;
+    public static final int BC_TYPE_AXIS = 37;
+
+    private int type = FACE_TYPE_MIXED;
+    private int zone;
+    private int[] nodes = null;
+    private int c0 = -1;
+    private int c1 = -1;
+    private int periodicShadow;
+    private int parent;
+    private int child;
+    private int interfaceFaceParent;
+    private int interfaceFaceChild;
+    private int ncgParent;
+    private int ncgChild;
+
+    public FluentFace()
+    {
+        this.periodicShadow = 0;
+        this.parent = 0;
+        this.child = 0;
+        this.interfaceFaceParent = 0;
+        this.ncgParent = 0;
+        this.ncgChild = 0;
+        this.interfaceFaceChild = 0;
+    }
+
+    public FluentFace(int type, int nNodes)
+    {
+        this();
+        this.type = type;
+        this.nodes = new int[nNodes];
+    }
+
+    public FluentFace(int type, int[] nodes)
+    {
+        this();
+        this.type = type;
+        this.nodes = nodes;
+    }
+
+    /**
+     * @return the type
+     */
+    public int getType()
+    {
+        return type;
+    }
+
+    /**
+     * @param type the type to set
+     */
+    public void setType(int type)
+    {
+        this.type = type;
+    }
+
+    /**
+     * @return the zone
+     */
+    public int getZone()
+    {
+        return zone;
+    }
+
+    /**
+     * @param zone the zone to set
+     */
+    public void setZone(int zone)
+    {
+        this.zone = zone;
+    }
+
+    /**
+     * @return the nodes
+     */
+    public int[] getNodes()
+    {
+        return nodes;
+    }
+
+    public int getNode(int i)
+    {
+        return nodes[i];
+    }
+
+    public void setNodes(int[] nodes)
+    {
+        this.nodes = nodes;
+    }
+
+    /**
+     * @return the c0
+     */
+    public int getC0()
+    {
+        return c0;
+    }
+
+    /**
+     * @param c0 the c0 to set
+     */
+    public void setC0(int c0)
+    {
+        this.c0 = c0;
+    }
+
+    /**
+     * @return the c1
+     */
+    public int getC1()
+    {
+        return c1;
+    }
+
+    /**
+     * @param c1 the c1 to set
+     */
+    public void setC1(int c1)
+    {
+        this.c1 = c1;
+    }
+
+    /**
+     * @return the periodicShadow
+     */
+    public int getPeriodicShadow()
+    {
+        return periodicShadow;
+    }
+
+    /**
+     * @param periodicShadow the periodicShadow to set
+     */
+    public void setPeriodicShadow(int periodicShadow)
+    {
+        this.periodicShadow = periodicShadow;
+    }
+
+    /**
+     * @return the parent
+     */
+    public int getParent()
+    {
+        return parent;
+    }
+
+    /**
+     * @param parent the parent to set
+     */
+    public void setParent(int parent)
+    {
+        this.parent = parent;
+    }
+
+    /**
+     * @return the child
+     */
+    public int getChild()
+    {
+        return child;
+    }
+
+    /**
+     * @param child the child to set
+     */
+    public void setChild(int child)
+    {
+        this.child = child;
+    }
+
+    /**
+     * @return the interfaceFaceParent
+     */
+    public int getInterfaceFaceParent()
+    {
+        return interfaceFaceParent;
+    }
+
+    /**
+     * @param interfaceFaceParent the interfaceFaceParent to set
+     */
+    public void setInterfaceFaceParent(int interfaceFaceParent)
+    {
+        this.interfaceFaceParent = interfaceFaceParent;
+    }
+
+    /**
+     * @return the interfaceFaceChild
+     */
+    public int getInterfaceFaceChild()
+    {
+        return interfaceFaceChild;
+    }
+
+    /**
+     * @param interfaceFaceChild the interfaceFaceChild to set
+     */
+    public void setInterfaceFaceChild(int interfaceFaceChild)
+    {
+        this.interfaceFaceChild = interfaceFaceChild;
+    }
+
+    /**
+     * @return the ncgParent
+     */
+    public int getNcgParent()
+    {
+        return ncgParent;
+    }
+
+    /**
+     * @param ncgParent the ncgParent to set
+     */
+    public void setNcgParent(int ncgParent)
+    {
+        this.ncgParent = ncgParent;
+    }
+
+    /**
+     * @return the ncgChild
+     */
+    public int getNcgChild()
+    {
+        return ncgChild;
+    }
+
+    /**
+     * @param ncgChild the ncgChild to set
+     */
+    public void setNcgChild(int ncgChild)
+    {
+        this.ncgChild = ncgChild;
+    }
+
+    @Override
+    public Object clone() throws CloneNotSupportedException
+    {
+        FluentFace out = (FluentFace) super.clone();
+        out.setType(type);
+        out.setZone(zone);
+        out.setNodes(nodes.clone());
+        out.setC0(c0);
+        out.setC1(c1);
+        out.setPeriodicShadow(periodicShadow);
+        out.setParent(parent);
+        out.setChild(child);
+        out.setInterfaceFaceParent(interfaceFaceParent);
+        out.setInterfaceFaceChild(interfaceFaceChild);
+        out.setNcgChild(ncgChild);
+        out.setNcgParent(ncgParent);
+        return out;
+    }
+
+}

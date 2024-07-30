@@ -2,6 +2,11 @@
 /dist/
 /nbproject/private/
 /installers/
-/src/doc/vnautohelp/vnhelp_MAP.xml
-/src/doc/vnautohelp/vnhelp_TOC.xml
-/src/doc/vnautohelp/help/modules/
+/src/main/resources/doc/vnautohelp/vnhelp_MAP.xml
+/src/main/resources/doc/vnautohelp/vnhelp_TOC.xml
+/src/main/resources/doc/vnautohelp/help/modules/
+/target/
+/.idea/
+/*.iml
+/nb-configuration.xml
+/nbactions*.xml

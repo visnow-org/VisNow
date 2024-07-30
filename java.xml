@@ -79,10 +79,10 @@
             <allowEmptyValue>1</allowEmptyValue>
             <width>40</width>
         </stringParameter>
-        <stringParameter name="java_launcher_vm_parameters" value="-Xmx${machine_total_memory}m" ask="0">
+        <stringParameter name="java_launcher_vm_parameters" value="-Xmx${machine_total_memory}m --add-exports=java.desktop/sun.awt=ALL-UNNAMED" ask="0">
             <description></description>
             <explanation></explanation>
-            <default>-Xmx${machine_total_memory}m</default>
+            <default>-Xmx${machine_total_memory}m --add-exports=java.desktop/sun.awt=ALL-UNNAMED</default>
             <allowEmptyValue>0</allowEmptyValue>
             <width>40</width>
         </stringParameter>

@@ -1,0 +1,262 @@
+/*
+ *    VisNow
+ *    Copyright (C) 2006-2019 University of Warsaw, ICM
+ *    Copyright (C) 2020 onward visnow.org
+ *    All rights reserved. 
+ * 
+ *  DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ *
+ *  This code is free software; you can redistribute it and/or modify it
+ *  under the terms of the GNU General Public License version 3, 
+ *  or (at your option) any later version, as published by the Free Software Foundation.  
+ *  The authors designate this particular file as subject to the "Classpath" exception 
+ *  as provided in the LICENSE file that accompanied this code.
+ *
+ *  This code is distributed in the hope that it will be useful, but WITHOUT
+ *  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ *  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+ *  version 3 for more details (a copy is included in the LICENSE file that
+ *  accompanied this code).
+ *
+ *  You should have received a copy of the GNU General Public License version 3
+ *  along with this work; if not, see http://www.gnu.org/licenses/gpl-3.0.txt 
+ *
+ *  Please contact visnow.org or visit www.visnow.org if you need additional information or
+ *  have any questions.
+ *
+ */
+
+package org.visnow.vn.lib.basic.viewers.FieldViewer3D;
+
+import java.util.Vector;
+import org.visnow.vn.lib.basic.viewers.FieldViewer3D.ViewPanels.OrthosliceViewPanel;
+
+/**
+ *
+ * @author vis
+ */
+public class GlobalParams
+{
+
+    //private boolean keepGlobalScale = true;
+    private int scalingMode = OrthosliceViewPanel.SCALING_EXTERNAL;
+
+    private int sliceLinesMode = OrthosliceViewPanel.SLICE_LINES_COLORED;
+    private float sliceLinesSize = 1.0f;
+
+    private boolean paintViewInfo = false;
+    private boolean silent = false;
+
+    public static final int MODE_INDEXEDSLICES = 0;
+    public static final int MODE_CUSTOMSLICE = 1;
+    public static final int MODE_CUSTOMORTHOSLICES = 2;
+
+    private int mode = MODE_INDEXEDSLICES;
+
+    private boolean planes3DVisible = true;
+
+    private int selectedGeometryTool = GeometryToolsStorage.GEOMETRY_TOOL_POINT;
+    private boolean toolSelectionBlocking = false;
+    
+    public GlobalParams()
+    {
+
+    }
+
+    public int getScalingMode()
+    {
+        return scalingMode;
+    }
+
+    public void setScalingMode(int scalingMode)
+    {
+        this.scalingMode = scalingMode;
+        fireScalingModeChanged();
+    }
+
+    private Vector<GlobalParamsListener> listeners = new Vector<GlobalParamsListener>();
+
+    public synchronized void addGlobalParamsListener(GlobalParamsListener listener)
+    {
+        listeners.add(listener);
+    }
+
+    public synchronized void removeGlobalParamsListener(GlobalParamsListener listener)
+    {
+        listeners.remove(listener);
+    }
+
+    //   private void fireKeepGlobalScaleChanged() {
+    //       if(silent)
+    //           return;
+    //      for (GlobalParamsListener listener : listeners) {
+    //         listener.onKeepGlobalScaleChanged();
+    //      }
+    //   }
+    private void fireScalingModeChanged()
+    {
+        if (silent)
+            return;
+        for (GlobalParamsListener listener : listeners) {
+            listener.onScalingModeChanged();
+        }
+    }
+
+    private void firePaintViewInfoChanged()
+    {
+        if (silent)
+            return;
+        for (GlobalParamsListener listener : listeners) {
+            listener.onPaintViewInfoChanged();
+        }
+    }
+
+    private void fireModeChanged()
+    {
+        if (silent)
+            return;
+        for (GlobalParamsListener listener : listeners) {
+            listener.onModeChanged();
+        }
+    }
+
+    private void firePlanes3DVisibleChanged()
+    {
+        if (silent)
+            return;
+        for (GlobalParamsListener listener : listeners) {
+            listener.onPlanes3DVisibleChanged();
+        }
+    }
+
+    private void fireGeometryToolChanged()
+    {
+        if (silent)
+            return;
+        for (GlobalParamsListener listener : listeners) {
+            listener.onGeometryToolChanged();
+        }
+    }
+
+    /**
+     * @return the silent
+     */
+    public boolean isSilent()
+    {
+        return silent;
+    }
+
+    /**
+     * @param silent the silent to set
+     */
+    public void setSilent(boolean silent)
+    {
+        this.silent = silent;
+    }
+
+    /**
+     * @return the paintViewInfo
+     */
+    public boolean isPaintViewInfo()
+    {
+        return paintViewInfo;
+    }
+
+    /**
+     * @param paintViewInfo the paintSliceInfo to set
+     */
+    public void setPaintViewInfo(boolean paintViewInfo)
+    {
+        this.paintViewInfo = paintViewInfo;
+        firePaintViewInfoChanged();
+    }
+
+    /**
+     * @return the mode
+     */
+    public int getMode()
+    {
+        return mode;
+    }
+
+    /**
+     * @param mode the mode to set
+     */
+    public void setMode(int mode)
+    {
+        this.mode = mode;
+        fireModeChanged();
+    }
+
+    /**
+     * @return the planes3DVisible
+     */
+    public boolean isPlanes3DVisible()
+    {
+        return planes3DVisible;
+    }
+
+    /**
+     * @param planes3DVisible the planes3DVisible to set
+     */
+    public void setPlanes3DVisible(boolean planes3DVisible)
+    {
+        this.planes3DVisible = planes3DVisible;
+        firePlanes3DVisibleChanged();
+    }
+
+    /**
+     * @return the selectedGeometryTool
+     */
+    public int getSelectedGeometryTool()
+    {
+        return selectedGeometryTool;
+    }
+
+    public boolean isToolSelectionBlocking()
+    {
+        return toolSelectionBlocking;
+    }
+
+    /**
+     * @param selectedGeometryTool the selectedGeometryTool to set
+     */
+    public void setSelectedGeometryTool(int selectedGeometryTool, boolean blocking)
+    {
+        this.selectedGeometryTool = selectedGeometryTool;
+        this.toolSelectionBlocking = blocking;
+        fireGeometryToolChanged();
+    }
+
+    public void setSelectedGeometryTool(int selectedGeometryTool)
+    {
+        setSelectedGeometryTool(selectedGeometryTool, false);
+    }
+
+    public int getSliceLinesMode()
+    {
+        return sliceLinesMode;
+    }
+
+    public void setSliceLinesMode(int sliceLinesMode)
+    {
+        this.sliceLinesMode = sliceLinesMode;
+        firePaintViewInfoChanged();
+    }
+
+    /**
+     * @return the sliceLinesSize
+     */
+    public float getSliceLinesSize() {
+        return sliceLinesSize;
+    }
+
+    /**
+     * @param sliceLinesSize the sliceLinesSize to set
+     */
+    public void setSliceLinesSize(float sliceLinesSize) {
+        this.sliceLinesSize = sliceLinesSize;
+        firePaintViewInfoChanged();
+    }
+
+}

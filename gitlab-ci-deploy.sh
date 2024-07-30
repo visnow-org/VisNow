@@ -27,24 +27,24 @@ else
     echo " "
 
     echo "Building VisNow..."
-    mvn dependency:copy-dependencies -Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=./.m2/repository -DoutputDirectory=./deps 
-    mvn dependency:copy-dependencies -Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=./.m2/repository -DoutputDirectory=./deps -Dclassifier=sources
-    mkdir -p ../JSciC/target
-    cp ./deps/JSciC* ../JSciC/target/
-    ls ../JSciC/target/
-    mkdir -p ../JViA/target
-    cp ./deps/JViA* ../JViA/target/
-    ls ../JViA/target/
-    ant jar -v -Dlibs.CopyLibs.classpath=/root/org-netbeans-modules-java-j2seproject-copylibstask.jar
+    mvn versions:set -DremoveSnapshot
+    mvn --batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true clean install 
     echo " "
-    echo "Listing dist"
-    ls -la dist
+    echo "Renaming JARs to build version..."
+    VN_NAME=$(mvn help:evaluate -Dexpression=project.name -q -DforceStdout)
+    VN_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
+    VN_BUILD=$(cat target/build.txt)
+    mv target/$VN_NAME-$VN_VERSION.jar target/$VN_NAME-$VN_VERSION-$VN_BUILD.jar
+    mv target/$VN_NAME-$VN_VERSION-help.jar target/$VN_NAME-$VN_VERSION-$VN_BUILD-help.jar
     echo " "
-    echo "Listing dist/lib"
-    ls -la dist/lib
+    echo "Listing target"
+    ls -la target
     echo " "
-    echo "Usage of dist"
-    du -k dist
+    echo "Listing target/libs"
+    ls -la target/libs
+    echo " "
+    echo "Usage of target"
+    du -k target
     echo " "
 
     echo "Building installer for Linux..."
