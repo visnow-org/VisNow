@@ -104,6 +104,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.Glyphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.TextGlyphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.TubeGlyphs"/>
+        <core package="org.visnow.vn.lib.basic.mappers.SimpleIsosurface"/>
         <core package="org.visnow.vn.lib.basic.mappers.Isosurface"/>
         <core package="org.visnow.vn.lib.basic.mappers.Isovolume"/>
         <core package="org.visnow.vn.lib.basic.mappers.LineSlice"/>

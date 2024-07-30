@@ -324,4 +324,18 @@ public class ComponentValue extends ComponentFeature
         setComponentSchema(c[0]);
         setPhysicalValue(Float.parseFloat(c[1]));
     }
+    
+    public String getRemoteControlData()
+    {
+        StringBuilder rcDataBuilder = new StringBuilder();
+        for (int i = 0; i < acceptableComponentNames.length; i++) {
+            rcDataBuilder.append(acceptableComponentNames[i]);
+            if (i < acceptableComponentNames.length - 1) 
+                rcDataBuilder.append(",");
+        }
+        if (componentSchema != null)
+             rcDataBuilder.append(String.format(":%10.3f,%10.3f", 
+                                  componentPhysMin, componentPhysMax));
+        return rcDataBuilder.toString();
+    }
 }
