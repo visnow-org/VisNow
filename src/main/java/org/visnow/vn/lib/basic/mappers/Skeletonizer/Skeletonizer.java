@@ -64,7 +64,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
      */
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
-    protected SkeletonCompute skeletonizer = null;
+    protected SkeletonCompute skeletonCompute = null;
     protected GUI computeUI;
     protected RegularField lastInField = null;
     protected RegularField inField;
@@ -78,13 +78,9 @@ public class Skeletonizer extends OutFieldVisualizationModule
     protected int pickedNode = -1;
     protected int[][] startPoints = null;
     protected FloatValueModificationListener progressListener
-        = new FloatValueModificationListener()
-        {
-            public void floatValueChanged(FloatValueModificationEvent e)
-            {
-                setProgress(e.getVal());
-            }
-        };
+        = (FloatValueModificationEvent e) -> {
+            setProgress(e.getVal());
+    };
 
     protected Pick3DListener pick3DListener = new Pick3DListener(PickType.POINT)
     {
@@ -164,14 +160,14 @@ public class Skeletonizer extends OutFieldVisualizationModule
         }
         if (inField != lastInField) {
             lastInField = inField;
-            if (skeletonizer != null)
-                skeletonizer.clearFloatValueModificationListener();
+            if (skeletonCompute != null)
+                skeletonCompute.clearFloatValueModificationListener();
             if (inField.getDims().length == 2)
-                skeletonizer = new Compute2D(inField, params);
+                skeletonCompute = new Compute2D(inField, params);
             else
-                skeletonizer = new Compute3D(inField, params);
-            skeletonizer.addFloatValueModificationListener(progressListener);
-            skeletonizer.addActivityListener(computeUI.getActivityListener());
+                skeletonCompute = new Compute3D(inField, params);
+            skeletonCompute.addFloatValueModificationListener(progressListener);
+            skeletonCompute.addActivityListener(computeUI.getActivityListener());
             computeUI.setInfield(inField);
             params.setRecompute(SkeletonizerParams.SKELETONIZE);
             return;
@@ -179,26 +175,28 @@ public class Skeletonizer extends OutFieldVisualizationModule
         if (inField == null)
             return;
         if (params.isRecompute() == SkeletonizerParams.SKELETONIZE) {
-            skeletonizer.setInitDiameter(params.getMinCenterDepth());
-            skeletonizer.updateSkeleton();
+//            skeletonCompute.setInitDiameter(params.getMinCenterDepth());
+            skeletonCompute.updateSkeleton();
             mapField = inField.cloneShallow();
             mapField.removeComponents();
-            mapField.addComponent(inField.getComponent(params.getComponent()).cloneShallow());
-            mapField.addComponent(DataArray.create(skeletonizer.getOutd(), 1, "distance map"));
+            mapField.addComponent(DataArray.create(skeletonCompute.getOutd(), 1, "distance map"));
+            mapField.addComponent(DataArray.create(skeletonCompute.getOutd2(), 1, "skeleton map"));
             setOutputValue("mapField", new VNRegularField(mapField));
         }
+        
+        
         if (params.isRecompute() >= SkeletonizerParams.MIN_LENGTH) {
             nPolys = 0;
             int[] activeSets = params.getSets();
             if (activeSets == null || activeSets.length < 1)
                 activeSets = new int[]{2};
-            int[][] nNodes = skeletonizer.getNNodes();
+            int[][] nNodes = skeletonCompute.getNNodes();
             if (nNodes == null)
                 return;
-            float[][][] coords = skeletonizer.getCoords();
-            short[][][] radii = skeletonizer.getRadiiData();
-            int[][] endSegments = skeletonizer.getEndSegments();
-            int[][] endNodes    = skeletonizer.getEndNodes();
+            float[][][] coords = skeletonCompute.getCoords();
+            short[][][] radii =   skeletonCompute.getRadiiData();
+            int[][] endSegments = skeletonCompute.getEndSegments();
+            int[][] endNodes    = skeletonCompute.getEndNodes();
             int[][] startNodes  = new int[endSegments.length][];
             int[][] resEndNodes    = new int[endSegments.length][];
             for (int i = 0; i < resEndNodes.length; i++) {
@@ -207,6 +205,8 @@ public class Skeletonizer extends OutFieldVisualizationModule
                 for (int j = 0; j < resEndNodes[i].length; j++) 
                     resEndNodes[i][j] = startNodes[i][j] = -1;
             }
+            double r = Math.log10(coords.length);
+            int rr = (int)Math.pow(10, Math.ceil(r));
             int nVerts = 0, nCells = 0, nMax = 0;
             for (int iSet = 0; iSet < activeSets.length; iSet++) {
                 int nSet = activeSets[iSet] - 2;
@@ -224,12 +224,10 @@ public class Skeletonizer extends OutFieldVisualizationModule
                         }
                         nVerts += nNodes[nSet][iPoly];
                         nCells += nNodes[nSet][iPoly] - 1;
-//                        int iEndSeg = endSegments[nSet][iPoly];
-//                        if (iEndSeg >= 0 && startNodes[nSet][iEndSeg] >= 0)
-//                            nCells += 1;
                         nPolys += 1;
                     }
             }
+            int[] indices = new int[nVerts];
             polylines = new int[nPolys + 1];
             polylines[0] = 0;
             if (nVerts == 0)
@@ -260,10 +258,11 @@ public class Skeletonizer extends OutFieldVisualizationModule
                         cells[l + 1] = resEndNodes[nSet][iPoly];
                         l += 2;
                     }
+                    for (int i = m; i < m + nNodes[nSet][iPoly]; i++) 
+                        indices[i] = rr * nSet + iPoly;
                     m += nNodes[nSet][iPoly];
                 }
             }
-            
             
             byte[] edgeOrientations = new byte[nCells];
             for (int i = 0; i < edgeOrientations.length; i++)
@@ -271,8 +270,8 @@ public class Skeletonizer extends OutFieldVisualizationModule
             outIrregularField = new IrregularField(nVerts);
             outIrregularField.setCurrentCoords(new FloatLargeArray(crds));
             CellSet cellSet = new CellSet(inField.getName() + "skeleton");
-            DataArray da = DataArray.create(rData, 1, "radii");
-            outIrregularField.addComponent(da);
+            outIrregularField.addComponent(DataArray.create(rData, 1, "radii"));
+            outIrregularField.addComponent(DataArray.create(indices, 1, "indices"));
             CellArray skeletonSegments = new CellArray(CellType.SEGMENT, cells, edgeOrientations, null);
             cellSet.setBoundaryCellArray(skeletonSegments);
             cellSet.setCellArray(skeletonSegments);
@@ -281,28 +280,9 @@ public class Skeletonizer extends OutFieldVisualizationModule
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
             prepareOutputGeometry();
-            IrregularField tree = SkeletonTree.createTree(crds, cells, rData);
-            setOutputValue("treeField", new VNIrregularField(tree));
+//            IrregularField tree = SkeletonTree.createTree(crds, cells, rData);
+//            setOutputValue("treeField", new VNIrregularField(tree));
         }
-        if (params.isRecompute() == SkeletonizerParams.SELECT)
-            for (int i = 1; i < polylines.length; i++)
-                if (pickedNode < polylines[i]) {
-                    int low = polylines[i - 1];
-                    int up = polylines[i];
-                    int n = up - low;
-                    System.out.printf("%5d < %5d < %5d%n", low, pickedNode, up);
-                    int[] segDims = new int[]{n};
-                    segmentField = new RegularField(segDims);
-                    float[] segCoords = new float[3 * n];
-                    short[] segRData = new short[n];
-                    System.arraycopy(crds, 3 * low, segCoords, 0, 3 * n);
-                    System.arraycopy(rData, low, segRData, 0, n);
-                    segmentField.setCurrentCoords(new FloatLargeArray(segCoords));
-                    segmentField.addComponent(DataArray.create(segRData, 1, "radii"));
-                    setOutputValue("segmentField", new VNRegularField(segmentField));
-                    
-                    break;
-                }
         show();
         params.setRecompute(0);
     }

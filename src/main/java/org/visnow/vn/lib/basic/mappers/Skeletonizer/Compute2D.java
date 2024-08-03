@@ -28,13 +28,13 @@
 
 package org.visnow.vn.lib.basic.mappers.Skeletonizer;
 
-import java.util.Arrays;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.LargeArray;
 
 /**
  ** @author Krzysztof S. Nowinski, University of Warsaw ICM
  */
+
 public class Compute2D extends SkeletonCompute
 {
 
@@ -113,59 +113,6 @@ public class Compute2D extends SkeletonCompute
                     }
             }
         }
-    }
-
-    @Override
-    protected void findInnermostNodes()
-    {
-        if (params.getStartPoints() != null)
-        {
-            int[][] sp = params.getStartPoints();
-            nCentrePoints = 0;
-            centres = new int[sp.length];
-            for (int[] sp1 : sp) {
-                int k = sp1[1] * dims[0] + sp1[0];
-                if (boundaryDistance[k] > 0) {
-                    centres[nCentrePoints] = k;
-                    radii[nCentrePoints] = boundaryDistance[k];
-                }
-            }
-            if (nCentrePoints > 0)
-                return;
-        }
-        nCentrePoints = 0;
-        Arrays.fill(bData, (byte) 0);
-        for (int i1 = 1; i1 < dims[1] - 1; i1++)
-            for (int i0 = 1, i = i1 * dims[0] + 1; i0 < dims[0] - 1; i0++, i++) {
-                short d = boundaryDistance[i];
-                if (d < initDiameter / 2)
-                    continue;
-                boolean ismax = true;
-                for (int j = 0; j < nNeighb; j++)
-                    if (bData[i + off[j]] == 1)
-                        continue;
-                    else if (boundaryDistance[i + off[j]] > d) {
-                        ismax = false;
-                        break;
-                    } else if (boundaryDistance[i + off[j]] == d && bData[i] == 0) {
-                        ismax = false;
-                        bData[i] = 1;
-                        break;
-                    }
-                if (ismax) {
-                    if (nCentrePoints >= centres.length) {
-                        int[] tmpCentres = new int[2 * centres.length];
-                        short[] tmpRadii = new short[2 * centres.length];
-                        System.arraycopy(centres, 0, tmpCentres, 0, centres.length);
-                        System.arraycopy(radii, 0, tmpRadii, 0, radii.length);
-                        centres = tmpCentres;
-                        radii = tmpRadii;
-                    }
-                    centres[nCentrePoints] = i;
-                    radii[nCentrePoints] = boundaryDistance[i];
-                    nCentrePoints += 1;
-                }
-            }
     }
 
     @Override
