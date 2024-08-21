@@ -45,6 +45,7 @@ import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationMo
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.lib.utils.VisNowCallTrace;
 import org.visnow.vn.lib.utils.field.SmoothTriangulation;
 
 /**
@@ -87,7 +88,10 @@ public class SimpleIsosurface extends OutFieldVisualizationModule
     protected SimpleIsosurfaceGUI computeUI = null;
     protected SmoothTriangulation smoother = new SmoothTriangulation();
     protected IsosurfaceEngine isosurfaceEngine;
-    protected int stateStatus = 0;
+    protected String lastComponent = "";
+    protected float lastThr = -Float.MAX_VALUE;
+    protected float lastTime = -Float.MAX_VALUE;
+    protected int lastDown = -1;
 
 
     /**
@@ -139,11 +143,12 @@ public class SimpleIsosurface extends OutFieldVisualizationModule
         if (inField instanceof RegularField) {
             int[] dims = ((RegularField) inField).getDims();
             int[] low = new int[dims.length];
-            int[] down = new int[dims.length];
-            long nNodes = inField.getNNodes();
-            double df = Math.pow(nNodes / (double) parameters.get(DOWNSIZED), 1. / dims.length);
-            for (int i = 0; i < dims.length; i++)
-                down[i] = (int) Math.max(Math.min(df, dims[i] / 3), 1);
+            int[] down = computeDown();
+//            int[] down = new int[dims.length];
+//            long nNodes = inField.getNNodes();
+//            double df = Math.pow(nNodes / (double) parameters.get(DOWNSIZED), 1. / dims.length);
+//            for (int i = 0; i < dims.length; i++)
+//                down[i] = (int) Math.max(Math.min(df, dims[i] / 3), 1);
             engineParams = new IsosurfaceEngineParams(dataIndex, down, low, dims,
                                                       0, false, false, false, false,
                                                       parameters.get(TIME));
@@ -158,6 +163,7 @@ public class SimpleIsosurface extends OutFieldVisualizationModule
         outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         outIrregularField.setName(inField.getName() + "isosurface ");
         outField = outIrregularField;
+        VisNowCallTrace.trace();
         prepareOutputGeometry();
         show();
         setOutputValue("isosurfaceField", new VNIrregularField(outIrregularField));
@@ -166,6 +172,7 @@ public class SimpleIsosurface extends OutFieldVisualizationModule
     @Override
     public void onActive()
     {
+        boolean toUpdate = false;
         if (getInputFirstValue("inField") != null) {
             Field newInField = ((VNField) getInputFirstValue("inField")).getField();
             boolean isNewField = !isFromVNA() && newInField != inField;
@@ -179,8 +186,28 @@ public class SimpleIsosurface extends OutFieldVisualizationModule
                 } else {
                     isosurfaceEngine = new IrregularFieldIsosurface((IrregularField) inField);
                 }
+                toUpdate = true;
             }
-            update();
+            if (!lastComponent.equals(parameters.get(THRESHOLD).getComponentName())) {
+                lastComponent = parameters.get(THRESHOLD).getComponentName();
+                toUpdate = true;
+            }
+            if (lastThr != parameters.get(THRESHOLD).getValue()) {
+                lastThr = parameters.get(THRESHOLD).getValue();
+                toUpdate = true;
+            }
+            if (lastTime != parameters.get(TIME)) {
+                lastTime = parameters.get(TIME);
+                toUpdate = true;
+            }
+            if (lastDown != parameters.get(DOWNSIZED)) {
+                lastDown = parameters.get(DOWNSIZED);
+                toUpdate = true;
+            }
+            if (toUpdate) {    
+                update();
+                toUpdate = false;
+            }
         }
     }
 }
