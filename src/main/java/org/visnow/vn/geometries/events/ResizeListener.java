@@ -28,14 +28,11 @@
 
 package org.visnow.vn.geometries.events;
 
-import java.util.*;
-
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public interface ResizeListener extends EventListener
+public interface ResizeListener
 {
-
     void resized(ResizeEvent e);
 }

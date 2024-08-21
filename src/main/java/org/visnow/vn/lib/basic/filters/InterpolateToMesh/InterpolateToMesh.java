@@ -187,17 +187,18 @@ public class InterpolateToMesh extends OutFieldVisualizationModule
 //        valid = new LogicLargeArray((int) outField.getNNodes());
         if (inField.hasCoords()) {
             outField = FieldInterpolateToMesh.interpolate(inField, inMesh);
-//            interpolateIrregularFieldToMesh();
         } else {
-            outField = inMesh.cloneShallow();
-            if (inMesh.hasCoords())
-                meshCoords = inMesh.getCurrentCoords().getData();
-            else if (inMesh instanceof RegularField)
-                meshCoords = ((RegularField) inMesh).getCoordsFromAffine().getData();
-            else
-            return;
-            inRegularField = (RegularField) inField;
-            org.visnow.vn.lib.utils.InterpolateToMesh.updateOutField(inRegularField, outField);
+            RegularField tmpField = (RegularField)inField.cloneShallow();
+            tmpField.setCoords(tmpField.getCoordsFromAffine(), 0);
+            outField = FieldInterpolateToMesh.interpolate(tmpField, inMesh);
+//            if (inMesh.hasCoords())
+//                meshCoords = inMesh.getCurrentCoords().getData();
+//            else if (inMesh instanceof RegularField)
+//                meshCoords = ((RegularField) inMesh).getCoordsFromAffine().getData();
+//            else
+//            return;
+//            inRegularField = (RegularField) inField;
+//            org.visnow.vn.lib.utils.InterpolateToMesh.updateOutField(inRegularField, outField);
         }
 
         if (outField instanceof RegularField)

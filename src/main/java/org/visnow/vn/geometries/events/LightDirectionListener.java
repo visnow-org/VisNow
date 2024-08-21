@@ -28,14 +28,13 @@
 
 package org.visnow.vn.geometries.events;
 
-import java.util.EventListener;
 
 
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public interface LightDirectionListener extends EventListener
+public interface LightDirectionListener 
 {
     void lightChanged(LightDirectionEvent e);
 }

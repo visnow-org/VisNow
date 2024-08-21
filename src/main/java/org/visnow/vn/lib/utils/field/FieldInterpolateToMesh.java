@@ -338,42 +338,7 @@ public class FieldInterpolateToMesh
      */
     public static Field interpolate(Field inField, float[] meshCoords)
     {
-        if (inField.getTrueNSpace() < 2)
-            return null;
-        int meshNNodes = meshCoords.length / 3;
-        LogicLargeArray valid = new LogicLargeArray(meshNNodes);
-        TimeData[] inData = new TimeData[inField.getNComponents()];
-        TimeData[] outData = new TimeData[inField.getNComponents()];
-        int[] vLens = new int[inField.getNComponents()];
-        String[] names = new String[inField.getNComponents()];
-        boolean[] isNumeric = new boolean[inField.getNComponents()];
-        
-        for (int i = 0; i < inField.getNComponents(); i++)
-            {
-                inData[i] =    inField.getComponent(i).getTimeData();
-                vLens[i] =     inField.getComponent(i).getVectorLength();
-                names[i] =     inField.getComponent(i).getName();
-                outData[i] =   new TimeData(inData[i].getType());
-                isNumeric[i] = inField.getComponent(i).isNumeric();
-                long n = meshNNodes * vLens[i];
-                for (int k = 0; k < inData[i].getNSteps(); k++)
-                    outData[i].setValue(LargeArrayUtils.create(inData[i].getType().toLargeArrayType(), n), 
-                                        inData[i].getTime(k));
-            }
-        PointField outField = new PointField(meshNNodes);
-        outField.setCurrentCoords(new FloatLargeArray(meshCoords));
-        if (inField.hasCoords()) 
-            interpolate(inField, new FloatLargeArray(meshCoords), inData, vLens, isNumeric, outData, valid);
-        else 
-            interpolateAffine((RegularField) inField, meshCoords, inData, vLens, isNumeric, outData, valid);
-        outField.setCurrentMask(valid);
-        for (int i = 0; i < outData.length; i++) {
-            DataArray inD = inField.getComponent(names[i]);
-            outField.addComponent(DataArray.create(outData[i], vLens[i], names[i], inD.getUnit(), inD.getUserData()).
-                                                   preferredRanges(inD.getPreferredMinValue(),     inD.getPreferredMaxValue(), 
-                                                                   inD.getPreferredPhysMinValue(), inD.getPreferredPhysMaxValue()));
-        }
-        return outField;
+        return interpolate(inField, new FloatLargeArray(meshCoords));
     }
     
     /**
@@ -425,7 +390,6 @@ public class FieldInterpolateToMesh
     /**
      * 
      * @param inField a true 2-dim or true 3-dim field to be interpolated to inMesh
-     * @param  meshCoords coordinates to interpolate inField values
      * @return an inMesh shallow copy with the interpolated components
      */
     public static Field interpolate(Field inField, ArrayList<float[]> meshCoordsAsArrayList)

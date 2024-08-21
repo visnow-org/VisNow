@@ -376,12 +376,12 @@ public class PickObject implements PickTypeListener, PointerChangeListener
                         ((CellSetGeometry) pickedNode).flipPicked();
                     }
                     if (pickedNode.getUserData() != null) {
-                        LOGGER.info("" + pickedNode.getUserData() + " " +
-                            "[" + pickPoint.x + "," + pickPoint.y + "," + pickPoint.z + "]");
                         if (pickedNode.getUserData() instanceof VisualizationModule.ModuleIdData) {
                             VisualizationModule.ModuleIdData vmId
                                 = (VisualizationModule.ModuleIdData) pickedNode.getUserData();
                             VisualizationModule vm = vmId.getModule();
+                            LOGGER.info(String.format("at [%10.4f,%10.4f,%10.4f] picked %s", 
+                                                      pickPoint.x, pickPoint.y, pickPoint.z, vm.getName()));
                             if (application != null && moduleSelectMode)
                                 application.getFrames().getGuiPanel().selectModule(vmId.getModuleId());
                             vm.processPickInfo(pickedCSName, pickInfo, screenX, screenY);
@@ -389,6 +389,9 @@ public class PickObject implements PickTypeListener, PointerChangeListener
                         }
                         break pickCheck;
                     }
+//                    else
+//                        LOGGER.info("" + pickedNode.getUserData() + " " +
+//                            "[" + pickPoint.x + "," + pickPoint.y + "," + pickPoint.z + "]");
                     pickedNode = pickedNode.getParent();
                 }
             }
