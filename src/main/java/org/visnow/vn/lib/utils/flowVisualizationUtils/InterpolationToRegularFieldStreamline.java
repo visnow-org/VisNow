@@ -28,6 +28,7 @@
 
 package org.visnow.vn.lib.utils.flowVisualizationUtils;
 
+import java.util.Vector;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
@@ -418,11 +419,17 @@ public class InterpolationToRegularFieldStreamline {
                 }
         }
         inCoords = null;
-        for (int i = 0, j = 0; i < nSrc; i++)
+        Vector<int[]> polylines = new Vector<>();
+        for (int i = 0, j = 0; i < nSrc; i++) {
+            int[]  polyline = new int[nSteps];
             for (int k = 0; k < nSteps - 1; k++, j += 2) {
                 lines[j] = i + k * nSrc;
                 lines[j + 1] = lines[j] + nSrc;
             }
+            for (int k = 0; k < nSteps; k++) 
+                polyline[k] = i + k * nSrc;
+            polylines.add(polyline);
+        }
         byte[] edgeOrientations = new byte[lines.length / 2];
         for (int i = 0; i < edgeOrientations.length; i++)
             edgeOrientations[i] = 1;
@@ -432,6 +439,7 @@ public class InterpolationToRegularFieldStreamline {
         da.recomputeStatistics(true);
         outField.addComponent(da);
         CellArray streamLines = new CellArray(CellType.SEGMENT, lines, edgeOrientations, null);
+        streamLines.setPolylines(polylines);
         CellSet cellSet = new CellSet(inField.getName() + " " + vfName + " streamlines");
         cellSet.setBoundaryCellArray(streamLines);
         cellSet.setCellArray(streamLines);

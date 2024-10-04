@@ -29,6 +29,7 @@
 package org.visnow.vn.lib.gui.ComponentBasedUI.scale;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.gui.swingwrappers.UserActionAdapter;
@@ -48,17 +49,17 @@ public class ComponentScaleUI extends ComponentFeatureUI
     public ComponentScaleUI()
     {
         super();
+        setMinimumSize(new Dimension(200, 80));
+        setPreferredSize(new Dimension(200, 85));
         valueSlider.setScaleType(ExtendedSlider.ScaleType.LOGARITHMIC);
         add(valueSlider, BorderLayout.CENTER);
         valueSlider.addUserActionListener(new UserActionAdapter()
         {
-
             @Override
             public void userChangeAction(UserEvent event)
             {
                 valChanged();
             }
-
         });
     }
 
@@ -90,8 +91,9 @@ public class ComponentScaleUI extends ComponentFeatureUI
     {
         userUpdate = false;
         if (param != null) {
-            valueSlider.setMin(param.getInitValue() / param.getScaleRange());
-            valueSlider.setMax(param.getInitValue() * param.getScaleRange());
+            valueSlider.setMin(param.getScaleLow());
+            valueSlider.setMax(param.getScaleUp());
+            valueSlider.setValue((float)Math.sqrt(param.getScaleLow() * param.getScaleUp()));
         }
         userUpdate = true;
     }

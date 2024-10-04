@@ -357,7 +357,7 @@ abstract public class SkeletonCompute
                     }
                 }
             }
-            Line line = createLine(startpt, params.getMinComputedSegLen());
+            Line line = createLine(startpt, params.getMinSegLen());
             if (line == null) 
                 continue;
             updateLineNeighborhood(line);
@@ -685,6 +685,7 @@ abstract public class SkeletonCompute
      
     protected Line createLine(float[] startPoint, int minLength)
     {
+        int len = Integer.MAX_VALUE;
         int endPt = -1;
         Vector<float[]> tmppts = new Vector<>();
         float[] v = new float[nSpace];
@@ -747,15 +748,18 @@ abstract public class SkeletonCompute
                 endCrds.add(p);
                 endTypes.add(3);
                 nReg += 1;
-                break;
+                len = 3;
             }
+            len -= 1;
+            if (len == 0)
+                break;
         }
         if (startPoint.length > 2)
-            System.out.printf("startPoint [%8.3f %8.3f %8.3f] %d steps%n ",
-                              startPoint[0], startPoint[1], startPoint[2], step );
+            System.out.printf("startPoint [%8.3f %8.3f %8.3f] %d steps %d min%n ",
+                              startPoint[0], startPoint[1], startPoint[2], step , minLength);
         else
-            System.out.printf("startPoint [%8.3f %8.3f] %d steps%n ",
-                              startPoint[0], startPoint[1], step );
+            System.out.printf("startPoint [%8.3f %8.3f] %d steps %d min%n ",
+                              startPoint[0], startPoint[1], step, minLength );
         if (step < minLength)
             return null;
         float[] pts = new float[nSpace * tmppts.size()];

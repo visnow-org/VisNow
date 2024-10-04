@@ -74,7 +74,7 @@ public class TestFrame extends javax.swing.JFrame
     ComponentValue cv = new ComponentValue();
     ComponentSubrange cr = new ComponentSubrange();
     ComponentValuesArray ca = new ComponentValuesArray();
-    ComponentScale cs = new ComponentScale();
+    ComponentScale cs = new ComponentScale(sch -> sch.isRealNumeric());
     RegularField outField0, outField1, outField2;
     ComponentFeature[] params = {cv, cr, cs, ca};
     RegularField[] flds;

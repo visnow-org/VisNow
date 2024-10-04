@@ -29,8 +29,15 @@
 package org.visnow.vn.lib.utils.numeric.splines;
 
 import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LargeArrayType;
+import org.visnow.jscic.RegularField;
+import org.visnow.jscic.TimeData;
+import org.visnow.jscic.dataarrays.DataArray;
+import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
+import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -48,7 +55,7 @@ public class SplineUtils
     private static final float[][] c = {c0, c1, c2, c3};
     private int[] dims;
     private int vlen;
-    private FloatLargeArray inData;
+    private LargeArray inData;
     private int[] outDims;
     private FloatLargeArray outData;
     private long nData;
@@ -180,7 +187,7 @@ public class SplineUtils
         }
     }
 
-    public SplineUtils(int[] dims, int vlen, int density, FloatLargeArray inData, int nThreads)
+    public SplineUtils(int[] dims, int vlen, int density, LargeArray inData, int nThreads)
     {
         this.dims = dims;
         this.vlen = vlen;
@@ -247,7 +254,7 @@ public class SplineUtils
         this.nThreads = nThreads;
     }
 
-    public SplineUtils(int[] dims, int vlen, int[] outDims, FloatLargeArray inData, int nThreads)
+    public SplineUtils(int[] dims, int vlen, int[] outDims, LargeArray inData, int nThreads)
     {
         this.dims = dims;
         this.vlen = vlen;
@@ -316,7 +323,7 @@ public class SplineUtils
         this.nThreads = nThreads;
     }
 
-    public SplineUtils(int[] dims, int vlen, float[][] affine, float cellSize, FloatLargeArray inData, int nThreads)
+    public SplineUtils(int[] dims, int vlen, float[][] affine, float cellSize, LargeArray inData, int nThreads)
     {
         float xExp, yExp, zExp;
         this.dims = dims;
@@ -390,6 +397,9 @@ public class SplineUtils
 
     public FloatLargeArray splineInterpolate()
     {
+        if (!inData.getType().isNumericType() ||
+             inData.getType() == LargeArrayType.COMPLEX_DOUBLE || inData.getType() == LargeArrayType.COMPLEX_FLOAT)
+            return null;
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
             workThreads[iThread] = new Thread(new ComputeSplines(nThreads, iThread));
@@ -418,6 +428,61 @@ public class SplineUtils
         FloatValueModificationEvent e = new FloatValueModificationEvent(this, status, true);
         if (statusListener != null)
             statusListener.floatValueChanged(e);
+    }
+    
+    public static RegularField interpolate(RegularField in, int[] dens)
+    {
+        int[] inDims = in.getDims();
+        int[] outDims = new int[inDims.length];
+        
+        int[] iDens;
+        if (dens.length == inDims.length)
+            iDens = dens;
+        else {
+            iDens = new int[inDims.length];
+            for (int i = 0; i < iDens.length; i++) 
+                iDens[i] = dens[0];
+        }
+        
+        for (int i = 0; i < outDims.length; i++) 
+            outDims[i] = (inDims[i] - 1) * iDens[i];
+        RegularField out = new RegularField(outDims);
+        
+        int nThreads = VisNow.availableProcessors();
+        
+        SplineUtils utils;
+        if (!in.hasCoords()) {
+            float[][] inAff = in.getAffine();
+            float[][] outAff = new float[4][3];
+            for (int i = 0; i < 3; i++) {
+                outAff[3][i] = inAff[3][i];
+                for(int j = 0; j < 3; j++)
+                    outAff[i][j] = inAff[i][j] / iDens[i];
+            }
+            out.setAffine(outAff);
+        }
+        else {
+            for (int i = 0; i < in.getCoords().getNSteps(); i++) {
+                float t = in.getCoords().getTime(i);
+                utils = new SplineUtils(inDims, 3, outDims, (FloatLargeArray)in.getCoords().getValue(t), nThreads);
+                out.setCoords(utils.splineInterpolate(), t);
+            }
+        }
+        for (DataArray component : in.getComponents()) 
+            if (component.isNumeric() && !(component.getType() == DataArrayType.FIELD_DATA_COMPLEX)) {
+                DataArray outDA = DataArray.create(DataArrayType.FIELD_DATA_FLOAT, out.getNNodes(), component.getVectorLength());
+                TimeData td = component.getTimeData();
+                for (int i = 0; i < td.getNSteps(); i++) {
+                    utils = new SplineUtils(inDims, 3, outDims, td.getValue(i), nThreads);
+                    outDA.addRawArray(utils.splineInterpolate(), td.getTime(i));
+                }
+                outDA.name(component.getName()).unit(component.getUnit()).
+                           preferredRanges(component.getPreferredMinValue(),     component.getPreferredMaxValue(), 
+                                           component.getPreferredPhysMinValue(), component.getPreferredPhysMaxValue()).
+                           userData(component.getUserData());
+                out.addComponent(outDA);
+            }
+        return out;
     }
 
 }

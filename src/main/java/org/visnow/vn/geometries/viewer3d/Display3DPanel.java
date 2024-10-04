@@ -2170,21 +2170,15 @@ public final class Display3DPanel
 
     protected void updateCurrentModule()
     {
-        if (application == null) {
-            currentObject = null;
-            currentModule = null;
-            return;
+        if (application != null) {
+            ModuleCore currentCore = application.getFrames().getGuiPanel().getCurrentCore();
+            if (currentCore != null && currentCore instanceof VisualizationModule) {
+                currentModule = (VisualizationModule) currentCore;
+                currentObject = currentModule.getOutObject();
+                if (rootObject.isAncestor(currentObject))
+                    return;
+            }
         }
-        ModuleCore currentCore = application.getFrames().getGuiPanel().getCurrentCore();
-        if (currentCore == null || !(currentCore instanceof VisualizationModule)) {
-            currentObject = null;
-            currentModule = null;
-            return;
-        }
-        currentModule = (VisualizationModule) currentCore;
-        currentObject = currentModule.getOutObject();
-        if (rootObject.isAncestor(currentObject))
-            return;
         currentObject = null;
         currentModule = null;
     }

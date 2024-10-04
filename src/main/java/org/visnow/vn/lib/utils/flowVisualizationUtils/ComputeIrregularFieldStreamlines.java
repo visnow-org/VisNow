@@ -29,6 +29,7 @@
 package org.visnow.vn.lib.utils.flowVisualizationUtils;
 
 import java.util.Arrays;
+import java.util.Vector;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
 
@@ -149,11 +150,17 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
         coords = new FloatLargeArray(crds);
 
         rawCoords = null;
-        for (int i = 0, j = 0; i < nTrajects; i++)
+        Vector<int[]> polylines = new Vector<>();
+        for (int i = 0, j = 0; i < nTrajects; i++) {
+            int[]  polyline = new int[nSteps];
             for (int k = 0; k < nSteps - 1; k++, j += 2) {
                 lines[j] = i + k * nTrajects;
                 lines[j + 1] = lines[j] + nTrajects;
             }
+            for (int k = 0; k < nSteps; k++) 
+                polyline[k] = i + k * nSrc;
+            polylines.add(polyline);
+        }
         byte[] edgeOrientations = new byte[lines.length / 2];
         for (int i = 0; i < edgeOrientations.length; i++)
             edgeOrientations[i] = 1;
@@ -163,6 +170,7 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
         da.recomputeStatistics(true);
         outField.addComponent(da);
         CellArray streamLines = new CellArray(CellType.SEGMENT, lines, edgeOrientations, null);
+        streamLines.setPolylines(polylines);
         CellSet cellSet = new CellSet(inField.getName() + " " + inField.getComponent(parameters.get(COMPONENT)).getName() + " streamlines");
         cellSet.setBoundaryCellArray(streamLines);
         cellSet.setCellArray(streamLines);

@@ -144,11 +144,6 @@ public class SimpleIsosurface extends OutFieldVisualizationModule
             int[] dims = ((RegularField) inField).getDims();
             int[] low = new int[dims.length];
             int[] down = computeDown();
-//            int[] down = new int[dims.length];
-//            long nNodes = inField.getNNodes();
-//            double df = Math.pow(nNodes / (double) parameters.get(DOWNSIZED), 1. / dims.length);
-//            for (int i = 0; i < dims.length; i++)
-//                down[i] = (int) Math.max(Math.min(df, dims[i] / 3), 1);
             engineParams = new IsosurfaceEngineParams(dataIndex, down, low, dims,
                                                       0, false, false, false, false,
                                                       parameters.get(TIME));
@@ -163,7 +158,6 @@ public class SimpleIsosurface extends OutFieldVisualizationModule
         outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
         outIrregularField.setName(inField.getName() + "isosurface ");
         outField = outIrregularField;
-        VisNowCallTrace.trace();
         prepareOutputGeometry();
         show();
         setOutputValue("isosurfaceField", new VNIrregularField(outIrregularField));

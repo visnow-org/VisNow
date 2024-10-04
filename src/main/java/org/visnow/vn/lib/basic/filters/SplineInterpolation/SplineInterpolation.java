@@ -269,13 +269,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
                 outputField = new RegularField(outDims);
                 if (inField.getCurrentCoords() != null) {
                     spUtil = new SplineUtils(dims, 3, density, inField.getCurrentCoords(), numThreads);
-                    spUtil.addFloatValueModificationListener(
-                        new FloatValueModificationListener()
-                        {
-                            public void floatValueChanged(FloatValueModificationEvent e) {
-                                setProgress(e.getVal());
-                            }
-                        });
+                    spUtil.addFloatValueModificationListener((FloatValueModificationEvent e) -> setProgress(e.getVal()));
                     outputField.setCurrentCoords(spUtil.splineInterpolate());
                 } else {
                     float[][] inAffine = inField.getAffine();
@@ -292,14 +286,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
                     if (!da.isNumeric())
                         continue;
                     spUtil = new SplineUtils(dims, da.getVectorLength(), density, da.getRawFloatArray(), numThreads);
-                    spUtil.addFloatValueModificationListener(
-                        new FloatValueModificationListener()
-                        {
-                            public void floatValueChanged(FloatValueModificationEvent e)
-                            {
-                                setProgress(e.getVal());
-                            }
-                        });
+                    spUtil.addFloatValueModificationListener((FloatValueModificationEvent e) -> setProgress(e.getVal()));
                     if (da.getType() == DataArrayType.FIELD_DATA_LOGIC) {
                         outputField.addComponent(createLogicArray(spUtil.splineInterpolate(), da.getVectorLength(), da.getName(), da.getUnit(), da.getUserData()));
                     } else {
@@ -315,15 +302,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
                 
                 if (inField.getCurrentCoords() != null) {
                     spUtil = new SplineUtils(dims, 3, outDims, inField.getCurrentCoords(), numThreads);
-                    spUtil.addFloatValueModificationListener(
-                        new FloatValueModificationListener()
-                        {
-
-                            public void floatValueChanged(FloatValueModificationEvent e)
-                            {
-                                setProgress(e.getVal());
-                            }
-                        });
+                    spUtil.addFloatValueModificationListener((FloatValueModificationEvent e) -> setProgress(e.getVal()));
                     outputField.setCurrentCoords(spUtil.splineInterpolate());
                 } else {
                     float[][] inAffine = inField.getAffine();
@@ -382,14 +361,7 @@ public class SplineInterpolation extends OutFieldVisualizationModule
                     if (!da.isNumeric())
                         continue;
                     spUtil = new SplineUtils(dims, da.getVectorLength(), inAffine, newCellSize, da.getRawFloatArray(), numThreads);
-                    spUtil.addFloatValueModificationListener(
-                        new FloatValueModificationListener()
-                        {
-                            public void floatValueChanged(FloatValueModificationEvent e)
-                            {
-                                setProgress(e.getVal());
-                            }
-                        });
+                    spUtil.addFloatValueModificationListener((FloatValueModificationEvent e) -> setProgress(e.getVal()));
                     FloatLargeArray outFData = spUtil.splineInterpolate();
                     switch (da.getType()) {
                         case FIELD_DATA_BYTE:
