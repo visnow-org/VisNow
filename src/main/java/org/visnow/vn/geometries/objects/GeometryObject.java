@@ -51,7 +51,6 @@ import org.jogamp.vecmath.Point3f;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.LightDirectionListener;
-import org.visnow.vn.geometries.events.TransformEvent;
 import org.visnow.vn.geometries.events.TransformListener;
 import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
@@ -64,6 +63,7 @@ import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.geometries.viewer3d.RenderingWindowInterface;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickListener;
+import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 import org.visnow.vn.lib.templates.visualization.modules.RenderWindowListeningModule;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;
 
@@ -130,6 +130,8 @@ public class GeometryObject implements GeometryParent, Comparable
     protected LocalToWindow localToWindow = null;
     protected TransformListener currentTransformListener;
     protected LightDirectionListener lightDirectionListener;
+    
+    protected MultiWindows multiWindows = null;
 
     protected ColorListener backgroundColorListener = new ColorListener()
         {
@@ -900,4 +902,17 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         return appearance;
     }
+    
+    
+    
+    public MultiWindows getMultiWindows()
+    {
+        return multiWindows;
+    }
+
+    public void setMultiWindows(MultiWindows multiWindows)
+    {
+        this.multiWindows = multiWindows;
+    }
+    
 }

@@ -57,6 +57,7 @@ import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationMo
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.utils.field.RemoveEmptyComponents;
+import org.visnow.vn.lib.utils.io.CategoryDataIOUtils;
 import org.visnow.vn.lib.utils.io.VNIOException;
 import org.visnow.vn.system.main.VisNow;
 
@@ -89,8 +90,8 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             computeUI = new GUI();
             computeUI.setParameters(parameters);
             ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
-        setPanel(ui);
     }
 
     @Override
@@ -210,6 +211,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                     return;
                 }
                 outField = schema.getField();
+                        
                 if (outField == null) {
                     outputNullField();
                     return;
@@ -236,12 +238,12 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                 if (outField.hasCoords())
                     outField.updatePreferredExtents();
                 if (headerParser.isUpdatePhysicalExtents())
-                if (outField.hasMask())
-                    for (DataArray da : outField.getComponents())
-                        da.recomputeStatistics(outField.getMask(), false);
-                else
-                    for (DataArray da : outField.getComponents())
-                        da.recomputeStatistics(false);
+                    if (outField.hasMask())
+                        for (DataArray da : outField.getComponents())
+                            da.recomputeStatistics(outField.getMask(), false);
+                    else
+                        for (DataArray da : outField.getComponents())
+                            da.recomputeStatistics(false);
                 if (outField instanceof IrregularField) {
                     outIrregularField = (IrregularField) outField;
                     for (CellSet cs : outIrregularField.getCellSets())
@@ -255,6 +257,9 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             }
 
         }
+        for (DataArray component : outField.getComponents()) 
+            if (component.isCategoryArray())
+                CategoryDataIOUtils.compactCategoryArray(component);
         outRegularField = null;
         outIrregularField = null;
         outPointField = null;
@@ -417,8 +422,10 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             if (headerParser.isUpdatePhysicalExtents())
                 outField.setPreferredExtents(outField.getExtents(), headerParser.getPhysicalExtents());
 
-            for (DataArray da : outField.getComponents())
+            for (DataArray da : outField.getComponents()) {
+                CategoryDataIOUtils.compactCategoryArray(da);
                 da.recomputeStatistics();
+            }
 
             if (outField instanceof IrregularField) {
                 IrregularField outIrregularField = (IrregularField) outField;

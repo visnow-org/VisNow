@@ -56,7 +56,24 @@ import org.visnow.jscic.utils.NumberUtils;
  */
 public class Range
 {
-
+    private static float[][] DECADES = new float[][]{
+        {1},
+        {1, 2, 5},
+        {1, 2, 3, 4, 6, 8},
+        {1, 1.5f, 2, 2.5f, 3, 3.5f, 4, 5, 6, 7, 8, 9},
+        {1, 1.2f, 1.4f, 1.6f, 1.8f, 2, 2.5f, 3, 3.5f, 4, 4.5f, 5, 6, 7, 8, 9},
+        {1, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f, 1.6f, 1.7f, 1.8f, 1.9f, 2, 2.2f, 2.4f, 2.6f, 2.8f, 3, 3.2f, 3.4f, 3.6f, 3.8f, 4, 4.5f, 5, 5.5f, 6, 6.5f, 7, 7.5f, 8, 8.5f, 9, 9.5f}
+    };
+    private static float[][] EQ_DECADES = new float[][]{
+        {1},
+        {1, 5},
+        {1, 2, 4, 6, 8},
+        {1, 2, 3, 4, 5, 6, 7, 8, 9},
+        {1, 1.5f, 2, 2.5f, 3, 3.5f, 4, 4.5f, 5, 5.5f, 6, 6.5f, 7, 7.5f, 8, 8.5f, 9, 9.5f},
+        {1, 1.2f, 1.4f, 1.6f, 1.8f, 2, 2.2f, 2.4f, 2.6f, 2.8f, 3, 3.2f, 3.4f, 3.6f, 3.8f, 4, 4.2f, 4.4f, 4.6f, 4.8f,
+         5, 5.2f, 5.4f, 5.6f, 5.8f, 6, 6.2f, 6.4f, 6.6f, 6.8f, 7, 7.2f, 7.4f, 7.6f, 7.8f, 8, 8.2f, 8.4f, 8.6f, 8.8f,
+         9, 9.2f, 9.4f, 9.6f, 9.8f}
+    };
 
     /**
      * Calculates mantissa and exponent of rounded parameter
@@ -77,7 +94,7 @@ public class Range
         val[0] = (int)r;
         return val;
     }
-
+    
     /**
      * Step between ticks. It could be set to (1, 2 or 5) * 10^N, N - integer
      */
@@ -94,8 +111,9 @@ public class Range
      * Calculated range - with "nice" numbers.
      */
     private float[] range;
-    private float[][] coarseRanges;
     private static final float[] std_range = {0.f, 1.f,};
+    private float[] thresholds;
+    private String format = "%6.2f";
 
     /**
      * Creates a new instance of Range.
@@ -120,10 +138,12 @@ public class Range
 
         int[] r = fRound((up - low) / nx);
         calculateRange(r[0], r[1], low, up, inner);
+        thresholds = createLinearRange(nsteps, range[0], range[1]);
+        format = formatString(range[0], range[1], nsteps, false);
     }
 
     /**
-     * Conveniency wrapper for Range(int nx, float low, float up, boolean inner)
+     * Conveniency wrapper for Range(int nx, float low, float up)
      * <p>
      * @param nx  suggested number of intervalsFormattedStrings (actual number of intervalsFormattedStrings can be different
      *            due to round interval step policy)
@@ -142,7 +162,7 @@ public class Range
     }
 
     /**
-     * Conveniency wrapper for Range(int nx, float low, float up, boolean inner)
+     * Convenience wrapper for Range
      * <p>
      * @param low   lower bound of the range
      * @param up    upper bound of the range
@@ -237,6 +257,17 @@ public class Range
     {
         return this.range[1];
     }
+
+    public float[] getThresholds()
+    {
+        return thresholds;
+    }
+
+    public String getFormat()
+    {
+        return format;
+    }
+    
     /**
      * rounds a given double to nearest nice value (1*10^k, 2*10^k or 5*10^k)
      * <p>
@@ -261,8 +292,6 @@ public class Range
     {
         return (float) roundD(x);
     }
-
-
 
     /**
      * creates array of equally spaced floats within a given range to be used e.g. as threshold values for isolines, slider labels etc.
@@ -306,8 +335,8 @@ public class Range
         double r = rangeMax - rangeMin;
         if (r <= 0)
             r = 1;
-        int iLogr = (int) (log10(r) + 1000) - 1000;
-        double mr = r / pow(10., 1. * iLogr);
+        int iLogr = (int)floor(log10(r));
+        double mr = r / pow(10., iLogr);
         float d;
         float rMin;
         float rMax;
@@ -340,6 +369,8 @@ public class Range
             rMax -= d;
         int l = (int) (rMin / d) - (int) (rangeMin / d);
         int u = (int) (rMax / d) - (int) (rangeMin / d);
+        if (u - l < 1)
+            return new float[] {0, };
         t = new float[u - l + 1];
         for (int i = 0; i + l <= u; i++)
             t[i] = rMin + i * d;
@@ -347,7 +378,7 @@ public class Range
     }
 
     /**
-     * creates array of equally spaced floats within a given range to be used e.g. as threshold values for isolines, slider labels etc.
+     * creates array of logarithmically spaced floats within a given range to be used e.g. as threshold values for isolines, slider labels etc.
      * <p>
      * @param nVals                suggested number of values (since interval between values is rounded to 1*10^k, 2*10^k or 5*10^k, the
      *                             actual number of values returned can be different
@@ -356,35 +387,17 @@ public class Range
      * @param equallySpacedDecades method of choosing values within a decade
      * <p>
      * @return array of logarithmically spaced values included in [rangeMin,rangeMax]
-     *         The method computes the number of decades spanning [rangeMin,rangeMax], e.g. 4 decades [.01:.1] [.1:1], [1:10], [10:100]
-     *         for [.01 ... 100] and divides each decade into equal (if equallySpacedDecades is true) or approximately proportional intervalsFormattedStrings
+         The method computes the number of DECADES spanning [rangeMin,rangeMax], e.g. 4 DECADES [.01:.1] [.1:1], [1:10], [10:100]
+         for [.01 ... 100] and divides each decade into equal (if equallySpacedDecades is true) or approximately proportional intervalsFormattedStrings
      */
     public static float[] createLogRange(int nVals, float rangeMin, float rangeMax, boolean equallySpacedDecades)
     {
-        float[][] decades = new float[][]{
-            {1},
-            {1, 2, 5},
-            {1, 2, 3, 4, 6, 8},
-            {1, 1.5f, 2, 2.5f, 3, 3.5f, 4, 5, 6, 7, 8, 9},
-            {1, 1.2f, 1.4f, 1.6f, 1.8f, 2, 2.5f, 3, 3.5f, 4, 4.5f, 5, 6, 7, 8, 9},
-            {1, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f, 1.6f, 1.7f, 1.8f, 1.9f, 2, 2.2f, 2.4f, 2.6f, 2.8f, 3, 3.2f, 3.4f, 3.6f, 3.8f, 4, 4.5f, 5, 5.5f, 6, 6.5f, 7, 7.5f, 8, 8.5f, 9, 9.5f}
-        };
-        float[][] eqDecades = new float[][]{
-            {1},
-            {1, 5},
-            {1, 2, 4, 6, 8},
-            {1, 2, 3, 4, 5, 6, 7, 8, 9},
-            {1, 1.5f, 2, 2.5f, 3, 3.5f, 4, 4.5f, 5, 5.5f, 6, 6.5f, 7, 7.5f, 8, 8.5f, 9, 9.5f},
-            {1, 1.2f, 1.4f, 1.6f, 1.8f, 2, 2.2f, 2.4f, 2.6f, 2.8f, 3, 3.2f, 3.4f, 3.6f, 3.8f, 4, 4.2f, 4.4f, 4.6f, 4.8f,
-             5, 5.2f, 5.4f, 5.6f, 5.8f, 6, 6.2f, 6.4f, 6.6f, 6.8f, 7, 7.2f, 7.4f, 7.6f, 7.8f, 8, 8.2f, 8.4f, 8.6f, 8.8f,
-             9, 9.2f, 9.4f, 9.6f, 9.8f}
-        };
         float[] logThrs = null;
         float[] decadeThrs = null;
         if (equallySpacedDecades)
-            decadeThrs = eqDecades[min(nVals / 2, eqDecades.length - 1)];
+            decadeThrs = EQ_DECADES[min(nVals / 2, EQ_DECADES.length - 1)];
         else
-            decadeThrs = decades[min(nVals, decades.length - 1)];
+            decadeThrs = DECADES[min(nVals, DECADES.length - 1)];
         nVals = decadeThrs.length;
         try {
             if (rangeMin * rangeMax < 0) {
@@ -427,7 +440,6 @@ public class Range
         for (float f : range)
             if (f >= rangeMin && f <= rangeMax)
                 rangeList.add(f);
-
         return NumberUtils.unbox(rangeList.toArray(new Float[rangeList.size()]));
     }
 
@@ -442,6 +454,19 @@ public class Range
             return "%"+(m - n + 1)+"."+dec+"f";
         else
             return "%" + (m - n + 3) + "." + (m - n - 1) + "e";
+    }
+    
+    public String formatString()
+    {
+        if(rangeOrig[1] == rangeOrig[0]) return "%1.1f";
+        double d = roundD((rangeOrig[1] - rangeOrig[0]) / nsteps);
+        int m = (int)floor(log10(max(abs(rangeOrig[0]), abs(rangeOrig[1])))) + 1;
+        int n = (int)floor(log10(d));
+        int dec = max(0, -n);
+        format = n < 4 && m > -2 ?
+                 "%"+(m - n + 1)+"."+dec+"f" :
+                 "%" + (m - n + 3) + "." + (m - n - 1) + "e";
+        return format;
     }
 
     public static float[] intervalVals(float r, int init, int n)
@@ -474,7 +499,7 @@ public class Range
     /**
      * creates an array of optimally formatted values of round (of the form 1*10^k, 2*10^k or 5*10^k) intervals
      * <p>
-     * @param n    number of decades covered by the list. The list will contain 3 * n elements
+     * @param n    number of DECADES covered by the list. The list will contain 3 * n elements
      * @param init minimal number of intervals created with the highest interval value
      * @param r    range of the interval that will be subdivided
      * <p>
@@ -534,71 +559,104 @@ public class Range
         return intervalStrings;
     }
 
+    public static final String format(double x)
+    {
+        String[] pref1 = {" ", "k", "M", "G", "T", "P", "E"};
+        String[] pref0 = {" ", "m", "μ", "n", "p", "f", "a"};
+        int n = (int)(Math.round(Math.log10(x))) / 3;
+        double p = Math.pow(10, 3 * n);
+        int k = Math.abs(n);
+        if (k > 6)
+            return String.format("%8.2e", x);
+        else if (n >= 0)
+            return String.format("%6.0f", x / p) + pref1[k];
+        else
+            return String.format("%6.0f", x / p) + pref0[k];
+    }
+    
     public static final void main(String[] args)
     {
-        String[] intervalStrings;
-        System.out.println(".234");
-        intervalStrings = intervalsFormattedStrings(.234f, 1, 2);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
+        Range r = new Range(0f, 12345067f, 500);
+        for (int i = 0; i < r.thresholds.length; i++) {
+            System.out.println(r.format(r.thresholds[i]));
+        }
         System.out.println("");
-        System.out.println(".0553");
-        intervalStrings = intervalsFormattedStrings(.0553f, 5, 2);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
+        r = new Range(40000000f, 62304567f, 1000);
+        for (int i = 0; i < r.thresholds.length; i++) {
+            System.out.println(r.format(r.thresholds[i]));
+        }
+        float[] rg = createLogRange(1, 1, 100000,false);
+        for (int i = 0; i < rg.length; i++) 
+            System.out.print(format(rg[i]) + " ");
         System.out.println("");
-        System.out.println(".00553");
-        intervalStrings = intervalsFormattedStrings(.00553f, 10, 4);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
+        rg = createLogRange(0, 1, 100000,false);
+        for (int i = 0; i < rg.length; i++) 
+            System.out.print(format(rg[i]) + " ");
         System.out.println("");
-        System.out.println(".000553");
-        intervalStrings = intervalsFormattedStrings(.000553f, 5, 3);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
-        System.out.println("");
-        System.out.println(".0000553");
-        intervalStrings = intervalsFormattedStrings(.0000553f, 100, 1);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
-        System.out.println("");
-        System.out.println("5.34");
-        intervalStrings = intervalsFormattedStrings(5.34f, 4, 5);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
-        System.out.println("");
-        System.out.println("53.4");
-        intervalStrings = intervalsFormattedStrings(53.4f, 1, 5);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
-        System.out.println("");
-        System.out.println("553");
-        intervalStrings = intervalsFormattedStrings(553f, 10, 1);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
-        System.out.println("");
-        System.out.println("5530");
-        intervalStrings = intervalsFormattedStrings(5530f, 10, 3);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
-        System.out.println("");
-        System.out.println("55300");
-        intervalStrings = intervalsFormattedStrings(55300f, 100, 3);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
-        System.out.println("");
-        System.out.println("553000");
-        intervalStrings = intervalsFormattedStrings(553000f, 10, 3);
-        for (String intervalString : intervalStrings)
-            System.out.println(intervalString);
-        System.out.println("");
-        System.out.println(""+roundD(.333));
-        System.out.println(""+roundD(.0003));
-        System.out.println(""+roundD(333.));
-        System.out.println(formatString(.0001, .002, 10, true));
-        System.out.println(formatString(.00001, .00002, 100, true));
-        System.out.println(formatString(1000000, 1000010., 100, true));
-        System.out.println(formatString(-10, 10., 100, true));
-        System.out.println(formatString(1000, 1001., 100, true));
+        
+//        String[] intervalStrings;
+//        System.out.println(".234");
+//        intervalStrings = intervalsFormattedStrings(.234f, 1, 2);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println(".0553");
+//        intervalStrings = intervalsFormattedStrings(.0553f, 5, 2);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println(".00553");
+//        intervalStrings = intervalsFormattedStrings(.00553f, 10, 4);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println(".000553");
+//        intervalStrings = intervalsFormattedStrings(.000553f, 5, 3);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println(".0000553");
+//        intervalStrings = intervalsFormattedStrings(.0000553f, 100, 1);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println("5.34");
+//        intervalStrings = intervalsFormattedStrings(5.34f, 4, 5);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println("53.4");
+//        intervalStrings = intervalsFormattedStrings(53.4f, 1, 5);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println("553");
+//        intervalStrings = intervalsFormattedStrings(553f, 10, 1);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println("5530");
+//        intervalStrings = intervalsFormattedStrings(5530f, 10, 3);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println("55300");
+//        intervalStrings = intervalsFormattedStrings(55300f, 100, 3);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println("553000");
+//        intervalStrings = intervalsFormattedStrings(553000f, 10, 3);
+//        for (String intervalString : intervalStrings)
+//            System.out.println(intervalString);
+//        System.out.println("");
+//        System.out.println(""+roundD(.333));
+//        System.out.println(""+roundD(.0003));
+//        System.out.println(""+roundD(333.));
+//        System.out.println(formatString(.0001, .002, 10, true));
+//        System.out.println(formatString(.00001, .00002, 100, true));
+//        System.out.println(formatString(1000000, 1000010., 100, true));
+//        System.out.println(formatString(-10, 10., 100, true));
+//        System.out.println(formatString(1000, 1001., 100, true));
     }
 }

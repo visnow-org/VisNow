@@ -35,8 +35,8 @@ package org.visnow.vn.system;
 public class Pair<E, F>
 {
 
-    private E e;
-    private F f;
+    public final E e;
+    public final F f;
 
     public Pair(E e, F f)
     {

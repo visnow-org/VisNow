@@ -1938,6 +1938,11 @@ public final class Display3DPanel
         rootObject.updateExtents();
     }
 
+    public float[][] getRootExtents()
+    {
+        return rootExtents;
+    }
+
     @Override
     public RenderingParams getRenderingParams()
     {

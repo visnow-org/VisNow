@@ -812,6 +812,18 @@ public class ComponentFeature implements Cloneable
     {
         uiListenerList.add(listener);
     }
+    
+    /**
+     * Registers ChangeListener to receive events.
+     *
+     * @param listener The listener to register.
+     * @return this for chain constructor use
+     */
+    public ComponentFeature changeListener(ChangeListener listener)
+    {
+        changeListenerList.add(listener);
+        return this;
+    }
 
     /**
      * Removes ChangeListener from the list of listeners.
