@@ -56,7 +56,6 @@ import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
-import org.visnow.vn.lib.utils.VisNowCallTrace;
 
 /**
  *

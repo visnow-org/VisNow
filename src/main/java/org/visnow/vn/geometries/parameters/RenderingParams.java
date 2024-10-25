@@ -42,7 +42,6 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.FieldType;
-import static org.visnow.jscic.FieldType.*;
 import org.visnow.vn.geometries.gui.RenderingGUI;
 import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.geometries.objects.GeometryParent;
@@ -54,7 +53,6 @@ import org.visnow.vn.geometries.objects.generics.OpenMaterial;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
-import org.visnow.vn.lib.utils.VisNowCallTrace;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -199,7 +197,6 @@ public class RenderingParams
     {
         this.gui = gui;
     }
-
     public void copyValuesFrom(RenderingParams src)
     {
         active = false;
@@ -808,7 +805,6 @@ public class RenderingParams
             for (RenderEventListener renderEventListener : renderEventListenerList)
                 renderEventListener.renderExtentChanged(e);
         } catch (ConcurrentModificationException exc) {
-//            VisNowCallTrace.trace();
         }
         if (parentPresentationParams != null)
             parentPresentationParams.spreadRenderingParams();

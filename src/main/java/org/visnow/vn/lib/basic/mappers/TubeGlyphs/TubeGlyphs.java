@@ -44,7 +44,6 @@ import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.geometryTemplates.Glyph;
-import static org.visnow.vn.geometries.geometryTemplates.ScalarGlyphTemplates.glyph;
 import org.visnow.vn.geometries.geometryTemplates.Templates;
 import org.visnow.vn.geometries.objects.ColormapLegend;
 import org.visnow.vn.geometries.objects.generics.*;
@@ -83,7 +82,6 @@ public class TubeGlyphs extends VisualizationModule
     protected OpenAppearance app;
     protected OpenShape3D surfaces;
     protected ColormapLegend colormapLegend = outObj.getColormapLegend();
-    protected Color bgrColor = Color.BLACK;
     protected float[] bgrF = new float[4];
     protected int component = 0;
 

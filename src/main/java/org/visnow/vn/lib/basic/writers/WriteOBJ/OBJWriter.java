@@ -28,6 +28,7 @@
 
 package org.visnow.vn.lib.basic.writers.WriteOBJ;
 
+import java.awt.image.BufferedImage;
 import java.awt.image.RenderedImage;
 import java.io.*;
 import java.text.NumberFormat;
@@ -61,11 +62,11 @@ public class OBJWriter extends FilterWriter
     private int vertexOffset = 1;
     private int normalOffset = 1;
     private int textureCoordinatesOffset = 1;
-    private Map<ComparableAppearance, String> appearances
-        = new LinkedHashMap<ComparableAppearance, String>();
+    private Map<ComparableAppearance, String> appearances = new LinkedHashMap<>();
 
     /**
      * Create an OBJ writer for the given file, with no header and default precision.
+     * @param objFile new .obj file into which 3D nodes will be written at OBJ format
      */
     public OBJWriter(File objFile) throws FileNotFoundException, IOException
     {
@@ -116,6 +117,7 @@ public class OBJWriter extends FilterWriter
     /**
      * Create an OBJ writer that will writes in <code>out</code> stream,
      * with no header and default precision.
+     * @param out an output stream to which 3D nodes will be written at OBJ format
      */
     public OBJWriter(OutputStream out) throws IOException
     {
@@ -388,15 +390,15 @@ public class OBJWriter extends FilterWriter
         if (geometry instanceof GeometryArray) {
             GeometryArray geometryArray = (GeometryArray) geometry;
 
-            Map<Point3f, Integer> vertexIndices = new HashMap<Point3f, Integer>();
+            Map<Point3f, Integer> vertexIndices = new HashMap<>();
             int[] vertexIndexSubstitutes = new int[geometryArray.getVertexCount()];
 
             boolean normalsDefined = (geometryArray.getVertexFormat() & GeometryArray.NORMALS) != 0;
-            Map<Vector3f, Integer> normalIndices = new HashMap<Vector3f, Integer>();
+            Map<Vector3f, Integer> normalIndices = new HashMap<>();
             int[] normalIndexSubstitutes = new int[geometryArray.getVertexCount()];
 
             boolean textureCoordinatesDefined = (geometryArray.getVertexFormat() & GeometryArray.TEXTURE_COORDINATE_2) != 0;
-            Map<TexCoord2f, Integer> textureCoordinatesIndices = new HashMap<TexCoord2f, Integer>();
+            Map<TexCoord2f, Integer> textureCoordinatesIndices = new HashMap<>();
             int[] textureCoordinatesIndexSubstitutes = new int[geometryArray.getVertexCount()];
 
             checkCurrentThreadIsntInterrupted();
@@ -945,7 +947,7 @@ public class OBJWriter extends FilterWriter
                 if (texture != null) {
                     ImageComponent2D imageComponent = (ImageComponent2D) texture.getImage(0);
                     RenderedImage image = imageComponent.getRenderedImage();
-                    File imageFile = new File(this.mtlFileName.substring(0, this.mtlFileName.length() - 4) + "_" + appearanceName + ".jpg");
+                    File imageFile = new File(this.mtlFileName.substring(0, this.mtlFileName.length() - 4) + ".jpg");
                     ImageIO.write(image, "JPEG", imageFile);
                     writer.write("map_Kd " + imageFile.getName() + "\n");
                 }

@@ -43,6 +43,7 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.RegularFieldSchema;
 import org.visnow.vn.engine.core.ParameterName;
 import org.visnow.vn.geometries.gui.PresentationGUI;
+import org.visnow.vn.geometries.objects.GeometryObject;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.StringUtils;
 
@@ -91,6 +92,10 @@ public class PresentationParams
 
     protected ArrayList<PresentationParams> childrenParams = new ArrayList<PresentationParams>();
     protected PresentationGUI ui = null;
+    
+    protected String objFileName = null;
+    protected IOParams ioParams = new IOParams();
+    protected GeometryObject object;
 
     public PresentationParams()
     {
@@ -112,6 +117,19 @@ public class PresentationParams
 
     public PresentationParams(DataMappingParams mappingParams,
                               RenderingParams displayParams,
+                              TransformParams transformParams,
+                              IOParams ioParams)
+    {
+        this.renderingParams = displayParams;
+        this.dataMappingParams = mappingParams;
+        dataMappingParams.getTransparencyParams().addListener(renderingParams.getTransparencyChangeListener());
+        this.transformParams = transformParams;
+        dataMappingParams.setParentParams(this);
+        renderingParams.setParentParams(this);
+    }
+    
+    public PresentationParams(DataMappingParams mappingParams,
+                              RenderingParams displayParams,
                               TransformParams transformParams)
     {
         this.renderingParams = displayParams;
@@ -122,6 +140,17 @@ public class PresentationParams
         renderingParams.setParentParams(this);
     }
 
+    public PresentationParams(RegularField3DParams content3DParams,
+                              DataMappingParams mappingParams,
+                              RenderingParams displayParams,
+                              TransformParams transformParams,
+                              IOParams ioParams)
+    {
+        this(mappingParams, displayParams, transformParams, ioParams);
+        this.content3DParams = content3DParams;
+        dataMappingParams.setParentParams(this);
+        renderingParams.setParentParams(this);
+    }
     public PresentationParams(RegularField3DParams content3DParams,
                               DataMappingParams mappingParams,
                               RenderingParams displayParams,
@@ -171,6 +200,11 @@ public class PresentationParams
         return pointFieldRenderingParams;
     }
 
+    public void setObject(GeometryObject object)
+    {
+        this.object = object;
+    }
+
     /**
      * Get the value of renderingParams
      *
@@ -179,6 +213,10 @@ public class PresentationParams
     public RenderingParams getRenderingParams()
     {
         return renderingParams;
+    }
+
+    public IOParams getIoParams() {
+        return ioParams;
     }
 
     public boolean isCellSelectionEnabled()
