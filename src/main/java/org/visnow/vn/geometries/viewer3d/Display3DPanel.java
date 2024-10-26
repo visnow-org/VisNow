@@ -39,7 +39,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.SortedSet;
+import java.util.Vector;
 import java.util.logging.Level;
 import javax.swing.JFrame;
 import org.jogamp.java3d.*;
@@ -76,7 +79,10 @@ import org.visnow.vn.geometries.viewer3d.MoviesManager.*;
 import org.visnow.vn.geometries.viewer3d.controls.SavedTransforms;
 import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
 import static org.visnow.vn.geometries.viewer3d.lights.EditableLight.LightType.*;
+import org.visnow.vn.geometries.viewer3d.subwindows.SubWindows;
+import org.visnow.vn.gui.events.ReplyingMouseListener;
 import org.visnow.vn.lib.utils.SwingInstancer;
+import org.visnow.vn.lib.utils.io.OBJWriter;
 
 
 /**
@@ -115,6 +121,7 @@ public final class Display3DPanel
      * objects.
      */
     protected OpenTransformGroup objScale = new OpenTransformGroup("objScale");
+    protected OpenTransformGroup dummy = new OpenTransformGroup("dummy");
     protected ObjRotate objRotate = new ObjRotate("objRotate");
     protected OpenTransformGroup objTranslate = new OpenTransformGroup("objTranslate");
     /**
@@ -181,21 +188,6 @@ public final class Display3DPanel
      */
     protected Transform3D tempTransform = new Transform3D();
     //
-    //
-    protected ChangeListener renderListener = new ChangeListener()
-    {
-        @Override
-        public void stateChanged(ChangeEvent e)
-        {
-            boolean action = (Boolean) e.getSource();
-            if (action) {
-                canvas.startRenderer();
-            } else {
-                canvas.stopRenderer();
-            }
-        }
-    };
-
     /**
      * Scene properties
      */
@@ -247,6 +239,8 @@ public final class Display3DPanel
     protected CheatSheet cheatSheet = new CheatSheet();
 
     protected ArrayList<Title> titles = null;
+    protected final SubWindows subwindows;
+    
     protected RenderingParams objectDisplayParams = new RenderingParams(this);
 
     protected boolean standardCenterPosition = true;
@@ -291,11 +285,11 @@ public final class Display3DPanel
         }
     };
 
-    protected final ArrayList<FrameRenderedListener> frameRenderedListeners = new ArrayList<>();
+    protected final Set<FrameRenderedListener> frameRenderedListeners = new HashSet<>();
     protected PickObject pickObject;
     protected boolean pick3DActive = false;
-    protected ArrayList<ColorListener> bgrColorListeners = new ArrayList<>();
-    protected ArrayList<LightDirectionListener> lightDirectionListeners = new ArrayList<>();
+    protected Set<ColorListener> bgrColorListeners = new HashSet<>();
+    protected Set<LightDirectionListener> lightDirectionListeners = new HashSet<>();
     /*
      * Stereo settings - active only if stareo view is on
      */
@@ -310,7 +304,7 @@ public final class Display3DPanel
     protected int timeToPopup = 5;
     protected boolean stereoActive = false;
     protected int transformedNode = TRANSFORMED_OBJECT;
-    private OpenBranchGroup myFogGroup = new OpenBranchGroup();
+    protected OpenBranchGroup myFogGroup = new OpenBranchGroup();
     protected Transform3D pickTransform = new Transform3D();
     protected float[][] rootExtents = new float[][]{{-1, -1, -1}, {1, 1, 1}};
     protected float rootDim = 1;
@@ -337,6 +331,8 @@ public final class Display3DPanel
     private boolean fullReset = false;
     private boolean lightsVisible = false;
 
+
+    private boolean specialDrag = false;
 
     /**
      * Creates new form Display3DPanel
@@ -392,7 +388,7 @@ public final class Display3DPanel
 
         pickObject = new PickObject(canvas.getCanvas3D(), objScene,
                                     rootObject.getGeometryObj(), objRotate);
-
+        
         canvas.addMouseListener(new MouseAdapter()
         {
             @Override
@@ -400,12 +396,14 @@ public final class Display3DPanel
             {
                 rootObject.firePickChanged(evt, locToWin);
                 if (evt.getButton() == MouseEvent.BUTTON1) {
-                    if (evt.isControlDown())
+                    if (evt.getClickCount() > 1)
+                        reset();
+                    else if (((evt.getModifiersEx() & MouseEvent.CTRL_DOWN_MASK) != 0))
                         pickObject.consume2DSelectModule(evt);
                     else if (pick3DActive)
                         pickObject.consumeEmulated3DPick(evt);
-                    else if (evt.getClickCount() > 1)
-                        reset();
+                    else
+                        fireMouseClicked(evt);
                 }
                 if (evt.getButton() == MouseEvent.BUTTON3) {
                     if ((evt.getModifiersEx() & MouseEvent.CTRL_DOWN_MASK) != 0)
@@ -445,6 +443,25 @@ public final class Display3DPanel
                 mouseObserverThread = null;
                 mouseOn = false;
             }
+            
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent evt)
+            {
+                if (evt.getButton() == MouseEvent.BUTTON1) {
+//                if (evt.getButton() == MouseEvent.BUTTON1 && evt.isShiftDown()) {
+                    fireMousePressed(evt);
+                }
+            }
+            
+            @Override
+            public void mouseReleased(java.awt.event.MouseEvent evt)
+            {
+                if (evt.getButton() == MouseEvent.BUTTON1) {
+                    fireMouseReleased(evt);
+                    specialDrag = false;
+                    mouseRotate.setTransformGroup(objRotate);
+                }
+            }
         });
 
         canvas.addMouseMotionListener(new java.awt.event.MouseMotionListener()
@@ -452,8 +469,8 @@ public final class Display3DPanel
             @Override
             public void mouseDragged(MouseEvent e)
             {
-                //              if (e.isShiftDown())
-                //                 System.out.println(""+e.getX() + " " + e.getY());
+                if (specialDrag)
+                    fireMouseDragged(e);
             }
 
             @Override
@@ -617,6 +634,7 @@ public final class Display3DPanel
         backButton.addActionListener(evt ->   setView(StandardView.BACK_VIEW, fullReset));
         leftButton.addActionListener(evt ->   setView(StandardView.LEFT_VIEW, fullReset));
         rightButton.addActionListener(evt ->  setView(StandardView.RIGHT_VIEW, fullReset));
+        subwindows = new SubWindows(this);
     }
 
 
@@ -737,6 +755,7 @@ public final class Display3DPanel
     {
         this.application = application;
         pickObject.setApplication(application);
+        subwindows.setApplication(application);
     }
 
 
@@ -1586,6 +1605,20 @@ public final class Display3DPanel
         universe.getViewer().getView().addCanvas3D(offScreenCanvas);
     }
     
+    public void writeRootToOBJFile(File file)
+    {
+        try {
+            System.out.println("writing OBJ file: " + file.getAbsolutePath());
+            OBJWriter writer = new OBJWriter(file);
+            writer.writeNode(rootObject.getGeometryObj());
+            writer.close();
+            System.out.println("done");
+        } catch (Exception e) {
+            System.out.println("write OBJ failed");
+            e.printStackTrace();
+        }
+    }
+    
     public void writeImage(File file) {
         writeImage(file, this.getWidth(), this.getHeight());
     }
@@ -1693,7 +1726,7 @@ public final class Display3DPanel
 
     public void drawLocal2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
-
+        subwindows.draw2D(vGraphics, ltw, w, h);
     }
 
     @Override
@@ -1711,13 +1744,14 @@ public final class Display3DPanel
     @Override
     public void draw2D(J3DGraphics2D vGraphics, LocalToWindow ltw, int w, int h)
     {
+        if (vGraphics == null)
+            return;
         long dt = System.currentTimeMillis() - frameCounterStartTime;
         if(dt > fpsMeasureTime) {
             currentFPS = 1000.0*(double)frameCounter/(double)dt;
             frameCounter = 0;
             frameCounterStartTime = -1;
         }
-
         try {
             drawLocal2D(vGraphics, ltw, w, h);
             rootObject.draw2D(vGraphics, ltw, w, h);            
@@ -1751,7 +1785,7 @@ public final class Display3DPanel
                 Font actualFont = new Font("Dialog", 0, 18);
                 vGraphics.setFont(actualFont);
                 vGraphics.setColor(Color.MAGENTA);
-                if(currentFPS >= 0.0 && !(new Float(currentFPS)).isInfinite() )
+                if(currentFPS >= 0 && currentFPS != Double.POSITIVE_INFINITY && currentFPS != Double.NEGATIVE_INFINITY)
                     vGraphics.drawString(String.format("FPS: %4.1f", currentFPS), 10, 10+actualFont.getSize());
                 else
                     vGraphics.drawString("FPS: n/a", 10, 10+actualFont.getSize());
@@ -1778,6 +1812,7 @@ public final class Display3DPanel
             vGraphics.setFont(f);
             vGraphics.setColor(c);
         } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -1786,20 +1821,28 @@ public final class Display3DPanel
     {
         synchronized (this) {
             boolean wasRendererRunning = canvas.getCanvas3D().isRendererRunning();
-            if (rootObject.getChildren().contains(child))
+            if (child == null || rootObject.getChildren().contains(child))
                 return;
             if (wasRendererRunning)
                 canvas.stopRenderer();
             locToWin.update();
             child.setCurrentViewer(this);
             child.setLocalToWindow(locToWin);
-            child.setRenderingListener(renderListener);
+            child.setRenderingListener(evt -> 
+                {
+                    boolean action = (Boolean) evt.getSource();
+                    if (action) {
+                        canvas.startRenderer();
+                    } else {
+                        canvas.stopRenderer();
+                    }
+                });
             rootObject.addChild(child);
             addBgrColorListener(child.getBackgroundColorListener());
+            subwindows.registerSubWindows(child.getMultiWindows());
             fireBgrColorChanged();
             updateExtents();
             if (wasRendererRunning) {
-//                    Thread.sleep(1);
                 canvas.startRenderer();
             }
         }
@@ -1808,9 +1851,12 @@ public final class Display3DPanel
     @Override
     public boolean removeChild(GeometryObject child)
     {
+        if (child == null)
+            return false;
         synchronized (this) {
             boolean success = rootObject.removeChild(child);
             if (success) {
+                subwindows.unregisterSubWindows(child.getMultiWindows());
                 child.setCurrentViewer(null);
                 child.setParentGeom(null);
             }
@@ -1851,7 +1897,6 @@ public final class Display3DPanel
             } else if (node instanceof OpenTransformGroup) {
                 ((OpenTransformGroup) node).setCurrentViewer(this);
             }
-
             objScene.addChild(node);
         }
     }
@@ -2065,7 +2110,7 @@ public final class Display3DPanel
     /**
      * Utility field holding list of ProjectionListeners.
      */
-    private transient ArrayList<ProjectionListener> projectionListenerList = new ArrayList<>();
+    private transient Set<ProjectionListener> projectionListeners = new HashSet<>();
 
     /**
      * Registers ProjectionListener to receive events.
@@ -2075,8 +2120,8 @@ public final class Display3DPanel
     @Override
     public synchronized void addProjectionListener(ProjectionListener listener)
     {
-        if (listener != null && !projectionListenerList.contains(listener)) {
-            projectionListenerList.add(listener);
+        if (listener != null && !projectionListeners.contains(listener)) {
+            projectionListeners.add(listener);
         }
     }
 
@@ -2089,7 +2134,7 @@ public final class Display3DPanel
     public synchronized void removeProjectionListener(ProjectionListener listener)
     {
         if (listener != null) {
-            projectionListenerList.remove(listener);
+            projectionListeners.remove(listener);
         }
     }
 
@@ -2101,7 +2146,7 @@ public final class Display3DPanel
     private void fireProjectionChanged(ProjectionEvent evt)
     {
         try {
-            for (ProjectionListener listener : projectionListenerList) {
+            for (ProjectionListener listener : projectionListeners) {
                 listener.projectionChanged(evt);
             }
         } catch (java.util.ConcurrentModificationException e) {
@@ -2175,15 +2220,21 @@ public final class Display3DPanel
 
     protected void updateCurrentModule()
     {
-        if (application != null) {
-            ModuleCore currentCore = application.getFrames().getGuiPanel().getCurrentCore();
-            if (currentCore != null && currentCore instanceof VisualizationModule) {
-                currentModule = (VisualizationModule) currentCore;
-                currentObject = currentModule.getOutObject();
-                if (rootObject.isAncestor(currentObject))
-                    return;
-            }
+        if (application == null) {
+            currentObject = null;
+            currentModule = null;
+            return;
         }
+        ModuleCore currentCore = application.getFrames().getGuiPanel().getCurrentCore();
+        if (currentCore == null || !(currentCore instanceof VisualizationModule)) {
+            currentObject = null;
+            currentModule = null;
+            return;
+        }
+        currentModule = (VisualizationModule) currentCore;
+        currentObject = currentModule.getOutObject();
+        if (rootObject.isAncestor(currentObject))
+            return;
         currentObject = null;
         currentModule = null;
     }
@@ -2877,7 +2928,7 @@ public final class Display3DPanel
     /**
      * Utility field holding list of MouseRestingListeners.
      */
-    private transient ArrayList<MouseRestingListener> mouseRestingListenerList = new ArrayList<>();
+    private transient Set<MouseRestingListener> mouseRestingListenerList = new HashSet<>();
 
     /**
      * Registers MouseRestingListener to receive events.
@@ -2891,20 +2942,7 @@ public final class Display3DPanel
             mouseRestingListenerList.add(listener);
         }
     }
-
-    /**
-     * Removes MouseRestingListener from the list of listeners.
-     *
-     * @param listener The listener to remove.
-     */
-    @Override
-    public synchronized void removeMouseRestingListener(MouseRestingListener listener)
-    {
-        if (listener != null) {
-            mouseRestingListenerList.remove(listener);
-        }
-    }
-
+    
     /**
      * Notifies all registered listeners about the event.
      *
@@ -2923,9 +2961,140 @@ public final class Display3DPanel
     }
 
     /**
+     * Removes MouseRestingListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    @Override
+    public synchronized void removeMouseRestingListener(MouseRestingListener listener)
+    {
+        if (listener != null) {
+            mouseRestingListenerList.remove(listener);
+        }
+    }
+
+
+    /**
+     * Utility field holding list of MouseRestingListeners.
+     */
+    private transient Set<MouseListener> mouseListenerList = new HashSet<>();
+
+    /**
+     * Registers MouseListener to receive events.
+     *
+     * @param listener The listener to register.
+     */
+    @Override
+    public synchronized void addMouseListener(MouseListener listener)
+    {
+        if (listener != null) {
+            mouseListenerList.add(listener);
+        }
+    }
+
+    /**
+     * Removes MouseListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    @Override
+    public synchronized void removeMouseListener(MouseListener listener)
+    {
+        if (listener != null) { 
+            specialDrag = false;
+            mouseListenerList.remove(listener);
+        }
+    }
+    
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     *
+     */
+    private synchronized void fireMouseClicked(MouseEvent evt)
+    {
+        for (MouseListener listener : mouseListenerList) 
+            listener.mouseClicked(evt);
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     *
+     */
+    private synchronized void fireMousePressed(MouseEvent evt)
+    {
+        for (MouseListener listener : mouseListenerList) {
+            listener.mousePressed(evt);
+            if (listener instanceof ReplyingMouseListener)
+                specialDrag = ((ReplyingMouseListener)listener).reply();
+            if (specialDrag)
+                mouseRotate.setTransformGroup(dummy);
+        }
+    }
+
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     *
+     */
+    private synchronized void fireMouseReleased(MouseEvent evt)
+    {
+        for (MouseListener listener : mouseListenerList) {
+            listener.mouseReleased(evt);
+            if (listener instanceof ReplyingMouseListener)
+                specialDrag = ((ReplyingMouseListener)listener).reply();
+            if (specialDrag)
+                mouseRotate.setTransformGroup(dummy);
+        }
+    }
+
+    /**
+     * Utility field holding list of MouseMotionListeners.
+     */
+    private transient Vector<MouseMotionListener> mouseMotionListenerList = new Vector<>();
+
+    /**
+     * Registers MouseListener to receive events.
+     *
+     * @param listener The listener to register.
+     */
+    @Override
+    public synchronized void addMouseMotionListener(MouseMotionListener listener)
+    {
+        if (listener != null  && !mouseMotionListenerList.contains(listener)) 
+            mouseMotionListenerList.add(listener);
+    }
+
+    /**
+     * Removes MouseListener from the list of listeners.
+     *
+     * @param listener The listener to remove.
+     */
+    @Override
+    public synchronized void removeMouseMotionListener(MouseMotionListener listener)
+    {
+        if (listener != null) {
+            mouseMotionListenerList.remove(listener);
+        }
+    }
+    
+    /**
+     * Notifies all registered listeners about the event.
+     *
+     *
+     */
+    private synchronized void fireMouseDragged(MouseEvent evt)
+    {
+        for (MouseMotionListener listener : mouseMotionListenerList) {
+            listener.mouseDragged(evt);
+        }
+    }
+
+    /**
      * Utility field holding list of ResizeListeners.
      */
-    private transient ArrayList<ResizeListener> resizeListenerList = new ArrayList<>();
+    private transient Set<ResizeListener> resizeListenerList = new HashSet<>();
 
     /**
      * Registers ResizeListener to receive events.

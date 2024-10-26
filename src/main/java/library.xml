@@ -98,6 +98,17 @@
         <core package="org.visnow.vn.lib.basic.filters.SmoothDown"/>
         <core package="org.visnow.vn.lib.basic.filters.PeronaMalikDiffusion"/>
     </folder>
+    <folder name="data statistics" >
+        <core package="org.visnow.vn.lib.basic.utilities.FieldStats"/>
+        <core package="org.visnow.vn.lib.basic.filters.CorrelationAnalysis"/>
+        <core package="org.visnow.vn.lib.basic.filters.MulticomponentHistogram"/>
+        <core package="org.visnow.vn.lib.basic.filters.AreaStatistics"/>
+        <core package="org.visnow.vn.lib.basic.mappers.AreaBoundaries"/>
+        <core package="org.visnow.vn.lib.basic.mappers.ParallelCoordinates"/>
+        <core package="org.visnow.vn.lib.basic.mappers.BoxPlot"/>
+        <core package="org.visnow.vn.lib.basic.mappers.Histograms"/>
+        <core package="org.visnow.vn.lib.basic.mappers.TimeGraphs"/>
+    </folder>
     <folder name="3D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_3d.html" autosort="yes">
         <core package="org.visnow.vn.lib.basic.mappers.FieldMapper"/>
         <core package="org.visnow.vn.lib.basic.mappers.Axes3D"/>
@@ -119,6 +130,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.ObjectFlow"/>
         <core package="org.visnow.vn.lib.basic.mappers.ScaleCells"/>
         <core package="org.visnow.vn.lib.basic.mappers.CellCenters"/>
+        <core package="org.visnow.vn.lib.basic.mappers.TimeGraphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.Trajectories"/>
         <core package="org.visnow.vn.lib.basic.mappers.ParallelCoordinates"/>
         <core package="org.visnow.vn.lib.basic.mappers.LineProbe"/>

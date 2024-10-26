@@ -52,24 +52,9 @@ public class ClipPlaneUI extends javax.swing.JPanel
         active = false;
         this.modelClip = modelClip;
         this.clip = clip;
-        switch (clip) {
-            case 0:
-                aField.setText("" + 1);
-                bField.setText("" + 0);
-                cField.setText("" + 0);
-                break;
-            case 1:
-                aField.setText("" + 0);
-                bField.setText("" + 1);
-                cField.setText("" + 0);
-                break;
-            case 2:
-                aField.setText("" + 0);
-                bField.setText("" + 0);
-                cField.setText("" + 1);
-                break;
-
-        }
+        aField.setText(clip == 0 ? "1" : "0");
+        bField.setText(clip == 1 ? "1" : "0");
+        cField.setText(clip == 2 ? "1" : "0");
         for (int i = 0; i < plane0Coeffs.length; i++)
             plane0Coeffs[i] = plane1Coeffs[i] = 0;
         plane0Coeffs[clip] = -1;
@@ -89,15 +74,15 @@ public class ClipPlaneUI extends javax.swing.JPanel
             return;
         try {
             plane0Coeffs[0] = -Double.parseDouble(aField.getText());
-            plane1Coeffs[0] = Double.parseDouble(aField.getText());
+            plane1Coeffs[0] =  Double.parseDouble(aField.getText());
             plane0Coeffs[1] = -Double.parseDouble(bField.getText());
-            plane1Coeffs[1] = Double.parseDouble(bField.getText());
+            plane1Coeffs[1] =  Double.parseDouble(bField.getText());
             plane0Coeffs[2] = -Double.parseDouble(cField.getText());
-            plane1Coeffs[2] = Double.parseDouble(cField.getText());
+            plane1Coeffs[2] =  Double.parseDouble(cField.getText());
         } catch (Exception e) {
             return;
         }
-        plane0Coeffs[3] = clipSlider.getLow();
+        plane0Coeffs[3] =  clipSlider.getLow();
         plane1Coeffs[3] = -clipSlider.getUp();
         modelClip.setPlane(2 * clip, new Vector4d(plane0Coeffs));
         modelClip.setPlane(2 * clip + 1, new Vector4d(plane1Coeffs));
@@ -111,6 +96,11 @@ public class ClipPlaneUI extends javax.swing.JPanel
     public ClipPlaneUI()
     {
         initComponents();
+        clipSlider.addChangeListener(evt -> update());
+        enableButton.addActionListener(evt -> update());
+        aField.addActionListener(evt -> update());
+        bField.addActionListener(evt -> update());
+        cField.addActionListener(evt -> update());
     }
 
     public void setExtents(float low, float up)
@@ -132,7 +122,8 @@ public class ClipPlaneUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         jLabel1 = new javax.swing.JLabel();
@@ -147,7 +138,7 @@ public class ClipPlaneUI extends javax.swing.JPanel
 
         setLayout(new java.awt.GridBagLayout());
 
-        jLabel1.setFont(new java.awt.Font("Dialog", 0, 12));
+        jLabel1.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jLabel1.setText("A");
         jLabel1.setName("jLabel1"); // NOI18N
@@ -158,7 +149,7 @@ public class ClipPlaneUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 0, 0, 5);
         add(jLabel1, gridBagConstraints);
 
-        jLabel2.setFont(new java.awt.Font("Dialog", 0, 12));
+        jLabel2.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jLabel2.setText("B");
         jLabel2.setName("jLabel2"); // NOI18N
@@ -169,7 +160,7 @@ public class ClipPlaneUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(4, 3, 0, 5);
         add(jLabel2, gridBagConstraints);
 
-        jLabel3.setFont(new java.awt.Font("Dialog", 0, 12));
+        jLabel3.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jLabel3.setText("C");
         jLabel3.setName("jLabel3"); // NOI18N
@@ -183,11 +174,6 @@ public class ClipPlaneUI extends javax.swing.JPanel
         aField.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         aField.setText("1");
         aField.setName("aField"); // NOI18N
-        aField.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                aFieldActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
@@ -201,11 +187,6 @@ public class ClipPlaneUI extends javax.swing.JPanel
         bField.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         bField.setText("0");
         bField.setName("bField"); // NOI18N
-        bField.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                bFieldActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
@@ -219,11 +200,6 @@ public class ClipPlaneUI extends javax.swing.JPanel
         cField.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         cField.setText("0");
         cField.setName("cField"); // NOI18N
-        cField.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                cFieldActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 1;
@@ -235,11 +211,6 @@ public class ClipPlaneUI extends javax.swing.JPanel
         add(cField, gridBagConstraints);
 
         enableButton.setName("enableButton"); // NOI18N
-        enableButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                enableButtonActionPerformed(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
         gridBagConstraints.gridy = 1;
@@ -247,7 +218,7 @@ public class ClipPlaneUI extends javax.swing.JPanel
         gridBagConstraints.insets = new java.awt.Insets(0, 1, 0, 0);
         add(enableButton, gridBagConstraints);
 
-        jLabel4.setFont(new java.awt.Font("Dialog", 0, 12));
+        jLabel4.setFont(new java.awt.Font("Dialog", 0, 12)); // NOI18N
         jLabel4.setText("on");
         jLabel4.setName("jLabel4"); // NOI18N
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -259,11 +230,6 @@ public class ClipPlaneUI extends javax.swing.JPanel
         clipSlider.setMax(1.0F);
         clipSlider.setMin(-1.0F);
         clipSlider.setName("clipSlider"); // NOI18N
-        clipSlider.addChangeListener(new javax.swing.event.ChangeListener() {
-            public void stateChanged(javax.swing.event.ChangeEvent evt) {
-                clipSliderStateChanged(evt);
-            }
-        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
@@ -271,31 +237,6 @@ public class ClipPlaneUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(clipSlider, gridBagConstraints);
     }// </editor-fold>//GEN-END:initComponents
-
-    private void clipSliderStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_clipSliderStateChanged
-    {//GEN-HEADEREND:event_clipSliderStateChanged
-        update();
-    }//GEN-LAST:event_clipSliderStateChanged
-
-    private void enableButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_enableButtonActionPerformed
-    {//GEN-HEADEREND:event_enableButtonActionPerformed
-        update();
-    }//GEN-LAST:event_enableButtonActionPerformed
-
-    private void aFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_aFieldActionPerformed
-    {//GEN-HEADEREND:event_aFieldActionPerformed
-        update();
-    }//GEN-LAST:event_aFieldActionPerformed
-
-    private void bFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_bFieldActionPerformed
-    {//GEN-HEADEREND:event_bFieldActionPerformed
-        update();
-    }//GEN-LAST:event_bFieldActionPerformed
-
-    private void cFieldActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_cFieldActionPerformed
-    {//GEN-HEADEREND:event_cFieldActionPerformed
-        update();
-    }//GEN-LAST:event_cFieldActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JTextField aField;

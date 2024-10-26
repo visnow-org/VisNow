@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="time graphs" class="TimeGraphs">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="LARGE" value="false"/> 
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <geometryOutput/>
+    </outputs>
+</module>

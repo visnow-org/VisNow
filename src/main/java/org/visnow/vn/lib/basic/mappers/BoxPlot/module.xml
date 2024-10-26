@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="box plot" class="BoxPlot">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+        </input>
+    </inputs>
+    <outputs>
+        <output name="outBox" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="NDIMS" value="3"/>
+            </schema>
+        </output>
+        <output name="regularGraphField" type="org.visnow.vn.lib.types.VNRegularField">
+        </output>
+        <output name="irregularGraphField" type="org.visnow.vn.lib.types.VNIrregularField">
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <parameters>
+    </parameters>
+    <description value="Creates box plots ac 2D glyphs for statistics data"/>
+</module>
