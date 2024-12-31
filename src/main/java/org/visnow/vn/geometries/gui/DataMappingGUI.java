@@ -33,7 +33,6 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.swing.JFileChooser;
-import javax.swing.JPanel;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.DataContainerSchema;

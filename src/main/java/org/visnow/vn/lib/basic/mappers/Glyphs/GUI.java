@@ -623,7 +623,7 @@ public class GUI extends javax.swing.JPanel
     {
         this.params = params;
         downsizeUI.setParams(params.getDownsizeParams());
-        thresholdUI.setComponentValue(params.getValidComponentRange());
+        thresholdUI.setComponentRange(params.getValidComponentRange());
     }
 
     public DataMappingGUI getDataMappingGUI()

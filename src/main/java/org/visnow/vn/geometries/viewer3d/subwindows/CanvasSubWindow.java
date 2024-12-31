@@ -34,6 +34,7 @@ package org.visnow.vn.geometries.viewer3d.subwindows;
 import org.visnow.vn.geometries.parameters.SubwindowsParams;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
+import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Font;
 import java.awt.GradientPaint;
@@ -71,6 +72,7 @@ import org.visnow.vn.geometries.parameters.GlobalSubwindowsParams;
 import org.visnow.vn.geometries.utils.transform.LocalToWindow;
 import static org.visnow.vn.geometries.parameters.SubwindowsParams.Status;
 import static org.visnow.vn.geometries.parameters.SubwindowsParams.AreaPosition;
+import org.visnow.vn.geometries.utils.ColorUtils;
 import org.visnow.vn.gui.icons.IconsContainer;
 
 /**
@@ -552,10 +554,11 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         }
         // top bar
         if (params.isDrawTopBar()) {
+            int d = params.isDrawFrame() ? (int)(params.getLineWidth() / 2) : 0;
             gr.setPaint(new GradientPaint(0, py - barHeight, status.getBaseColor(),
                                           0, py,             status.getGradientColor()));
             gr.setComposite(makeComposite((1 + params.getBgrOpacity()) / 2));
-            gr.fillRect(px, py - barHeight, effectiveContentWidth, barHeight);
+            gr.fillRect(px - d, py - barHeight - d, effectiveContentWidth + 2 * d, barHeight);
             gr.setPaint(params.getOpaqueBgrColor());
             
             for (Button topBarButton : topBarButtons)
@@ -804,10 +807,11 @@ public class CanvasSubWindow  extends Geometry2D implements Comparable
         gr.setTransform(origTr);
         gr.setFont(origFt);
         if (params.isDrawFrame()) {
-            gr.setStroke(new BasicStroke(params.getLineWidth()));
             gr.setColor(status.getBaseColor());
+            gr.setStroke(new BasicStroke(params.getLineWidth()));
             gr.drawRect(position[0], position[1], effectiveContentWidth, effectiveContentHeight);
             if (!content.rigid) {
+                gr.setColor(ColorUtils.brighten(status.getBaseColor()));
                 gr.setStroke(new BasicStroke(3 * params.getLineWidth()));
                 int[] xPts = new int[] {position[0] + 1, 
                                         position[0] + 1, 

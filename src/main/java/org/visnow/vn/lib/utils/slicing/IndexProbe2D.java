@@ -391,6 +391,16 @@ public class IndexProbe2D extends Probe{
         return gui;
     }
 
+    public float getRX()
+    {
+        return Float.MAX_VALUE;
+    }
+    
+    public float getRY()
+    {
+        return Float.MAX_VALUE;
+    }
+    
     @Override
     public IrregularField getSliceField()
     {

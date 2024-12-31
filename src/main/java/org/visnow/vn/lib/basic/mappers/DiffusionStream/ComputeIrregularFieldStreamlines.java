@@ -28,8 +28,6 @@
 
 package org.visnow.vn.lib.basic.mappers.DiffusionStream;
 
-import org.visnow.vn.lib.utils.numeric.ODE.Deriv;
-import org.visnow.vn.lib.utils.numeric.ODE.RungeKutta;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;

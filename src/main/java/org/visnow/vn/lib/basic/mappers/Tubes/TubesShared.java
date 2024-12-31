@@ -30,7 +30,6 @@ package org.visnow.vn.lib.basic.mappers.Tubes;
 
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
-import static org.visnow.vn.lib.basic.utilities.FieldStats.FieldStatsShared.META_SCHEMA;
 import org.visnow.vn.lib.gui.ComponentBasedUI.scale.ComponentScale;
 
 /**
@@ -39,21 +38,23 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.scale.ComponentScale;
  */
 public class TubesShared
 {
-    public static final String BACKGROUND_STRING = "Background";
-    public static final String SCALE_STRING = "scale";
-    public static final String LEVEL_OF_DETAILS_STRING = "Level of details";
+    public static final String SCALE_STRING =              "scale";
+    public static final String BACKGROUND_STRING =         "Background";
+    public static final String LEVEL_OF_DETAILS_STRING =   "Level of details";
     
-    public static final ParameterName<Boolean> BACKGROUND = new ParameterName(BACKGROUND_STRING);
-    public static final ParameterName<ComponentScale> SCALE = new ParameterName(SCALE_STRING);
-    public static final ParameterName<Integer> LEVEL_OF_DETAILS = new ParameterName(LEVEL_OF_DETAILS_STRING);
-
+    public static final ParameterName<Boolean> BACKGROUND =         new ParameterName(BACKGROUND_STRING);
+    public static final ParameterName<ComponentScale> SCALE =       new ParameterName(SCALE_STRING);
+    public static final ParameterName<Integer> LEVEL_OF_DETAILS =   new ParameterName(LEVEL_OF_DETAILS_STRING);
+    
+    
     public static Parameter[] createDefaultParameters()
     {
+        ComponentScale cs = new ComponentScale(schema -> schema.isNumeric(), true, true, true);
+        cs.addNull();
+        cs.prefereNull(true);
         return new Parameter[]{
             new Parameter<>(BACKGROUND, false),
-            new Parameter<>(SCALE, new ComponentScale(sch -> sch.isRealNumeric(), true, true, true)),
-            new Parameter<>(LEVEL_OF_DETAILS, 10),
-            new Parameter<>(META_SCHEMA, null),
-        };
+            new Parameter<>(SCALE, cs),
+            new Parameter<>(LEVEL_OF_DETAILS, 5)};
     }
 }

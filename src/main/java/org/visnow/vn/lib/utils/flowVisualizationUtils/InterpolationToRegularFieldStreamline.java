@@ -28,11 +28,13 @@
 
 package org.visnow.vn.lib.utils.flowVisualizationUtils;
 
+import java.util.Arrays;
 import java.util.Vector;
 import org.visnow.jlargearrays.FloatLargeArray;
-import org.visnow.jscic.CellArray;
+import org.visnow.jlargearrays.LargeArrayUtils;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.PolystripCellArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArray;
@@ -340,7 +342,7 @@ public class InterpolationToRegularFieldStreamline {
 
     public static IrregularField 
         createOutputStreamlines(RegularField inField, String vfName,
-                                int nSrc, int nSteps, 
+                                int nSrc, int nSteps, int[][] stepXt,
                                 float[][] inCoords, float[][] inTime)
     {
         int[] dims = inField.getDims();
@@ -350,14 +352,14 @@ public class InterpolationToRegularFieldStreamline {
         int nThreads = org.visnow.vn.system.main.VisNow.availableProcessors();
         
         int nOutputNodes = nSrc * nSteps;
-        int[] lines = new int[2 * nSrc * (nSteps - 1)];
         FloatLargeArray coords = new FloatLargeArray(3 * nOutputNodes);
         int[] indices = new int[nOutputNodes];
         int nComp = inField.getNComponents();
         DataArray[] interpolatedComponents = new DataArray[nComp + 1];
         FloatLargeArray[] inData = new FloatLargeArray[nComp + 1];
         int[] vLens = new int[nComp + 1];
-        FloatLargeArray[] outData = new FloatLargeArray[nComp + 1];
+        FloatLargeArray[] rawOutData = new FloatLargeArray[nComp + 1];
+        
         int nInterpolated = 0, nInterpolatedComponents = 0;
         for (int i = 0; i < inField.getNComponents(); i++) 
             if (inField.getComponent(i).isNumeric()) {
@@ -369,9 +371,10 @@ public class InterpolationToRegularFieldStreamline {
                 else {
                     inData[nInterpolated] = inField.getComponent(i).getRawFloatArray();
                 }
-                outData[nInterpolated] = new FloatLargeArray(vLens[nInterpolated] * nOutputNodes);
+                rawOutData[nInterpolated] = new FloatLargeArray(vLens[nInterpolated] * nOutputNodes);
                 nInterpolated += 1;
             }
+        
         nInterpolatedComponents = nInterpolated;
         if (fldCoords == null) {
             for (int iSrc = 0; iSrc < nSrc; iSrc++) {
@@ -385,10 +388,10 @@ public class InterpolationToRegularFieldStreamline {
             for (int n = 0; n < nThreads; n++) {
                 if (dims.length == 3)
                     workThreads[n] = new Thread(new InterpolateTo3DLines(n, nThreads, dims, nSrc, nSteps, 
-                                                                         inCoords, indices, inData, vLens, outData));
+                                                                         inCoords, indices, inData, vLens, rawOutData));
                 else
                     workThreads[n] = new Thread(new InterpolateTo2DLines(n, nThreads, dims, nSrc, nSteps, 
-                                                                         inCoords, indices, inData, vLens, outData));
+                                                                         inCoords, indices, inData, vLens, rawOutData));
                 workThreads[n].start();
             }
             for (Thread workThread : workThreads)
@@ -398,7 +401,7 @@ public class InterpolationToRegularFieldStreamline {
                 }
         } else {
             inData[nInterpolated] = fldCoords;
-            outData[nInterpolated] = coords;
+            rawOutData[nInterpolated] = coords;
             vLens[nInterpolated] = 3;
             nInterpolated += 1;
             
@@ -406,10 +409,10 @@ public class InterpolationToRegularFieldStreamline {
             for (int n = 0; n < nThreads; n++) {
                 if (dims.length == 3)
                     workThreads[n] = new Thread(new InterpolateTo3DLines(n, nThreads, dims, nSrc, nSteps, 
-                                                                         inCoords, indices, inData, vLens, outData));
+                                                                         inCoords, indices, inData, vLens, rawOutData));
                 else
                     workThreads[n] = new Thread(new InterpolateTo2DLines(n, nThreads, dims, nSrc, nSteps, 
-                                                                         inCoords, indices, inData, vLens, outData));
+                                                                         inCoords, indices, inData, vLens, rawOutData));
                 workThreads[n].start();
             }
             for (Thread workThread : workThreads)
@@ -418,58 +421,93 @@ public class InterpolationToRegularFieldStreamline {
                 } catch (InterruptedException e) {
                 }
         }
+        
+        int nTrajects = 0;
+        int nOutputVertices = 0;
+        int nOutputSegments = 0;
+        
+        for (int i = 0; i < nSrc; i++) 
+            if (stepXt[i][1] - stepXt[i][0] >= 2) {
+                nTrajects += 1;
+                nOutputVertices += stepXt[i][1] - stepXt[i][0];
+                nOutputSegments += stepXt[i][1] - stepXt[i][0] - 1;
+            }  
+        if (nTrajects == 0)
+            return null;
         inCoords = null;
+        int[] step = new int[nOutputVertices];
+        int[] line = new int[nOutputVertices];
+        float[] outCoords = new float[3 * nOutputVertices];
         Vector<int[]> polylines = new Vector<>();
         for (int i = 0, j = 0; i < nSrc; i++) {
-            int[]  polyline = new int[nSteps];
-            for (int k = 0; k < nSteps - 1; k++, j += 2) {
-                lines[j] = i + k * nSrc;
-                lines[j + 1] = lines[j] + nSrc;
+            if (stepXt[i][1] - stepXt[i][0] < 2)
+                continue;
+            int[]  polyline = new int[stepXt[i][1] - stepXt[i][0]];
+            for (int k = stepXt[i][0]; k < stepXt[i][1]; k++, j ++) {
+                step[j] = k;
+                line[j] = i;
+                polyline[k - stepXt[i][0]] = j;
+                try {
+                    LargeArrayUtils.arraycopy(coords, 3 * (nSrc * k + i), outCoords, 3 * j, 3);
+                } catch (Exception e) {
+                    System.out.printf("%4d %4d %4d %4d %4d %7d  %7d %n", 
+                            i, k, j, 3 * (nSrc * k + i), coords.length(), 3 * j, outCoords.length);
+                }
+                        
+                
             }
-            for (int k = 0; k < nSteps; k++) 
-                polyline[k] = i + k * nSrc;
             polylines.add(polyline);
         }
-        byte[] edgeOrientations = new byte[lines.length / 2];
-        for (int i = 0; i < edgeOrientations.length; i++)
-            edgeOrientations[i] = 1;
-        IrregularField outField = new IrregularField(nOutputNodes);
-        outField.setCurrentCoords(coords);
-        DataArray da = DataArray.create(indices, 1, "steps");
-        da.recomputeStatistics(true);
-        outField.addComponent(da);
-        CellArray streamLines = new CellArray(CellType.SEGMENT, lines, edgeOrientations, null);
-        streamLines.setPolylines(polylines);
+        byte[] edgeOrientations = new byte[nOutputSegments];
+        Arrays.fill(edgeOrientations, (byte)1);
+        IrregularField outField = new IrregularField(nOutputVertices);
+        outField.setCurrentCoords(new FloatLargeArray(outCoords));
+        DataArray st = DataArray.create(step, 1, "steps");
+        st.recomputeStatistics(true);
+        outField.addComponent(st);
+        DataArray li = DataArray.create(line, 1, "lines");
+        li.recomputeStatistics(true);
+        outField.addComponent(li);
+        PolystripCellArray streamLines = new PolystripCellArray(CellType.SEGMENT, polylines, edgeOrientations, null);
         CellSet cellSet = new CellSet(inField.getName() + " " + vfName + " streamlines");
         cellSet.setBoundaryCellArray(streamLines);
         cellSet.setCellArray(streamLines);
         outField.addCellSet(cellSet);
-        if (inTime != null)
-        {
-            float[] times = new float[nOutputNodes];
-            int l = inTime[0].length;
-            for (int i = 0, j = 0; i < nSrc; i++, j += l)
-                System.arraycopy(inTime[i], 0, times, j, l);
-            outField.addComponent(DataArray.create(times, 1, "time"));
+//        if (inTime != null)
+//        {
+//            float[] times = new float[nOutputVertices];
+//            int l = inTime[0].length;
+//            for (int i = 0, j = 0; i < nSrc; i++, j += l)
+//                System.arraycopy(inTime[i], 0, times, j, l);
+//            outField.addComponent(DataArray.create(times, 1, "time"));
+//        }
+        for (int iComponent = 0; iComponent < nInterpolatedComponents; iComponent++) {
+            int vLen = vLens[iComponent];
+            FloatLargeArray outData = new FloatLargeArray(nOutputVertices * vLen);
+            for (int iTraject = 0, j = 0; iTraject < nSrc; iTraject++) {
+                if (stepXt[iTraject][1] - stepXt[iTraject][0] < 2)
+                    continue;
+                for (int k = stepXt[iTraject][0]; k < stepXt[iTraject][1]; k++, j ++) 
+                    LargeArrayUtils.arraycopy(rawOutData[iComponent], vLen * (nSrc * k + iTraject), outData, vLen * j, vLen);
+            }
+            
+            outField.addComponent(DataArray.create(outData, vLens[iComponent], 
+                                                   interpolatedComponents[iComponent].getName(), 
+                                                   interpolatedComponents[iComponent].getUnit(),
+                                                   interpolatedComponents[iComponent].getUserData()).
+                                                   preferredRanges(interpolatedComponents[iComponent].getPreferredMinValue(), 
+                                                                   interpolatedComponents[iComponent].getPreferredMaxValue(), 
+                                                                   interpolatedComponents[iComponent].getPreferredPhysMinValue(), 
+                                                                   interpolatedComponents[iComponent].getPreferredPhysMaxValue()));
         }
-        
-        for (int i = 0; i < nInterpolatedComponents; i++) 
-            outField.addComponent(DataArray.create(outData[i], vLens[i], 
-                                                   interpolatedComponents[i].getName(), 
-                                                   interpolatedComponents[i].getUnit(),
-                                                   interpolatedComponents[i].getUserData()).
-                                                   preferredRanges(interpolatedComponents[i].getPreferredMinValue(), 
-                                                                   interpolatedComponents[i].getPreferredMaxValue(), 
-                                                                   interpolatedComponents[i].getPreferredPhysMinValue(), 
-                                                                   interpolatedComponents[i].getPreferredPhysMaxValue()));
         return outField;
     }
 
     public static IrregularField 
         createOutputStreamlines(RegularField inField, String vfName,
-                                int nSrc, int nSteps, 
+                                int nSrc, int nSteps, int[][] stepXt,
                                 float[][] inCoords)
     {
-        return createOutputStreamlines(inField, vfName, nSrc, nSteps, inCoords, null);
+        return createOutputStreamlines(inField, vfName, nSrc, nSteps, stepXt, inCoords, null);
     }
 }

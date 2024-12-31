@@ -66,7 +66,7 @@ public class ColorComponentPanel extends javax.swing.JPanel
         this.params = params;
         cMin = params.getColorComponentMin();
         params.setActive(false);
-        dataRangeUI.setComponentValue(params.getColorRange());
+        dataRangeUI.setComponentRange(params.getColorRange());
         params.setActive(true);
     }
 

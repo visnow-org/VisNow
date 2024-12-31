@@ -173,7 +173,7 @@ public class SubwindowsParams
     public int getFontHeight()
     {
         if (globalParams != null) 
-            return (int)Math.max(6, relativeSize * relativeFontHeight * globalParams.getSize());
+            return (int)Math.max(6, .2 * relativeFontHeight * globalParams.getSize());
         else
             return (int)Math.max(6, relativeSize * relativeFontHeight);
     }

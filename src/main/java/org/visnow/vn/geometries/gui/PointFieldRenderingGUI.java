@@ -407,7 +407,7 @@ public class PointFieldRenderingGUI extends javax.swing.JPanel
         this.params = params;
         updateDataValuesFromParams();
         params.setGui(this);
-        componentSubrangeUI.setComponentValue(params.getValRange());
+        componentSubrangeUI.setComponentRange(params.getValRange());
         subsetComponentChooser.setComponentFeature(params.getByteComponentsParam());
     }
 

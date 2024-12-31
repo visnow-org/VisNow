@@ -31,6 +31,7 @@ package org.visnow.vn.geometries.objects;
 import java.awt.Color;
 import java.awt.Font;
 import java.util.ArrayList;
+import java.util.Vector;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
@@ -52,6 +53,7 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.render.*;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jscic.PolystripCellArray;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArraySchema;
 import static org.visnow.vn.geometries.objects.generics.ObjectCapabilities.*;
@@ -147,6 +149,7 @@ public class CellSetGeometry extends OpenBranchGroup
     protected OpenShape3D pointShape = new OpenShape3D();
     protected OpenShape3D frameShape = new OpenShape3D();
     protected IndexedTriangleArray triangleArr = null;
+    protected IndexedLineStripArray polyEdgeArr = null;
     protected IndexedLineArray edgeArr = null;
     protected IndexedPointArray pointArr = null;
     protected IndexedLineStripArray boxArr = null;
@@ -627,14 +630,35 @@ public class CellSetGeometry extends OpenBranchGroup
         edgeArr = null;
         if (nSegments == 0)
             return;
-        edgeArr = new IndexedLineArray((int) nNodes,
-                                       GeometryArray.COORDINATES |
-                                       GeometryArray.USE_COORD_INDEX_ONLY |
-                                       GeometryArray.BY_REFERENCE,
-                                       nEdgeIndices);
-        setStandardCapabilities(edgeArr);
-        setIndexingCapabilities(edgeArr);
-        edgeArr.setCoordinateIndices(0, coordEdgeIndices);
+        if (segCellArray instanceof PolystripCellArray) {
+            PolystripCellArray polySegCellArray = (PolystripCellArray)segCellArray;
+            Vector<int[]> polylines = polySegCellArray.getPolystrips();
+            int[] stripIndexCounts = new int[polylines.size()];
+            int nPolyIndices = 0;
+            for (int i = 0; i < polylines.size(); i++) {
+                int k = polylines.get(i).length;
+                stripIndexCounts[i] = k;
+                nPolyIndices += k;
+            }
+            polyEdgeArr = new IndexedLineStripArray((int) nNodes,
+                                                    GeometryArray.COORDINATES |
+                                                    GeometryArray.USE_COORD_INDEX_ONLY |
+                                                    GeometryArray.BY_REFERENCE, nPolyIndices, stripIndexCounts);
+            setStandardCapabilities(polyEdgeArr);
+            setIndexingCapabilities(polyEdgeArr);
+            edgeArr.setCoordinateIndices(0, coordEdgeIndices);
+        }
+        else {
+            edgeArr = new IndexedLineArray((int) nNodes,
+                                           GeometryArray.COORDINATES |
+                                           GeometryArray.USE_COORD_INDEX_ONLY |
+                                           GeometryArray.BY_REFERENCE,
+                                           nEdgeIndices);
+            setStandardCapabilities(edgeArr);
+            setIndexingCapabilities(edgeArr);
+            edgeArr.setCoordinateIndices(0, coordEdgeIndices);
+        }
+        
     }
 
     protected void generateNodeColoredEdges()

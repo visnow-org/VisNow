@@ -30,6 +30,7 @@ package org.visnow.vn.lib.gui.ComponentBasedUI.scale;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import javax.swing.JComboBox;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.gui.swingwrappers.UserActionAdapter;
@@ -44,15 +45,18 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI;
 public class ComponentScaleUI extends ComponentFeatureUI
 {
     protected ExtendedSlider valueSlider = new ExtendedSlider();
+    protected JComboBox      typeSelector = new JComboBox(new String[] {"linear", "mean square root", "logarithmic", "constant"});
     protected ComponentScale param;
 
     public ComponentScaleUI()
     {
         super();
-        setMinimumSize(new Dimension(200, 80));
-        setPreferredSize(new Dimension(200, 85));
+        setMinimumSize(new Dimension(200, 100));
+        setPreferredSize(new Dimension(200, 125));
         valueSlider.setScaleType(ExtendedSlider.ScaleType.LOGARITHMIC);
         add(valueSlider, BorderLayout.CENTER);
+        add(typeSelector, BorderLayout.SOUTH);
+        typeSelector.addActionListener(evt -> param.updateScaleType());
         valueSlider.addUserActionListener(new UserActionAdapter()
         {
             @Override
@@ -60,9 +64,13 @@ public class ComponentScaleUI extends ComponentFeatureUI
             {
                 valChanged();
             }
+            @Override
+            public void userAction(UserEvent event)
+            {
+            }
         });
     }
-
+    
     public void setComponentScale(ComponentScale param)
     {
         userUpdate = false;
@@ -79,7 +87,7 @@ public class ComponentScaleUI extends ComponentFeatureUI
         return valueSlider.isAdjusting();
     }
 
-    void setRange(float min, float max)
+    public void setRange(float min, float max)
     {
         userUpdate = false;
         valueSlider.setMin(min);

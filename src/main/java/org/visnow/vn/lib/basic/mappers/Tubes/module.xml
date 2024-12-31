@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<module name="new tubes " class="Tubes">
-
+<module name="tubes " class="Tubes">
     <inputs>
-        <input name="inField" type="org.visnow.vn.lib.types.VNIrregularField" modifiers="NECESSARY:TRIGGERING">
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
             <acceptor>
                 <param name="IRREGULAR" value="true"/>
+                <param name="CELLS_SEGMENT" value="true"/>
+            </acceptor>
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="1"/>
             </acceptor>
         </input>
     </inputs>
     <outputs>
         <geometryOutput/>
     </outputs>
-    <description value="for each segment type cell creates a tube around it with constant or data dependent radius"/>
 </module>

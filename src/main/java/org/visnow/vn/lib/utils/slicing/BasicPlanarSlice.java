@@ -33,7 +33,6 @@ import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import static org.apache.commons.math3.util.FastMath.sqrt;
-import org.visnow.jscic.CellSet;
 import org.visnow.jscic.RegularField;
 import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.interactiveGlyphs.GlyphGeometryParams;

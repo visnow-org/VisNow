@@ -1624,7 +1624,7 @@ public class ColorMapper
         }
         if (colData.getUserData(0).equalsIgnoreCase("colors") &&
             colData.getType() == DataArrayType.FIELD_DATA_BYTE) {
-            byte[] cData = (byte[]) colData.getRawArray().getData();
+            byte[] cData = (byte[]) colData.getRawArray(data.getCurrentTime()).getData();
             if (colData.getVectorLength() == 3) {
                 for (int i = 0; i < n; i++)
                     colors[i] = 0xff << 24 |
@@ -1685,7 +1685,7 @@ public class ColorMapper
                 }
                 break;
             default:
-                LargeArray dData = colData.getRawArray();
+                LargeArray dData = colData.getRawArray(data.getCurrentTime());
                 if (dData.length() < n * vl)
                     break;
                 for (int i = 0, it = 0; i < n; i++, it++) {
@@ -1706,6 +1706,8 @@ public class ColorMapper
 
         }
         switch (dataMappingParams.getColorMapModification()) {
+            case DataMappingParams.NO_MAP_MODIFICATION:
+                break;
             case DataMappingParams.SAT_MAP_MODIFICATION:
                 modMapParams = dataMappingParams.getSatParams();
                 if (modMapParams != null && modMapParams.getDataComponentName() != null)

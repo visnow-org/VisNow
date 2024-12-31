@@ -57,7 +57,7 @@ public class ComponentColormappingPanel extends javax.swing.JPanel
     {
         this.map = map;
         colormapChooser.setMap(map);
-        dataRangeUI.setComponentValue(map.getComponentRange());
+        dataRangeUI.setComponentRange(map.getComponentRange());
         ComponentSubrange s = map.getComponentRange();
         colormapChooser.setComponentRange(s);
         map.getComponentRange().addChangeListener(new ChangeListener()

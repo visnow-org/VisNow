@@ -60,6 +60,8 @@ import java.util.Vector;
  */
 public class StringUtils
 {
+   public static String[] pref1 = {" ", "k", "M", "G", "T", "P", "E"};
+   public static String[] pref0 = {" ", "m", "μ", "n", "p", "f", "a"};
 
     public static boolean isEqualStringArrays(String[] arr1, String[] arr2)
     {
@@ -482,8 +484,6 @@ public class StringUtils
      */
     public static final String format(double x, double step)
     {
-        String[] pref1 = {" ", "k", "M", "G", "T", "P", "E"};
-        String[] pref0 = {" ", "m", "μ", "n", "p", "f", "a"};
         int n = (int)(Math.round(Math.log10(step))) / 3;
         double p = Math.pow(10, 3 * n);
         int k = Math.abs(n);
@@ -503,8 +503,6 @@ public class StringUtils
      */
     public static final String format(double x)
     {
-        String[] pref1 = {" ", "k", "M", "G", "T", "P", "E"};
-        String[] pref0 = {" ", "m", "μ", "n", "p", "f", "a"};
         int n = (int)(Math.round(Math.log10(x))) / 3;
         if (n < 0)
             n -= 1;

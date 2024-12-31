@@ -447,8 +447,11 @@ public class GeometryObject implements GeometryParent, Comparable
             localToWindow.update(transformObj.getChild(0));
         else
             localToWindow.update(transformObj);
-        for (GeometryObject g : geomChildren)
-            g.draw2D(vGraphics, localToWindow, w, h);
+        try {
+            for (GeometryObject g : geomChildren)
+                g.draw2D(vGraphics, localToWindow, w, h);
+        } catch (java.util.ConcurrentModificationException e) {
+        }
         drawLocal2D(vGraphics, localToWindow, w, h);
         for (Geometry2D geometry2D : geometries2D)
             if (geometry2D != null)

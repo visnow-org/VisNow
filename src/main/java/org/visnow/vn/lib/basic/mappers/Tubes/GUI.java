@@ -48,10 +48,12 @@ public class GUI extends javax.swing.JPanel
     {
         initComponents();
         bgrBox.addActionListener(evt -> parameters.set(BACKGROUND, bgrBox.isSelected()));
-        lodSlider.addChangeListener(evt -> {    
+        lodSlider.addChangeListener(evt -> {
             if (!lodSlider.getValueIsAdjusting())
                 parameters.set(LEVEL_OF_DETAILS, lodSlider.getValue());
         });
+        
+        
     }
 
     /**
@@ -63,15 +65,20 @@ public class GUI extends javax.swing.JPanel
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents()
     {
+        java.awt.GridBagConstraints gridBagConstraints;
 
         jTabbedPane1 = new javax.swing.JTabbedPane();
         jPanel1 = new javax.swing.JPanel();
         scaleUI = new org.visnow.vn.lib.gui.ComponentBasedUI.scale.ComponentScaleUI();
         lodSlider = new javax.swing.JSlider();
+        jPanel2 = new javax.swing.JPanel();
         bgrBox = new javax.swing.JCheckBox();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 200), new java.awt.Dimension(0, 500), new java.awt.Dimension(0, 32767));
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 10000), new java.awt.Dimension(0, 32767));
+        jPanel3 = new javax.swing.JPanel();
         colorPanel = new org.visnow.vn.geometries.gui.ColorMappedComponentPanel();
+        filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 1000), new java.awt.Dimension(0, 32767));
 
+        setPreferredSize(new java.awt.Dimension(340, 1024));
         setLayout(new java.awt.BorderLayout());
 
         jTabbedPane1.setTabLayoutPolicy(javax.swing.JTabbedPane.SCROLL_TAB_LAYOUT);
@@ -79,7 +86,7 @@ public class GUI extends javax.swing.JPanel
         jPanel1.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
         jPanel1.setLayout(new javax.swing.BoxLayout(jPanel1, javax.swing.BoxLayout.Y_AXIS));
 
-        scaleUI.setPreferredSize(new java.awt.Dimension(108, 100));
+        scaleUI.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "tubes scaled by", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 18))); // NOI18N
         jPanel1.add(scaleUI);
 
         lodSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
@@ -88,16 +95,36 @@ public class GUI extends javax.swing.JPanel
         lodSlider.setMinimum(5);
         lodSlider.setMinorTickSpacing(1);
         lodSlider.setSnapToTicks(true);
-        lodSlider.setValue(10);
-        lodSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Tube smoothness"));
+        lodSlider.setValue(5);
+        lodSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "smoothness", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("SansSerif.plain", 0, 18))); // NOI18N
         jPanel1.add(lodSlider);
 
-        bgrBox.setText("Background ");
-        jPanel1.add(bgrBox);
+        jPanel2.setLayout(new java.awt.GridLayout(1, 0));
+
+        bgrBox.setText("Background   ");
+        jPanel2.add(bgrBox);
+
+        jPanel1.add(jPanel2);
         jPanel1.add(filler1);
 
         jTabbedPane1.addTab("Tubes", jPanel1);
-        jTabbedPane1.addTab("Datamap", colorPanel);
+
+        jPanel3.setLayout(new java.awt.GridBagLayout());
+
+        colorPanel.setMinimumSize(new java.awt.Dimension(244, 314));
+        colorPanel.setPreferredSize(new java.awt.Dimension(340, 314));
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        jPanel3.add(colorPanel, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.VERTICAL;
+        gridBagConstraints.weighty = 0.7;
+        jPanel3.add(filler2, gridBagConstraints);
+
+        jTabbedPane1.addTab("Coloring", jPanel3);
 
         add(jTabbedPane1, java.awt.BorderLayout.PAGE_START);
     }// </editor-fold>//GEN-END:initComponents
@@ -106,12 +133,22 @@ public class GUI extends javax.swing.JPanel
 
     }//GEN-LAST:event_scaleSliderStateChanged
 
+//    
+//    public void setParams(Parameters params, DataMappingParams mapParams, RenderingParams renderParams)
+//    {
+//        colorPanel.setParams(mapParams);
+//        scaleUI.setComponentScale(params.get(SCALE));
+//        this.parameters = params;
+//    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox bgrBox;
     private org.visnow.vn.geometries.gui.ColorMappedComponentPanel colorPanel;
     private javax.swing.Box.Filler filler1;
+    private javax.swing.Box.Filler filler2;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JSlider lodSlider;
     private org.visnow.vn.lib.gui.ComponentBasedUI.scale.ComponentScaleUI scaleUI;
@@ -120,7 +157,8 @@ public class GUI extends javax.swing.JPanel
     void setParameters(Parameters parameters, DataMappingParams mapParams, RenderingParams renderParams)
     {
         colorPanel.setParams(mapParams);
-        this.parameters = parameters;
         scaleUI.setComponentScale(parameters.get(SCALE));
+        this.parameters = parameters;
     }
+
 }

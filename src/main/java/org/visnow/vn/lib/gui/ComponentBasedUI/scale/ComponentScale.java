@@ -47,10 +47,9 @@ import org.visnow.vn.lib.utils.SwingInstancer;
  */
 public class ComponentScale extends ComponentFeature
 {
-    public enum ScaleAlgorithm {SCALE_BY_AVG, SCALE_BY_EXT, SCALE_BY_RMS, SCALE_BY_MAX, SCALE_BY_SIGMA};
+    public enum ScaleAlgorithm {SCALE_BY_AVG, SCALE_BY_EXT, SCALE_BY_RMS, SCALE_BY_MAX, SCALE_BY_SIGMA, SCALE_CONSTANT};
     
     protected float value = 1;
-    
     /**
      * indicates denominator in default value computation
      */
@@ -246,14 +245,9 @@ public class ComponentScale extends ComponentFeature
             scaleUI.updateValue();
         fireStateChanged();
     }
-
-    @Override
-    public void setComponentSchema(String componentName)
+    
+    public void updateScaleType()
     {
-        if (fireOnUpdate) {
-            super.setComponentSchema(componentName);
-            if (componentSchema == null)
-                return;
             switch (scaleBy) {
             case SCALE_BY_AVG:
                 componentExtent = (float)componentSchema.getMeanValue();
@@ -273,7 +267,16 @@ public class ComponentScale extends ComponentFeature
                 break;
             }
             updateComponentScale();
-        }
+    }
+
+    @Override
+    public void setComponentSchema(String componentName)
+    {
+        if (componentSchema == null)
+            return;
+        if (fireOnUpdate) 
+            super.setComponentSchema(componentName);
+        updateScaleType();
     }
 
     @Override

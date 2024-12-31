@@ -29,19 +29,17 @@
 package org.visnow.vn.lib.utils.flowVisualizationUtils;
 
 import java.util.Arrays;
-import java.util.Vector;
-import static org.apache.commons.math3.util.FastMath.*;
 import org.apache.log4j.Logger;
 
 import org.visnow.vn.lib.utils.numeric.ODE.Deriv;
 import org.visnow.vn.lib.utils.numeric.ODE.RungeKutta;
-import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.cells.SimplexPosition;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
+import org.visnow.jscic.PolystripCellArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
 
@@ -125,52 +123,49 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
             } catch (InterruptedException e) {
             }
         nTrajects = 0;
+        nvert = 0;
+        int nseg = 0;
+        
         for (int i = 0; i < nSrc; i++) 
-            if (stepXt[i][1] - stepXt[i][0] > 2)
+            if (stepXt[i][1] - stepXt[i][0] > 2) {
                 nTrajects += 1;
+                nvert += stepXt[i][1] - stepXt[i][0];
+                nseg += stepXt[i][1] - stepXt[i][0] - 1;
+            }
         if (nTrajects == 0)
             return;
-        nvert = nTrajects * nSteps;
-        lines = new int[2 * nTrajects * (nSteps - 1)];
+        int[] steps = new int[nvert];
+        FieldPosition[] nodes = new FieldPosition[nvert];
         float[] crds = new float[3 * nvert];
         vectors = new float[trueDim * nvert];
-        Arrays.fill(crds, 0);
-        indices = new int[nvert];
-        FieldPosition[] nodes = new FieldPosition[nvert];
-        for (int i = 0, l = 0; i < nSrc; i++) 
-            if (stepXt[i][1] - stepXt[i][0] > 2) {
-                int j = l;
-                for (int k = 0; k < nSteps; k++, j += nTrajects) {
-                    nodes[j] = trajectoryPositions[i][k];
-                    System.arraycopy(rawCoords[i], trueDim * k, crds, 3 * j, trueDim);
-                    indices[j] = k;
-                }
-                l += 1;
-            }
-        coords = new FloatLargeArray(crds);
-
-        rawCoords = null;
-        Vector<int[]> polylines = new Vector<>();
         for (int i = 0, j = 0; i < nTrajects; i++) {
-            int[]  polyline = new int[nSteps];
-            for (int k = 0; k < nSteps - 1; k++, j += 2) {
-                lines[j] = i + k * nTrajects;
-                lines[j + 1] = lines[j] + nTrajects;
+            if (stepXt[i][1] - stepXt[i][0] < 2)
+                continue;
+            int[]  polyline = new int[stepXt[i][1] - stepXt[i][0]];
+            for (int k = stepXt[i][0], l = 0; k < stepXt[i][1]; k++, j++, l++) {
+                try {
+                    
+                steps[j] = k;
+                polyline[l] = j;
+                nodes[j] = trajectoryPositions[i][l];
+                System.arraycopy(rawCoords[i], trueDim * l, crds, 3 * j, trueDim);
+                } catch (Exception e) {
+                    System.out.printf("i = %3d   k = %3d   l = %3d   j = %d%n",
+                                       i, k, l, j);
+                }
             }
-            for (int k = 0; k < nSteps; k++) 
-                polyline[k] = i + k * nSrc;
             polylines.add(polyline);
         }
-        byte[] edgeOrientations = new byte[lines.length / 2];
-        for (int i = 0; i < edgeOrientations.length; i++)
-            edgeOrientations[i] = 1;
+        coords = new FloatLargeArray(crds);
+        rawCoords = null;
+        byte[] edgeOrientations = new byte[nseg];
+        Arrays.fill(edgeOrientations, (byte)1);
         outField = new IrregularField(nvert);
         outField.setCurrentCoords(coords);
-        DataArray da = DataArray.create(indices, 1, "steps");
+        DataArray da = DataArray.create(steps, 1, "steps");
         da.recomputeStatistics(true);
         outField.addComponent(da);
-        CellArray streamLines = new CellArray(CellType.SEGMENT, lines, edgeOrientations, null);
-        streamLines.setPolylines(polylines);
+        PolystripCellArray streamLines = new PolystripCellArray(CellType.SEGMENT, polylines, edgeOrientations, null);
         CellSet cellSet = new CellSet(inField.getName() + " " + inField.getComponent(parameters.get(COMPONENT)).getName() + " streamlines");
         cellSet.setBoundaryCellArray(streamLines);
         cellSet.setCellArray(streamLines);
@@ -244,61 +239,4 @@ public class ComputeIrregularFieldStreamlines extends StreamlinesGeometryCore
             return new FieldPosition(n, n, interp.getVertices(), interp.getCoords());
         }
     }
-    
-    private class InterpolateToStreamline implements Runnable
-    {
-        private final int iThread;
-        private final SimplexPosition position = new SimplexPosition(new int[4], new float[4], null);
-        private int nsrc;
-        private final int trajectoryLength;
-        private final float[] crds;
-        private final int nInterpolated;
-        private final FloatLargeArray[] inData;
-        private final int[] vLens;
-        private final float[][] outData;
-
-        public InterpolateToStreamline(int iThread, 
-                                       int trajectoryLength, 
-                                       float[] crds, 
-                                       int nInterpolated, 
-                                       FloatLargeArray[] inData, int[] vLens, float[][] outData)
-        {
-            this.iThread = iThread;
-            this.trajectoryLength = trajectoryLength;
-            this.crds = crds;
-            this.nInterpolated = nInterpolated;
-            this.inData = inData;
-            this.vLens = vLens;
-            this.outData = outData;
-        }
-
-        @Override
-        public void run()
-        {
-            int nSp = inField.getTrueNSpace();
-            int dk = nSrc / nThreads;
-            int kstart = iThread * dk + min(iThread, nSrc % nThreads);
-            int kend = (iThread + 1) * dk + min(iThread + 1, nSrc % nThreads);
-            float[] y = new float[3];
-            for (int n = kstart; n < kend; n++) {
-                for (int iNode = 0; iNode < trajectoryLength; iNode++) {
-                    int m = iNode * nSrc + n;
-                    System.arraycopy(crds, 3 * m, y, 0, 3);
-                    if (inField.getFieldCoords(y, position)) {
-                        for (int interp = 0; interp < nInterpolated; interp++) {
-                            int vlen = vLens[interp];
-                            float[] q = new float[vlen];
-                            for (int i = 0; i < nSp + 1; i++) {
-                                int k = vlen * position.getVertices()[i];
-                                for (int j = 0; j < vlen; j++)
-                                    q[j] += position.getCoords()[i] * inData[interp].get(k + j);
-                            }
-                            System.arraycopy(q, 0, outData[interp], m * vlen, vlen);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
 }

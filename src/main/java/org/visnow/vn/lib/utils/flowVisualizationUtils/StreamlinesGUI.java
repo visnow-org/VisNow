@@ -128,21 +128,21 @@ public class StreamlinesGUI extends javax.swing.JPanel
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         add(vectorComponentSelector, gridBagConstraints);
 
+        stepSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Integration step"));
         stepSlider.setFieldType(org.visnow.vn.gui.components.NumericTextField.FieldType.FLOAT);
         stepSlider.setMax(0.1);
         stepSlider.setMin(1e-4);
         stepSlider.setScaleType(org.visnow.vn.gui.widgets.ExtendedSlider.ScaleType.LOGARITHMIC);
         stepSlider.setSubmitOnAdjusting(false);
         stepSlider.setValue(2e-3);
-        stepSlider.setBorder(javax.swing.BorderFactory.createTitledBorder("Integration step"));
         stepSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 stepSliderUserChangeAction(evt);
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -227,6 +227,7 @@ public class StreamlinesGUI extends javax.swing.JPanel
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
         add(seedPointsGUI, gridBagConstraints);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
