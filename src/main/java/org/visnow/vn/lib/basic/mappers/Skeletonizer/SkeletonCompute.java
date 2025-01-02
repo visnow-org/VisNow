@@ -754,12 +754,12 @@ abstract public class SkeletonCompute
             if (len == 0)
                 break;
         }
-        if (startPoint.length > 2)
-            System.out.printf("startPoint [%8.3f %8.3f %8.3f] %d steps %d min%n ",
-                              startPoint[0], startPoint[1], startPoint[2], step , minLength);
-        else
-            System.out.printf("startPoint [%8.3f %8.3f] %d steps %d min%n ",
-                              startPoint[0], startPoint[1], step, minLength );
+//        if (startPoint.length > 2)
+//            System.out.printf("startPoint [%8.3f %8.3f %8.3f] %d steps %d min%n ",
+//                              startPoint[0], startPoint[1], startPoint[2], step , minLength);
+//        else
+//            System.out.printf("startPoint [%8.3f %8.3f] %d steps %d min%n ",
+//                              startPoint[0], startPoint[1], step, minLength );
         if (step < minLength)
             return null;
         float[] pts = new float[nSpace * tmppts.size()];

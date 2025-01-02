@@ -28,6 +28,7 @@
 
 package org.visnow.vn.lib.basic.mappers.Skeletonizer;
 
+import java.util.Vector;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import org.visnow.jscic.CellArray;
@@ -38,6 +39,7 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jscic.PolystripCellArray;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DEvent;
@@ -236,6 +238,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
             params.setRecompute(0);
             int[] cells = new int[2 * nCells];
             rData = new short[nVerts];
+            Vector<int[]> outPolylines = new Vector<>();
             for (int iSet = 0, k = 0, l = 0, m = 0, p = 1; iSet < activeSets.length; iSet++) {
                 int nSet = activeSets[iSet] - 2;
                 if (nNodes[nSet] == null || nNodes[nSet].length < 1)
@@ -244,23 +247,22 @@ public class Skeletonizer extends OutFieldVisualizationModule
                 for (int iPoly = 0; iPoly < cNPolys; iPoly++) {
                     if (nNodes[nSet][iPoly] < params.getMinSegLen())
                         continue;
+                    int nverts = nNodes[nSet][iPoly];
+                    if (resEndNodes[nSet][iPoly] != -1)
+                        nverts += 1;
+                    int[] poly = new int[nverts];
                     System.arraycopy(radii[nSet][iPoly], 0, rData, m, nNodes[nSet][iPoly]);
                     System.arraycopy(coords[nSet][iPoly], 0, crds, k, coords[nSet][iPoly].length);
                     k += coords[nSet][iPoly].length;
                     polylines[p] = polylines[p - 1] + nNodes[nSet][iPoly];
-                    for (int i = 0; i < nNodes[nSet][iPoly] - 1; i++, l += 2) {
-                        cells[l] = m + i;
-                        cells[l + 1] = m + i + 1;
-                    }
+                    for (int i = 0; i < nNodes[nSet][iPoly]; i++, l++) 
+                        poly[i] = m + i;
                     if (resEndNodes[nSet][iPoly] != -1)
-                    {
-                        cells[l] = m + nNodes[nSet][iPoly] - 1;
-                        cells[l + 1] = resEndNodes[nSet][iPoly];
-                        l += 2;
-                    }
+                        poly[nNodes[nSet][iPoly]] = resEndNodes[nSet][iPoly]; 
                     for (int i = m; i < m + nNodes[nSet][iPoly]; i++) 
                         indices[i] = rr * nSet + iPoly;
                     m += nNodes[nSet][iPoly];
+                    outPolylines.add(poly);
                 }
             }
             
@@ -272,7 +274,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
             CellSet cellSet = new CellSet(inField.getName() + "skeleton");
             outIrregularField.addComponent(DataArray.create(rData, 1, "radii"));
             outIrregularField.addComponent(DataArray.create(indices, 1, "indices"));
-            CellArray skeletonSegments = new CellArray(CellType.SEGMENT, cells, edgeOrientations, null);
+            PolystripCellArray skeletonSegments = new PolystripCellArray(CellType.SEGMENT, outPolylines, edgeOrientations, null);
             cellSet.setBoundaryCellArray(skeletonSegments);
             cellSet.setCellArray(skeletonSegments);
             outIrregularField.addCellSet(cellSet);

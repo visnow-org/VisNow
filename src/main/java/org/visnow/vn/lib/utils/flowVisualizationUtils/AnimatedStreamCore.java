@@ -28,26 +28,19 @@
 
 package org.visnow.vn.lib.utils.flowVisualizationUtils;
 
-import java.awt.Color;
 import java.util.Vector;
 import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.LineStripArray;
 import org.jogamp.java3d.TransparencyAttributes;
-import org.jogamp.vecmath.Color3f;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PolystripCellArray;
 import org.visnow.jscic.cells.CellType;
-import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.vn.datamaps.ColorMapManager;
-import org.visnow.vn.engine.core.Parameter;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 import org.visnow.vn.geometries.objects.generics.ObjectCapabilities;
 import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenLineAttributes;
 import org.visnow.vn.geometries.objects.generics.OpenShape3D;
 import org.visnow.vn.geometries.objects.generics.OpenTransparencyAttributes;
-import org.visnow.vn.geometries.parameters.ComponentColorMap;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.lib.utils.flowVisualizationUtils.AnimatedStreamParams.ANIMATION;
@@ -63,23 +56,21 @@ public class AnimatedStreamCore
     private final OpenBranchGroup outGroup = new OpenBranchGroup();
     private OpenBranchGroup streamlineGroup;
     
-    private final AnimatedStreamParams params ;
+    private final AnimatedStreamParams params;
     
     private IrregularField inField = null;
     private Vector<int[]> polylines;
     int maxSegLen = 0;
     private int nOutNodes = 0;
-    private ComponentColorMap colorMap;
     
     private int segmentLength = 2;
     private int frame = 0;
-    private int segSkip = 1;
     private int dir = 0;
     private boolean animating = false;
-    private boolean upGeometry = false;
     private boolean renderDone = true;
     
     private float[] outCoords;
+    private int[] steps;
     
     private byte[] outColors = null;
     
@@ -95,6 +86,7 @@ public class AnimatedStreamCore
     public AnimatedStreamCore(IrregularField inField, AnimatedStreamParams params, DataMappingParams dataMappingParams)
     {
         this.inField = inField;
+        steps = inField.getComponent("steps").getRawIntArray().getData();
         polylines = ((PolystripCellArray)inField.getCellSet(0).getCellArray( CellType.SEGMENT)).
                                          getPolystrips();
         maxSegLen = 0;
@@ -104,14 +96,8 @@ public class AnimatedStreamCore
         nOutNodes = (int)inField.getNNodes();
         this.params = params;
         this.dataMappingParams = dataMappingParams;
-        params.addParameterChangelistener(new ParameterChangeListener()
-        {
-            @Override
-            public void parameterChanged(String name)
-            {
-                animatedStreamParameterChanged(name);
-            }
-        });
+        params.addParameterChangelistener((String name) -> 
+            animatedStreamParameterChanged(name));
         updateGeometry();
     }
     
@@ -120,9 +106,8 @@ public class AnimatedStreamCore
         switch (name) {
         case AnimatedStreamParams.SEGMENT_COUNT:
         case AnimatedStreamParams.SEGMENT_GAP:
-            if (animating)
-                upGeometry = true;
-            else
+            segmentLength = params.getSegmentCount();
+            if (!animating)
                 updateGeometry();
             break;
         case AnimatedStreamParams.LINE_WIDTH:
@@ -158,10 +143,9 @@ public class AnimatedStreamCore
             if (animating)
                 return;
             animating = true;
-            segSkip = Math.max(10, maxSegLen / params.getSegmentCount());
             while (dir != 0) {
                 renderDone = false;
-                frame = (frame + dir) % segSkip;
+                frame = (frame + dir) % segmentLength;
                 updateTransparency();
                 try {
                     while (!renderDone) {
@@ -194,22 +178,29 @@ public class AnimatedStreamCore
     
     public void updateColors()
     {
-        ColorMapper.map(inField, dataMappingParams, outColors);
+        outColors = ColorMapper.map(inField, dataMappingParams, outColors);
         updateTransparency();
     }
     
     public void updateTransparency()
     {
-        for (int iStreamline = 0, k = 0, l = 3; iStreamline < polylines.size(); iStreamline++) 
-            for (int iSegment = 0; k < nOutNodes; iSegment++) 
-                for (int i = 0; i <= segmentLength; i++, l += 4) 
-                    outColors[l] = (byte)(0xff & (int)(255 * i / (float)segmentLength));
+        float gap = params.getGap();
+        int l = 3;
+        float s = 0;
+        for(int[] polyline : polylines) 
+            for (int i = 0; i < polyline.length; i++, l += 4) {
+                s = ((i - frame) % segmentLength) / (float)segmentLength;
+                s = Math.max(s - gap, 0) / (1 - gap);
+                outColors[l] = (byte)(0xff & (int)(255 * s));
+        }
+                
         lineStrips.setColorRefByte(outColors);
     }
     
     public final void updateGeometry()
     {
         outGroup.removeAllChildren();
+        streamlineGroup = new OpenBranchGroup();
         if (polylines.isEmpty())
             return;
         int[] lineLengths = new int[polylines.size()];
@@ -238,7 +229,6 @@ public class AnimatedStreamCore
         streamlineGroup.addChild(lineShape);
         outGroup.addChild(streamlineGroup);
         updateValues();
-        upGeometry = false;
     }
 
     public OpenBranchGroup getGeometry()

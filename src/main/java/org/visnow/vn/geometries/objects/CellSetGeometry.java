@@ -472,9 +472,19 @@ public class CellSetGeometry extends OpenBranchGroup
 
     protected void generate1DNodeIndices()
     {
+        if (segCellArray == null)
+            return;
+        int[] nodes;
+        if (segCellArray instanceof PolystripCellArray) {
+            PolystripCellArray segArray = (PolystripCellArray)segCellArray;
+            nodes = new int[2 * segArray.getNCells()];
+            for (int i = 0; i < segArray.getNCells(); i++) 
+                System.arraycopy(segArray.getCellVertices(i),0, nodes, 2 * i, 2) ;
+        }
+        else
+            nodes = segCellArray.getNodes();
         if (nSegments > 0) {
             coordEdgeIndices = new int[nEdgeIndices];
-            int[] nodes = segCellArray.getNodes();
             int k = 0;
             for (int i = 0; i < segCellArray.getNCells(); i++)
                 if (shownSegments[i]) {
@@ -547,7 +557,7 @@ public class CellSetGeometry extends OpenBranchGroup
 
         if ((renderingParams.getDisplayMode() & (RenderingParams.SEGMENT_CELLS | RenderingParams.EDGES)) != 0) {
             if (coordEdgeIndices == null || segCellArray != lastCellSegmentsArray ||
-                    nEdgeIndices != coordEdgeIndices.length)
+                nEdgeIndices != coordEdgeIndices.length)
                 generate1DNodeIndices();
             if (dataMappingParams.isCellDataMapped() && (cellColorEdgeIndices == null || segCellArray != lastCellEdgesArray))
                 generate1DCellColorIndices();
