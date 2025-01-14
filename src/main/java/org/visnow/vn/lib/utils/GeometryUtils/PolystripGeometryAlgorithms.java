@@ -53,6 +53,20 @@ import java.util.Vector;
  */
 public class PolystripGeometryAlgorithms
 {
+    /**
+     * From a given polyline and an initial vector 
+     * not collinear with the first polyline segment 
+     * creates a sequence of repers alongside this polyline
+     * @param polyline sequence of polyline node indices
+     * @param coords field coordinates.; the polyline is determined 
+     * by the polyline node indices
+     * @param v initial vector
+     * @return an array r of three vector fields along the polyline;
+     * at each index i the vector r[0][3*i...3*i+3] is parallel to the 
+     * polyline at the i-th node, r[1][3*i...3*i+3] comes from the parallel
+     * translation of v alongr the polyline
+     * r[k][3*i...3*i+3] are orthonormal, 
+     */
     public static float[][] ribbonVects(int[] polyline, float[] coords, float[] v)
     {
         float[][] r = new float[3][3 * polyline.length];
@@ -82,6 +96,18 @@ public class PolystripGeometryAlgorithms
         return r;
     }
     
+    /**
+     * Creates a sequence of repers alongside this polyline
+     * @param polyline sequence of polyline node indices
+     * @param coords field coordinates.; the polyline is determined 
+     * by the polyline node indices
+     * @return an array r of three vector fields along the polyline;
+     * at each index i the vector r[0][3*i...3*i+3] is parallel to the 
+     * polyline at the i-th node, r[1][3*i...3*i+3] comes from the parallel
+     * translation of a vector v orthogonal to the polyline
+     * at its 0 node alongr the polyline
+     * r[k][3*i...3*i+3] are orthonormal, 
+     */
     public static float[][] ribbonVects(int[] polyline, float[] coords)
     {
         float[] v = vect(3, coords, polyline[0], polyline[1]);
@@ -105,7 +131,10 @@ public class PolystripGeometryAlgorithms
         float[] v = new float[3];
         float[] w = new float[3];
         float[] p = new float[3];
-        for (int i = 0, l = 0; i < polyline.length; i++) {
+        int nslices = polyline.length;
+//        if (polyline[0] == polyline[polyline.length - 1]) 
+//              nslices = polyline.length - 1;
+        for (int i = 0, l = 0; i < nslices; i++) {
             System.arraycopy(ribbonVects[1], 3 * i, v, 0, 3);
             System.arraycopy(ribbonVects[2], 3 * i, w, 0, 3);
             System.arraycopy(polylineCoords, 3 * polyline[i], p, 0, 3);
@@ -141,6 +170,20 @@ public class PolystripGeometryAlgorithms
     }
     
     public static void addTubeStrip(int[] start, int resolution, int[] strips)
+    {
+        int startIndex = start[1];
+        int startVert  = start[0];
+        for (int i = 0; 
+                 i <= resolution; 
+                 i++, startIndex += 2) {
+            strips[startIndex] =     start[0] + (i % resolution);
+            strips[startIndex + 1] = startVert + (i % resolution) + resolution;
+        }
+        start[0] = startVert + resolution;
+        start[1] = startIndex;
+    }
+    
+    public static void addClosedTubeStrip(int[] start, int resolution, int[] strips)
     {
         int startIndex = start[1];
         int startVert  = start[0];

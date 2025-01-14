@@ -32,6 +32,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
+import java.util.Vector;
 import org.apache.log4j.Logger;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.CellArray;
@@ -40,6 +41,7 @@ import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.cells.Cell;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jlargearrays.UnsignedByteLargeArray;
+import org.visnow.jscic.PolystripCellArray;
 
 /**
  * @author Krzysztof Nowinski (know@icm.edu.pl) University of Warsaw,
@@ -85,7 +87,9 @@ public class IrregularFieldWriter extends FieldWriter
             if (cellSet.getCellArray(cellType) != null) {
                 CellArray cellArray = cellSet.getCellArray(cellType);
                 headerWriter.println(setName + ":" + cellType.getPluralName() + ":nodes");
-                IntLargeArray nodes = new IntLargeArray(cellArray.getNodes());
+                IntLargeArray nodes = cellArray instanceof PolystripCellArray ?
+                              new IntLargeArray(((PolystripCellArray)cellArray).getNodes()) :
+                              new IntLargeArray(cellArray.getNodes());
                 largeContentOutput.writeIntLargeArray(nodes, 0, nodes.length());
                 if (cellArray.getDataIndices() != null) {
                     headerWriter.println(setName + ":" + cellType.getPluralName() + ":indices");
@@ -116,8 +120,9 @@ public class IrregularFieldWriter extends FieldWriter
                 headerWriter.println("skip 2");
                 CellArray cellArray = cellSet.getCellArray(cellType);
                 contentWriter.println(cellType.getPluralName());
-                CellArray ca = cellSet.getCellArray(cellType);
-                int[] nodes = ca.getNodes();
+                int[] nodes = cellArray instanceof PolystripCellArray ?
+                              ((PolystripCellArray)cellArray).getNodes() :
+                              cellArray.getNodes();
                 int nn = cellType.getNVertices();
                 headerWriter.print(setName + ":" + cellType.getPluralName() + ":nodes, ");
                 contentWriter.printf("%" + ((nDigits + 1) * nn) + "s  ", "nodes     ");
@@ -131,7 +136,7 @@ public class IrregularFieldWriter extends FieldWriter
                 }
                 contentWriter.println();
                 headerWriter.println();
-                for (int i = 0; i < ca.getNCells(); i++) {
+                for (int i = 0; i < cellArray.getNCells(); i++) {
                     for (int j = 0; j < nn; j++)
                         contentWriter.printf("%" + nDigits + "d ", nodes[nn * i + j]);
                     if (cellArray.getDataIndices() != null)
@@ -191,13 +196,20 @@ public class IrregularFieldWriter extends FieldWriter
                     if (cellSet.getCellArray(cellType) != null) {
                         CellArray cellArray = cellSet.getCellArray(cellType);
                         if (cellArray.getNCells() > 1)
-                            headerWriter.printf("%s%s%7d%n", cellType.getPluralName(),
+                            headerWriter.printf("%s%s%7d", cellType.getPluralName(),
                                                 filler.substring(0, 12 - cellType.getPluralName().length()),
                                                 cellArray.getNCells());
                         else
-                            headerWriter.printf("%s%s%7d%n", cellType.getName(),
+                            headerWriter.printf("%s%s%7d", cellType.getName(),
                                                 filler.substring(0, 12 - cellType.getName().length()),
                                                 cellArray.getNCells());
+                        if (cellArray instanceof PolystripCellArray) {
+                            headerWriter.print(" polystrip");
+                            Vector<int[]> polys = ((PolystripCellArray)cellArray).getPolystrips();
+                            for (int[] poly : polys) 
+                                headerWriter.print(" " + poly.length);
+                        }
+                        headerWriter.println();
                     }
                 if (cellSet.getNComponents() > 0)
                     WriteContainer.writeHeader(cellSet, headerWriter);

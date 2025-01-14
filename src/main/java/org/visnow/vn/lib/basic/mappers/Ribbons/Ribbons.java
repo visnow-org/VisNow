@@ -88,9 +88,11 @@ public class  Ribbons extends OutFieldVisualizationModule
     public static InputEgg[] inputEggs = null;
     public static OutputEgg[] outputEggs = null;
     protected Field inField = null;
+    private boolean cross = false;
 
-    protected int nverts = 0;
+    protected int nAxisVerts = 0;
     protected final Vector<int[]> polylines = new Vector<>();
+    protected final Vector<float[][]> ribbonGeoms = new Vector<>();
     protected float[] inCoords = null; 
     protected float[][] ext = null;
     
@@ -101,7 +103,6 @@ public class  Ribbons extends OutFieldVisualizationModule
     protected int[] stripColorsIndices = null;
     protected int[] stripPointIndices = null;
     protected int[] stripCounts = null;
-    protected float[][] ribbonGeoms = null;
     protected byte[] colors = null;
     protected IndexedGeometryStripArray surf;
     protected OpenAppearance app;
@@ -119,6 +120,14 @@ public class  Ribbons extends OutFieldVisualizationModule
         parameters.get(SCALE).addChangeListener(evt -> {
             if (!ignoreGUI)
                 updateCoords();
+        });
+        
+        parameters.addParameterChangelistener((String name) -> {
+            if (ignoreGUI)
+                return;
+            cross = parameters.get(CROSS_RIBBON);
+            if (name.equals(CROSS_RIBBON_STRING))
+                createRibbons();
         });
         dataMappingParams.addRenderEventListener((RenderEvent e) -> {
             if (surf != null && surfaces != null) {
@@ -144,7 +153,7 @@ public class  Ribbons extends OutFieldVisualizationModule
     
     public void createRibbons()
     {
-        nverts = (int)inField.getNNodes();
+        nAxisVerts = 0;
         if (polylines.isEmpty())
             return;
         
@@ -152,30 +161,46 @@ public class  Ribbons extends OutFieldVisualizationModule
             outGroup.detach();
         outGroup = new OpenBranchGroup();
         
-        nRibbonStrips = polylines.size();
-        nRibbonsVerts = 2 * nverts;
-        ncol = nverts;
+        for (int[] polyline : polylines)
+            nAxisVerts += polyline.length;
+        
+        if (cross) {
+            nRibbonStrips = 2 * polylines.size();
+            nRibbonsVerts = 4 * nAxisVerts;
+        }
+        else {
+            nRibbonStrips = polylines.size();
+            nRibbonsVerts = 2 * nAxisVerts;
+        }
+        
+        ncol = (int)inField.getNNodes();
         nind = nRibbonsVerts;
         
         stripCounts = new int[nRibbonStrips];
-        ribbonGeoms = new float[3][3 * (int)inField.getNNodes()];
-        
-        for (int i = 0, l = 0; i < polylines.size(); i++) {
-            int[] polyline = polylines.get(i);
-            stripCounts[i] = 2 * polyline.length;
-            float[][] ribbonGeom = ribbonVects(polyline, inCoords);
-            for (int j = 0; j < ribbonGeom.length; j++) {
-                System.arraycopy(ribbonGeom[j], 0, ribbonGeoms[j], l, 3 * polyline.length);
-            }
-            l += 3 * polyline.length;
-        }
-        
+        ribbonGeoms.clear();
         stripPointIndices =  new int[nind];
         stripColorsIndices = new int[nind];
         
+        for (int i = 0, k = 0, l = 0; i < polylines.size(); i++) {
+            int[] polyline = polylines.get(i);
+            if (cross)
+                stripCounts[2 * i] = stripCounts[2 * i + 1] = 2 * polyline.length;
+            else
+                stripCounts[i] = 2 * polyline.length;
+            ribbonGeoms.add(ribbonVects(polyline, inCoords));
+            l += 3 * polyline.length;
+            for (int j = 0; j < polyline.length; j++, k++) 
+                stripColorsIndices[k] = 
+                stripColorsIndices[k + 1] = polyline[j];
+            if (cross)
+                for (int j = 0; j < polyline.length; j++, k++) 
+                    stripColorsIndices[k] = 
+                    stripColorsIndices[k + 1] = polyline[j];
+                
+        }        
+        
         for (int i = 0; i < nind; i++) {
             stripPointIndices[i] = i;
-            stripColorsIndices[i] = i / 2;
         }
         
         surf = new IndexedTriangleStripArray(nRibbonsVerts,
@@ -184,7 +209,6 @@ public class  Ribbons extends OutFieldVisualizationModule
                                              GeometryArray.COLOR_4,
                                              nind, stripCounts);
         
-        
         surf.setCoordinateIndices(0, stripPointIndices);
         surf.setNormalIndices(0, stripPointIndices);
         surf.setColorIndices(0, stripColorsIndices);
@@ -192,10 +216,13 @@ public class  Ribbons extends OutFieldVisualizationModule
         surf.setCapability(IndexedGeometryStripArray.ALLOW_COUNT_READ);
         surf.setCapability(IndexedGeometryStripArray.ALLOW_FORMAT_READ);
         surf.setCapability(IndexedGeometryStripArray.ALLOW_COORDINATE_INDEX_READ);
+        surf.setCapability(IndexedGeometryStripArray.ALLOW_COORDINATE_INDEX_WRITE);
         surf.setCapability(IndexedGeometryStripArray.ALLOW_COORDINATE_READ);
         surf.setCapability(IndexedGeometryStripArray.ALLOW_COORDINATE_WRITE);
         surf.setCapability(IndexedGeometryStripArray.ALLOW_NORMAL_READ);
         surf.setCapability(IndexedGeometryStripArray.ALLOW_NORMAL_WRITE);
+        surf.setCapability(IndexedGeometryStripArray.ALLOW_COLOR_INDEX_READ);
+        surf.setCapability(IndexedGeometryStripArray.ALLOW_COLOR_INDEX_WRITE);
         surf.setCapability(IndexedGeometryStripArray.ALLOW_COLOR_READ);
         surf.setCapability(IndexedGeometryStripArray.ALLOW_COLOR_WRITE);
         surfaces = new OpenShape3D();
@@ -217,19 +244,47 @@ public class  Ribbons extends OutFieldVisualizationModule
                 radii[i] = parameters.get(SCALE).getValue() * inRadii[i];
         }
         else 
-            Arrays.fill(radii, .1f);
-        
+            Arrays.fill(radii, parameters.get(SCALE).getValue());
+        int l = 0;
         float[] ribbonCoords =  new float[3 * nRibbonsVerts];
         float[] ribbonNormals = new float[3 * nRibbonsVerts];
-        for (int i = 0, l = 0; i < nverts; i++, l += 3) {
-            for (int j = 0; j < 3; j++, l++) {
-                ribbonCoords[l] =     inCoords[3 * i + j] + radii[i] * ribbonGeoms[1][3 * i + j];
-                ribbonCoords[l + 3] = inCoords[3 * i + j] - radii[i] * ribbonGeoms[1][3 * i + j];
-                ribbonNormals[l] = ribbonNormals[l + 3] = ribbonGeoms[2][3 * i + j];
+        for (int iPoly = 0; iPoly < polylines.size(); iPoly++) {
+            int[] polyline = polylines.get(iPoly);
+            float[][] ribbonGeom = ribbonGeoms.get(iPoly);
+            for (int i = 0; i < polyline.length; i++, l +=2 ) {
+                int k = polyline[i]; 
+                for (int j = 0; j < 3; j++) 
+                try {
+                    ribbonCoords[3 * l + j] =      inCoords[3 * k + j] - radii[k] * ribbonGeom[1][3 * i + j];
+                    ribbonNormals[3 * l + j] =     ribbonGeom[2][3 * i + j];
+                    ribbonCoords[3 * l + 3 + j] =  inCoords[3 * k + j] + radii[k] * ribbonGeom[1][3 * i + j];
+                    ribbonNormals[3 * l + 3 + j] = ribbonGeom[2][3 * i + j];
+                }
+                catch (Exception ex) {
+                    System.out.printf("&3d %3d %4d %4d%n", i, l, 3 * i + j, ribbonCoords.length);
+                }
             }
-            
+        }        
+        if (cross) {
+            for (int iPoly = 0; iPoly < polylines.size(); iPoly++) {
+                int[] polyline = polylines.get(iPoly);
+                float[][] ribbonGeom = ribbonGeoms.get(iPoly);
+                for (int i = 0; i < polyline.length; i++, l +=2) {
+                    int k = polyline[i]; 
+                    for (int j = 0; j < 3; j++) 
+                    try {
+                        ribbonCoords[3 * l + j]      = inCoords[3 * k + j] - radii[k] * ribbonGeom[2][3 * i + j];
+                        ribbonNormals[3 * l + j]     = ribbonGeom[1][3 * i + j];
+                        ribbonCoords[3 * l + 3 + j]  = inCoords[3 * k + j] + radii[k] * ribbonGeom[2][3 * i + j];
+                        ribbonNormals[3 * l + 3 + j] = ribbonGeom[1][3 * i + j];
+                    }
+                    catch (Exception ex) {
+                        System.out.printf("&3d %3d %4d %4d%n", i, l, 3 * i + j, ribbonCoords.length);
+                    }
+                }
+
+            }
         }
-        
         surf.setCoordinates(0, ribbonCoords);
         surf.setNormals(0, ribbonNormals);
     }
@@ -274,8 +329,11 @@ public class  Ribbons extends OutFieldVisualizationModule
                     if (seg instanceof PolystripCellArray) {
                         for (int[] poly : ((PolystripCellArray) seg).getPolystrips())
                             polylines.add(poly);
+                        int[] auxNodes = ((PolystripCellArray) seg).getNonPolylineNodes();
+                        for (int i = 0; i < auxNodes.length; i += 2)
+                            polylines.add(new int[]{auxNodes[i], auxNodes[i + 1]});
                     }
-                    if (seg.getNodes() != null)
+                    else if (seg.getNodes() != null)
                         for (int i = 0; i < seg.getNodes().length; i += 2)
                             polylines.add(new int[]{seg.getNodes()[i], seg.getNodes()[i + 1]});
                 }

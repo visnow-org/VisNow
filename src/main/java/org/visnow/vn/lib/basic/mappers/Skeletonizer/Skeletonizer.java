@@ -185,8 +185,6 @@ public class Skeletonizer extends OutFieldVisualizationModule
             mapField.addComponent(DataArray.create(skeletonCompute.getOutd2(), 1, "skeleton map"));
             setOutputValue("mapField", new VNRegularField(mapField));
         }
-        
-        
         if (params.isRecompute() >= SkeletonizerParams.MIN_LENGTH) {
             nPolys = 0;
             int[] activeSets = params.getSets();
@@ -278,12 +276,18 @@ public class Skeletonizer extends OutFieldVisualizationModule
             cellSet.setBoundaryCellArray(skeletonSegments);
             cellSet.setCellArray(skeletonSegments);
             outIrregularField.addCellSet(cellSet);
+            int[] polyIndex  = new int[nVerts];
+            for (int i = 0; i < outPolylines.size(); i++) {
+                int[] poly = outPolylines.get(i);
+                for (int j : poly) {
+                    polyIndex[j]  = i;
+                }
+            }
+            outIrregularField.addComponent(DataArray.create(polyIndex, 1, "polyline"));
             outIrregularField.setPreferredExtents(inField.getPreferredExtents(), inField.getPreferredPhysicalExtents());
             setOutputValue("outField", new VNIrregularField(outIrregularField));
             outField = outIrregularField;
             prepareOutputGeometry();
-//            IrregularField tree = SkeletonTree.createTree(crds, cells, rData);
-//            setOutputValue("treeField", new VNIrregularField(tree));
         }
         show();
         params.setRecompute(0);

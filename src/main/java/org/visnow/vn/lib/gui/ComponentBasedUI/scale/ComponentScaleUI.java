@@ -56,7 +56,7 @@ public class ComponentScaleUI extends ComponentFeatureUI
         valueSlider.setScaleType(ExtendedSlider.ScaleType.LOGARITHMIC);
         add(valueSlider, BorderLayout.CENTER);
         add(typeSelector, BorderLayout.SOUTH);
-        typeSelector.addActionListener(evt -> param.updateScaleType());
+        typeSelector.addItemListener(evt -> param.updateScaleType());
         valueSlider.addUserActionListener(new UserActionAdapter()
         {
             @Override

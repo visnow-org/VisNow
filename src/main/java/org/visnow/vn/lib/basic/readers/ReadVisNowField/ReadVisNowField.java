@@ -35,12 +35,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectStreamClass;
+import java.util.Vector;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
+import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
+import org.visnow.jscic.PolystripCellArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -232,6 +235,38 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                     ReadFile rf = new ReadFile(outField, schema, i, schema.getFileSchemas().size(), false, progressAgent);
                     rf.run();
                     setProgress((float) i / schema.getFileSchemas().size());
+                }
+                if (outField instanceof IrregularField) {
+                    IrregularField irrField = (IrregularField)outField;
+                    for (CellSet cellSet  : irrField.getCellSets()) {
+                        for (int iCellArray = 0; iCellArray < cellSet.getCellArrays().length; iCellArray++) {
+                            CellArray cellArray = cellSet.getCellArrays()[iCellArray];
+                            if (cellArray != null && cellArray.getPolystripSizes() != null) {   
+                                Vector<int[]> polystrips = new Vector<>();
+                                for (int i = 0; i < cellArray.getPolystripSizes().length; i++) 
+                                    polystrips.add(new int[cellArray.getPolystripSizes()[i]]);
+                                int[] nodes = cellArray.getNodes();
+                                int nCellNodes = cellArray.getNCellNodes();
+                                int nCells = cellArray.getNCells();
+                                int skip = nCellNodes - 1;
+                                int iSeg = 0;
+                                for (int[] polystrip : polystrips) {
+                                    for (int i = 0; i < skip; i++) 
+                                        polystrip[i] = nodes[iSeg * nCellNodes + i];
+                                    for (int i = skip; i < polystrip.length; i++, iSeg++)
+                                        polystrip[i] = nodes[iSeg * nCellNodes + nCellNodes - 1];
+                                }
+                                int nPolystripCells = iSeg;
+                                int[] looseNodes  = new int[nCellNodes * (nCells - nPolystripCells)];
+                                System.arraycopy(nodes, iSeg * nCellNodes,looseNodes , 0, looseNodes.length);
+                                PolystripCellArray polyArray = 
+                                        new PolystripCellArray(cellArray.getType(), 
+                                                               polystrips, nodes, 
+                                                               cellArray.getOrientations(), cellArray.getDataIndices());
+                                cellSet.getCellArrays()[iCellArray] = polyArray;
+                            }
+                        }
+                    }
                 }
                 outField = RemoveEmptyComponents.removeEmptyData(outField);
                 outField.setCurrentTime(0);

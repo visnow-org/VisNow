@@ -48,7 +48,7 @@ package org.visnow.vn.lib.basic.mappers.Ribbons;
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.parameters.RenderingParams;
-import static org.visnow.vn.lib.basic.mappers.Ribbons.RibbonsShared.SCALE;
+import static org.visnow.vn.lib.basic.mappers.Ribbons.RibbonsShared.*;
 
 /**
  *
@@ -64,8 +64,8 @@ public class GUI extends javax.swing.JPanel
     public GUI()
     {
         initComponents();
-
-
+        crossRibbonCheckBox.addChangeListener(evt -> params.set(CROSS_RIBBON, crossRibbonCheckBox.isSelected()));
+        shapeCombo.addItemListener(evt -> params.set(RIBBON_SHAPE, RibbonShape.CONSTANT ));
     }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -79,7 +79,10 @@ public class GUI extends javax.swing.JPanel
 
         jTabbedPane1 = new javax.swing.JTabbedPane();
         jPanel1 = new javax.swing.JPanel();
+        shapeCombo = new javax.swing.JComboBox<>();
         scaleUI = new org.visnow.vn.lib.gui.ComponentBasedUI.scale.ComponentScaleUI();
+        jPanel2 = new javax.swing.JPanel();
+        crossRibbonCheckBox = new javax.swing.JCheckBox();
         filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 300), new java.awt.Dimension(0, 600), new java.awt.Dimension(0, 32767));
         colorPanel = new org.visnow.vn.geometries.gui.ColorMappedComponentPanel();
         filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 400), new java.awt.Dimension(0, 1000), new java.awt.Dimension(0, 32767));
@@ -93,10 +96,23 @@ public class GUI extends javax.swing.JPanel
         jPanel1.setPreferredSize(new java.awt.Dimension(200, 205));
         jPanel1.setLayout(new javax.swing.BoxLayout(jPanel1, javax.swing.BoxLayout.Y_AXIS));
 
+        shapeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "constant", "vector field", "Frenet" }));
+        shapeCombo.setBorder(javax.swing.BorderFactory.createTitledBorder("ribbon shape"));
+        shapeCombo.setMinimumSize(new java.awt.Dimension(168, 81));
+        shapeCombo.setPreferredSize(new java.awt.Dimension(168, 91));
+        jPanel1.add(shapeCombo);
+
         scaleUI.setBorder(javax.swing.BorderFactory.createTitledBorder("ribbon width"));
         scaleUI.setMinimumSize(new java.awt.Dimension(200, 150));
         scaleUI.setPreferredSize(new java.awt.Dimension(200, 1605));
         jPanel1.add(scaleUI);
+
+        jPanel2.setLayout(new java.awt.BorderLayout());
+
+        crossRibbonCheckBox.setText("cross ribbons");
+        jPanel2.add(crossRibbonCheckBox, java.awt.BorderLayout.CENTER);
+
+        jPanel1.add(jPanel2);
         jPanel1.add(filler2);
 
         jTabbedPane1.addTab("ribbon", jPanel1);
@@ -120,11 +136,14 @@ public class GUI extends javax.swing.JPanel
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private org.visnow.vn.geometries.gui.ColorMappedComponentPanel colorPanel;
+    private javax.swing.JCheckBox crossRibbonCheckBox;
     private javax.swing.Box.Filler filler1;
     private javax.swing.Box.Filler filler2;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JTabbedPane jTabbedPane1;
     private org.visnow.vn.lib.gui.ComponentBasedUI.scale.ComponentScaleUI scaleUI;
+    private javax.swing.JComboBox<String> shapeCombo;
     // End of variables declaration//GEN-END:variables
 
 }

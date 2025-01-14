@@ -57,9 +57,48 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.scale.ComponentScale;
 
 public class RibbonsShared
 {
+    public static enum RibbonShape 
+    {
+        CONSTANT("constant direction"), 
+        FIELD("vector field ribbon"), 
+        FRENET("Frenet ribbon");
+        private final String name;
+        RibbonShape(String name) 
+        {
+            this.name = name;
+        }
+        public String getName()
+        {
+            return name;
+        }
+        public static String[] allNames()
+        {
+            return new String[]{CONSTANT.name, FIELD.name, FRENET.name};
+        }
+        public static String[] geomNames()
+        {
+            return new String[]{CONSTANT.name, FRENET.name};
+        }
+        public static RibbonShape getFrom(String name)
+        {
+            switch(name) {
+            case "constant direction":
+                return CONSTANT;
+            case "vector field ribbon":
+                return FIELD;
+            case "Frenet ribbon":
+                return FRENET;
+            }
+            return CONSTANT;
+        }
+    };
     public static final String SCALE_STRING  = "scale";
+    public static final String RIBBON_SHAPE_STRING  = "ribbon shape";
+    public static final String CROSS_RIBBON_STRING  = "cross ribbon";
 
-    public static final ParameterName<ComponentScale> SCALE   = new ParameterName<>(SCALE_STRING);
+    public static final ParameterName<ComponentScale> SCALE =     new ParameterName<>(SCALE_STRING);
+    public static final ParameterName<RibbonShape> RIBBON_SHAPE = new ParameterName<>(RIBBON_SHAPE_STRING);
+    public static final ParameterName<Boolean> CROSS_RIBBON =     new ParameterName<>(CROSS_RIBBON_STRING);
 
     public static Parameter[] createDefaultParameters()
         {
@@ -68,6 +107,8 @@ public class RibbonsShared
         cs.prefereNull(true);
         return  new Parameter[]{
                 new Parameter<>(SCALE, cs),
+                new Parameter<>(RIBBON_SHAPE, RibbonShape.CONSTANT),
+                new Parameter<>(CROSS_RIBBON, false),
         };
     }
 }

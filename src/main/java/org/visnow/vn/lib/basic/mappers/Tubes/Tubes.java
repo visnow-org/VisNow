@@ -140,7 +140,10 @@ public class Tubes extends VisualizationModule
         
         for (int[] polyline : polylines) {
             nTubeSegmentStrips += polyline.length - 1;
-            nTubesVerts += resolution * polyline.length;
+//            if (polyline[0] == polyline[polyline.length - 1])
+//                nTubesVerts += resolution * (polyline.length - 1);
+//            else
+                nTubesVerts += resolution * polyline.length;
         }
         
         ncol = (int)inField.getNNodes();
@@ -155,7 +158,11 @@ public class Tubes extends VisualizationModule
         int l = 0;
         for (int[] polyline : polylines)  {
             for (int i = 0;  i < polyline.length - 1; i++) {
-                addTubeStrip(start, resolution, stripPointIndices);
+                if (polyline[0] == polyline[polyline.length - 1] && 
+                        i == polyline.length - 2)
+                    addTubeStrip(start, resolution, stripPointIndices);
+                else
+                    addTubeStrip(start, resolution, stripPointIndices);
                 for (int j = 0; j < 2 * (resolution + 1); j++, l++)
                     stripColorsIndices[l] = polyline[i];
             }
