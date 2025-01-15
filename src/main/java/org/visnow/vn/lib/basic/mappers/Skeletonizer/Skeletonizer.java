@@ -234,7 +234,6 @@ public class Skeletonizer extends OutFieldVisualizationModule
                 return;
             crds = new float[3 * nVerts];
             params.setRecompute(0);
-            int[] cells = new int[2 * nCells];
             rData = new short[nVerts];
             Vector<int[]> outPolylines = new Vector<>();
             for (int iSet = 0, k = 0, l = 0, m = 0, p = 1; iSet < activeSets.length; iSet++) {

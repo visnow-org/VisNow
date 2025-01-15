@@ -261,7 +261,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                                 System.arraycopy(nodes, iSeg * nCellNodes,looseNodes , 0, looseNodes.length);
                                 PolystripCellArray polyArray = 
                                         new PolystripCellArray(cellArray.getType(), 
-                                                               polystrips, nodes, 
+                                                               polystrips, looseNodes, 
                                                                cellArray.getOrientations(), cellArray.getDataIndices());
                                 cellSet.getCellArrays()[iCellArray] = polyArray;
                             }

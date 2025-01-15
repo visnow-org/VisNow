@@ -132,12 +132,4 @@ public class ComponentScaleUI extends ComponentFeatureUI
             listener.floatValueChanged(new FloatValueModificationEvent(this, valueSlider.getValue().floatValue(), 
                                                                              valueSlider.isAdjusting()));
     }
-    
-    @Override
-    protected void updateUIToNewComponent(boolean isNull)
-    {
-        valueSlider.setEnabled(!isNull);
-    }
-
-
 }

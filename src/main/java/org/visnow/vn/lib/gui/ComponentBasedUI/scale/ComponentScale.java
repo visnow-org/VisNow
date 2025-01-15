@@ -276,7 +276,12 @@ public class ComponentScale extends ComponentFeature
             return;
         if (fireOnUpdate) 
             super.setComponentSchema(componentName);
-        updateScaleType();
+        if (componentSchema == null) {
+            componentExtent = 1;
+            updateComponentScale();
+        }
+        else
+            updateScaleType();
     }
 
     @Override

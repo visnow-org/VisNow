@@ -561,10 +561,10 @@ abstract public class SkeletonCompute
             System.arraycopy(line.coords, nSpace * i, p, 0, nSpace);
             for (int j = 0; j < nSpace; j++)
                 ind[j] = (int) (p[j] + .5);
-            int l0 = max(ind[0] - 2, 0);
-            int u0 = min(ind[0] + 3, dims[0]);
-            int l1 = max(ind[1] - 2, 0);
-            int u1 = min(ind[1] + 3, dims[1]);
+            int l0 = max(ind[0] - 4, 0);
+            int u0 = min(ind[0] + 5, dims[0]);
+            int l1 = max(ind[1] - 4, 0);
+            int u1 = min(ind[1] + 5, dims[1]);
             if (nSpace == 2) {
                 for (int j0 = l0; j0 < u0; j0++)
                     for (int j1 = l1; j1 < u1; j1++)
@@ -572,14 +572,18 @@ abstract public class SkeletonCompute
                             parentNode[j1 * dims[0] + j0] == -1)
                             parentNode[j1 * dims[0] + j0] = nNode;
             } else {
-                int l2 = max(ind[2] - 2, 0);
-                int u2 = min(ind[2] + 3, dims[2]);
-                for (int j0 = l0; j0 < u0; j0++)
-                    for (int j1 = l1; j1 < u1; j1++)
+                int l2 = max(ind[2] - 4, 0);
+                int u2 = min(ind[2] + 5, dims[2]);
+                for (int j0 = l0; j0 < u0; j0++)  {
+                    float d0 = (j0 - p[0]) * (j0 - p[0]); 
+                    for (int j1 = l1; j1 < u1; j1++) {
+                        float d1 = (j1 - p[1]) * (j1 - p[1]);
                         for (int j2 = l2; j2 < u2; j2++)
-                            if ((j0 - p[0]) * (j0 - p[0]) + (j1 - p[1]) * (j1 - p[1]) + (j2 - p[2]) * (j2 - p[2]) < 12 &&
+                            if (d0 + d1 + (j2 - p[2]) * (j2 - p[2]) < 25 &&
                                 parentNode[(j2 * dims[1] + j1) * dims[0] + j0] == -1)
                                 parentNode[(j2 * dims[1] + j1) * dims[0] + j0] = nNode;
+                    }
+                }
             }
             nNode += 1;
         }
@@ -754,12 +758,6 @@ abstract public class SkeletonCompute
             if (len == 0)
                 break;
         }
-//        if (startPoint.length > 2)
-//            System.out.printf("startPoint [%8.3f %8.3f %8.3f] %d steps %d min%n ",
-//                              startPoint[0], startPoint[1], startPoint[2], step , minLength);
-//        else
-//            System.out.printf("startPoint [%8.3f %8.3f] %d steps %d min%n ",
-//                              startPoint[0], startPoint[1], step, minLength );
         if (step < minLength)
             return null;
         float[] pts = new float[nSpace * tmppts.size()];

@@ -112,7 +112,7 @@ public class Tubes extends VisualizationModule
         });
         backGroundColorListener = (ColorEvent e) -> {
             bgrColor = e.getSelectedColor();
-            bgrColor.getColorComponents(bgrF);
+            bgrColor.getComponents(bgrF);
             if (parameters.get(BACKGROUND))
                 updateColors();
         };
@@ -217,12 +217,21 @@ public class Tubes extends VisualizationModule
     private void updateColors()
     {
         app = new OpenAppearance();
-        app.setColoringAttributes(new ColoringAttributes(.5f, .5f, .5f, ColoringAttributes.SHADE_GOURAUD));
+        app.setColoringAttributes(new ColoringAttributes(.9f, .9f, .9f, ColoringAttributes.SHADE_GOURAUD));
         if (parameters.get(BACKGROUND)) {
+            byte[]bgr  = new byte[4];
+            for (int i = 0; i < 4; i++) 
+                bgr[i] = (byte)(255 * bgrF[i]);
+            if (colors == null  || colors.length != 4 * (int)inField.getNNodes())
+                colors = new byte[4 * (int)inField.getNNodes()];
+            for (int i = 0; i < colors.length; i += 4)
+                System.arraycopy(bgr, 0, colors, i, 4);
+            surf.setColors(0, colors);
             app.setMaterial(null);
             app.setPolygonAttributes(new PolygonAttributes(
                     PolygonAttributes.POLYGON_FILL,
-                    PolygonAttributes.CULL_FRONT, 0.f, true));
+                    PolygonAttributes.CULL_BACK, 0.f, true));
+            
         } else {
             OpenMaterial mat = new OpenMaterial();
             mat.setDiffuseColor(renderingParams.getDiffuseColor());
@@ -264,12 +273,19 @@ public class Tubes extends VisualizationModule
                     if (seg == null)
                         continue;
                     if (seg instanceof PolystripCellArray) {
-                        for (int[] poly : ((PolystripCellArray) seg).getPolystrips())
+                        PolystripCellArray polySeg = (PolystripCellArray)seg;
+                        for (int[] poly : polySeg.getPolystrips())
                             polylines.add(poly);
+                        if (polySeg.getNonPolylineNodes()!= null)
+                            for (int i = 0; i < polySeg.getNonPolylineNodes().length; i += 2)
+                                polylines.add(new int[]{polySeg.getNonPolylineNodes()[i], 
+                                                        polySeg.getNonPolylineNodes()[i + 1]});
                     }
-                    if (seg.getNodes() != null)
-                        for (int i = 0; i < seg.getNodes().length; i += 2)
-                            polylines.add(new int[]{seg.getNodes()[i], seg.getNodes()[i + 1]});
+                    else {
+                       for (int i = 0; i < seg.getNodes().length; i += 2)
+                                polylines.add(new int[]{seg.getNodes()[i], 
+                                                        seg.getNodes()[i + 1]}); 
+                    }
                 }
                 inCoords = inField.getCurrentCoords().getData();
             } else if (inField instanceof RegularField) {
@@ -284,7 +300,7 @@ public class Tubes extends VisualizationModule
                     inCoords = ((RegularField) inField).getCoordsFromAffine().getData();
             } else
                 return;
-            
+            computeUI.setMaxSmoothness(Math.max(10, Math.min(100,(int)(300000f / inField.getNNodes()))));
             ext = inField.getPreferredExtents();
             createTubes();
             ignoreGUI = false;

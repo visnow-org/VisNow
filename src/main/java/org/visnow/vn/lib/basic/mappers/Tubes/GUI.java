@@ -133,14 +133,6 @@ public class GUI extends javax.swing.JPanel
 
     }//GEN-LAST:event_scaleSliderStateChanged
 
-//    
-//    public void setParams(Parameters params, DataMappingParams mapParams, RenderingParams renderParams)
-//    {
-//        colorPanel.setParams(mapParams);
-//        scaleUI.setComponentScale(params.get(SCALE));
-//        this.parameters = params;
-//    }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox bgrBox;
     private org.visnow.vn.geometries.gui.ColorMappedComponentPanel colorPanel;
@@ -154,11 +146,16 @@ public class GUI extends javax.swing.JPanel
     private org.visnow.vn.lib.gui.ComponentBasedUI.scale.ComponentScaleUI scaleUI;
     // End of variables declaration//GEN-END:variables
 
-    void setParameters(Parameters parameters, DataMappingParams mapParams, RenderingParams renderParams)
+    public void setParameters(Parameters parameters, DataMappingParams mapParams, RenderingParams renderParams)
     {
         colorPanel.setParams(mapParams);
         scaleUI.setComponentScale(parameters.get(SCALE));
         this.parameters = parameters;
+    }
+    
+    public void setMaxSmoothness(int maxSmoothness)
+    {
+        lodSlider.setMaximum(maxSmoothness);
     }
 
 }
