@@ -137,6 +137,44 @@ public class ColorMapper
         byte[] bc = mapByteColor(data, cMap);
         return bc[0] << 16 | bc[1] << 8 | bc[2] | 0x7f << 24;
     }
+    
+    public static byte[] mapArrayToARGBByteColor(float[] data, ComponentColorMap cMap)
+    {
+        byte[] colors = new byte[4 * data.length];
+        byte[] colorMapLUT = cMap.getRGBByteColorTable();
+        int nColors = colorMapLUT.length / 3 - 1;
+        float low = cMap.getDataMin();
+        float d = nColors / (cMap.getDataMax() - low);
+        for (int i = 0; i < data.length; i++) {
+            float v = data[i];
+            int cIndex = cMap.isWrap() ?
+                         3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors) :
+                         max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
+            for (int j = 0; j < 3; j++)
+                colors[4 * i + j] = colorMapLUT[cIndex + j];
+            colors[4 * i + 3] = (byte) 0xff;
+        }
+        return colors;
+    }
+    
+    public static int[] mapArrayToARGBIntColor(float[] data, ComponentColorMap cMap)
+    {
+        int[] colors = new int[data.length];
+        byte[] colorMapLUT = cMap.getRGBByteColorTable();
+        int nColors = colorMapLUT.length / 3 - 1;
+        float low = cMap.getDataMin();
+        float d = nColors / (cMap.getDataMax() - low);
+        for (int i = 0; i < data.length; i++) {
+            float v = data[i];
+            int cIndex = cMap.isWrap() ?
+                         3 * (((int) (d * (v - low) + 1000 * nColors)) % nColors) :
+                         max(0, min(3 * nColors, 3 * (int) (d * (v - low))));
+            colors[i] = colorMapLUT[cIndex] << 16 | 
+                        colorMapLUT[cIndex + 1] << 8 |
+                        colorMapLUT[cIndex + 2] | 0xff << 24;
+        }
+        return colors;
+    }
 
     public static byte[] modByteColorSaturationValue(float[] data, float low, float mlow, float mup, float d, boolean modSat, byte[] color)
     {
@@ -352,7 +390,9 @@ public class ColorMapper
         }
     }
 
-    public static int[] mapArraysToInt(float[] colorMappedData, int colorMappedDataVlen, float[] colorModData, int colorModDataVlen, float[] transpData, int transpDataVlen,
+    public static int[] mapArraysToInt(float[] colorMappedData, int colorMappedDataVlen, 
+                                       float[] colorModData, int colorModDataVlen, 
+                                       float[] transpData, int transpDataVlen,
                                        DataMappingParams dataMappingParams, int nThreads, int[] colors)
     {
         byte[] bColors = mapArrays(colorMappedData, colorMappedDataVlen, colorModData, colorModDataVlen, transpData, transpDataVlen, dataMappingParams, nThreads, null);
@@ -369,8 +409,11 @@ public class ColorMapper
         return colors;
     }
 
-    public static int[] mapArraysToInt(float[] colorMappedData, int colorMappedDataVlen, float[] colorModData, int colorModDataVlen, float[] transpData, int transpDataVlen,
-                                       byte[] mask, DataMappingParams dataMappingParams, int nThreads, int[] colors)
+    public static int[] mapArraysToInt(float[] colorMappedData, int colorMappedDataVlen, 
+                                       float[] colorModData, int colorModDataVlen, 
+                                       float[] transpData, int transpDataVlen,
+                                       byte[] mask, DataMappingParams dataMappingParams, 
+                                       int nThreads, int[] colors)
     {
         byte[] bColors = mapArrays(colorMappedData, colorMappedDataVlen, colorModData, colorModDataVlen, transpData, transpDataVlen, mask, dataMappingParams, nThreads, null);
         if (bColors == null)

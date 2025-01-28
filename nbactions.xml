@@ -52,4 +52,21 @@
                 <exec.mainClass>org.visnow.vn.system.main.VisNow</exec.mainClass>
             </properties>
         </action>
+        <action>
+            <actionName>run.single.main</actionName>
+            <packagings>
+                <packaging>*</packaging>
+            </packagings>
+            <goals>
+                <goal>process-classes</goal>
+                <goal>org.codehaus.mojo:exec-maven-plugin:3.1.0:exec</goal>
+            </goals>
+            <properties>
+                <exec.vmArgs>-Xmx100G  --add-exports=java.desktop/sun.awt=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED</exec.vmArgs>
+                <exec.args>${exec.vmArgs} -classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
+                <exec.executable>java</exec.executable>
+                <exec.mainClass>${packageClassName}</exec.mainClass>
+                <exec.classpathScope>${classPathScope}</exec.classpathScope>
+            </properties>
+        </action>
     </actions>

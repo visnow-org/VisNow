@@ -14,6 +14,11 @@
         </input>
     </inputs>
     <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="NDIMS" value="1"/>
+            </schema>
+        </output>
         <geometryOutput/>
     </outputs>
 </module>

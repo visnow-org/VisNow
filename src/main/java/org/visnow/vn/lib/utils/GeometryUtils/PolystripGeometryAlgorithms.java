@@ -120,6 +120,58 @@ public class PolystripGeometryAlgorithms
         return ribbonVects(polyline, coords, w);
     }
     
+    /**
+     * From a given polyline and an initial vector 
+     * not collinear with the first polyline segment 
+     * creates a sequence of repers alongside this polyline
+     * @param polyline coordinates
+     * @param v initial vector
+     * @return an array r of three vector fields along the polyline;
+     * at each index i the vector r[0][3*i...3*i+3] is parallel to the 
+     * polyline at the i-th node, r[1][3*i...3*i+3] comes from the parallel
+     * translation of v alongr the polyline
+     * r[k][3*i...3*i+3] are orthonormal, 
+     */
+    public static float[][] ribbonVects(float[] coords, float[] v)
+    {
+        int n = coords.length / 3;
+        float[][] r = new float[3][coords.length];
+        float[][] cr = reper(vect(3, coords, 0, 1), v);
+        float[] v0;
+        System.arraycopy(cr[0], 0, r[0], 0, 3);
+        System.arraycopy(cr[1], 0, r[1], 0, 3);
+        System.arraycopy(cr[2], 0, r[2], 0, 3);
+        for (int i = 1; i < n; i++) {
+            try {
+                v0 = i <  n - 1 ? 
+                     vect(3, coords, i - 1, i + 1) :
+                     vect(3, coords, i - 1, i); 
+            } catch (Exception e) {
+                System.out.println("coords.length " + n + 
+                                   "  i  " + i);
+                v0 = new float[]{1, 0, 0}; 
+            }
+            float[] v1 = cr[1];
+            cr = reper(v0, v1);
+            System.arraycopy(cr[0], 0, r[0], 3 * i, 3);
+            System.arraycopy(cr[1], 0, r[1], 3 * i, 3);
+            System.arraycopy(cr[2], 0, r[2], 3 * i, 3);
+        }
+        return r;
+    }
+    
+    public static float[][] ribbonVects(float[] coords)
+    {
+        float[] v = vect(3, coords, 0, 1);
+        int k = 0;
+        for (int i = 1; i < v.length; i++) 
+            if (Math.abs(v[i]) > Math.abs(v[k]))
+                k = i;
+        float[] w = new float[3];
+        w[(k + 1) % 3] = v[k];
+        return ribbonVects(coords, w);
+    }
+    
     
     public static float[][] tubeGeometry(int[] polyline, float[] polylineCoords, 
                                          float[] radii, float scale, int resolution)

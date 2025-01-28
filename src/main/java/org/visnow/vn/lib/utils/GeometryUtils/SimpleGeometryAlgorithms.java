@@ -187,7 +187,12 @@ public class SimpleGeometryAlgorithms
             w[i] = v[i] / r;
         return w;
     }
-    
+    /**
+     * Vector product of two 3d vectors
+     * @param u first vector
+     * @param v second vector
+     * @param w preallocated 3d vector holding the result  u x v
+     */
     public static void vectorPr(float[] u, float[] v, float[] w)
     {
         w[0] = u[1] * v[2] - u[2] * v[1];
@@ -195,6 +200,12 @@ public class SimpleGeometryAlgorithms
         w[2] = u[0] * v[1] - u[1] * v[0];
     }
     
+    /**
+     * Vector product of two 3d vector
+     * @param u first vector
+     * @param v second vector
+     * @return 3d vector product u x v
+     */
     public static float[] vectorPr(float[] u, float[] v)
     {
         float[] w = new float[3];
@@ -204,12 +215,24 @@ public class SimpleGeometryAlgorithms
         return w;
     }
     
+    /**
+     * Normalized vector product of two 3d vector
+     * @param u first vector
+     * @param v second vector
+     * @param w  preallocated 3d vector holding the result  (u x v)/||(u x v)||
+     */
     public static void normVectorPr(float[] u, float[] v, float[] w)
     {
         vectorPr(u, v, w);
         normalize(w);
     }
     
+    /**
+     * Normalized vector product of two 3d vector
+     * @param u first vector
+     * @param v second vector
+     * @return (u x v)/||(u x v)||
+     */
     public static float[] normVectorPr(float[] u, float[] v)
     {
         return  normalized(vectorPr(u, v));
@@ -227,9 +250,15 @@ public class SimpleGeometryAlgorithms
     
     public static float[] vect(float r, float phi)
     {
-        return new float[] {r * (float)cos(phi),r * (float)sin(phi)};
+        return new float[] {r * (float)cos(phi), r * (float)sin(phi)};
     }
-    
+    /**
+     * creates a vector from its radial coordinates
+     * @param r    length
+     * @param phi  latitude
+     * @param psi  longitude
+     * @return     vector in euclidean coordinates
+     */
     public static float[] vect(float r, float phi, float psi)
     {
         return new float[] {(float)(r * cos(phi) * cos(psi)), 
@@ -237,6 +266,12 @@ public class SimpleGeometryAlgorithms
                             (float)(r * sin(phi))};
     }
     
+    /**
+     * creates a set of three ortonormal, positively oriented vectors 
+     * @param v0 first defining vector
+     * @param v1 second defining vector
+     * @return r[0] - normalized v0, r[1] - v1 othogonalized to v0 and normalized, r[2] = w[0] * w[1]
+      */
     public static float[][] reper(float[] v0, float[] v1)
     {
         float[][] r = new float[3][];
@@ -246,6 +281,14 @@ public class SimpleGeometryAlgorithms
         return r;
     }
     
+    /**
+     * returns dihedral angle at four points (zero if all points are complanar
+     * @param p first point
+     * @param q second point
+     * @param r third point
+     * @param s fourth point
+     * @return angle between p x q and r x s
+     */
     public static float dihedral(float[] p, float[] q, float[] r, float[] s)
     {
         float[] v = vectorPr(vect(q, p), vect(q, r));
@@ -258,6 +301,26 @@ public class SimpleGeometryAlgorithms
         float[] v = vectorPr(vect(3, x, q, p), vect(3, x, q, r));
         float[] w = vectorPr(vect(3, x, q, r), vect(3, x, r, s));
         return angle(v, w);
+    }
+    
+    /**
+     * for a sequence of 3d points it returns cummulative lengths of sub-polylines
+     * @param coords coordinates of a sequence of 3d points (must be at least of length 6 and length % 3 must be 0
+     * @return an array starting with zero and containing cummulative sums of subsequent segments lengths
+     */
+    public static float[] lengths(float[] coords)
+    {
+        if (coords == null || coords.length < 6 || coords.length % 3 != 0)
+            return null;
+        float l = 0;
+        float[] d = new float[coords.length / 3];
+        for (int i = 3; i < coords.length; i += 3) {
+            l += (float)Math.sqrt((coords[i] -     coords[i - 3]) * (coords[i] -     coords[i - 3]) +
+                                  (coords[i + 1] - coords[i - 2]) * (coords[i + 1] - coords[i - 2]) +
+                                  (coords[i + 2] - coords[i - 1]) * (coords[i + 2] - coords[i - 1]));
+            d[i / 3] = l;
+        }
+        return d;
     }
     
 }

@@ -316,9 +316,6 @@ public class PlanarSlice extends OutFieldVisualizationModuleSubwindowCapable
     @Override
     protected synchronized void show()
     {   
-//        outObj.clearGeometries2D();
-//        outObj.addGeometry2D(fieldGeometry.getColormapLegend());
-//        outObj.addGeometry2D(slicesGeometry);
         currentProbe.getGlyphGeometry().detach();
         slicesDisplay.getParentSlicesGroup().detach();
         outObj.addNode(currentProbe.getGlyphGeometry());

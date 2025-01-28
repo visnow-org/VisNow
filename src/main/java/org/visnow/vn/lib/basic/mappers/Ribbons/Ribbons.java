@@ -164,13 +164,11 @@ public class  Ribbons extends OutFieldVisualizationModule
         for (int[] polyline : polylines)
             nAxisVerts += polyline.length;
         
+        nRibbonStrips = polylines.size();
+        nRibbonsVerts = 2 * nAxisVerts;
         if (cross) {
-            nRibbonStrips = 2 * polylines.size();
-            nRibbonsVerts = 4 * nAxisVerts;
-        }
-        else {
-            nRibbonStrips = polylines.size();
-            nRibbonsVerts = 2 * nAxisVerts;
+            nRibbonStrips *= 2;
+            nRibbonsVerts *= 2;
         }
         
         ncol = (int)inField.getNNodes();
@@ -181,22 +179,19 @@ public class  Ribbons extends OutFieldVisualizationModule
         stripPointIndices =  new int[nind];
         stripColorsIndices = new int[nind];
         
-        for (int i = 0, k = 0, l = 0; i < polylines.size(); i++) {
+        for (int i = 0, k = 0, l = 0; i < polylines.size(); i++, l++) {
             int[] polyline = polylines.get(i);
-            if (cross)
-                stripCounts[2 * i] = stripCounts[2 * i + 1] = 2 * polyline.length;
-            else
-                stripCounts[i] = 2 * polyline.length;
+            stripCounts[l] = 2 * polyline.length;
+            if (cross) {
+                stripCounts[l + 1] = stripCounts[l];
+                l += 1;
+            }
             ribbonGeoms.add(ribbonVects(polyline, inCoords));
-            l += 3 * polyline.length;
-            for (int j = 0; j < polyline.length; j++, k++) 
-                stripColorsIndices[k] = 
-                stripColorsIndices[k + 1] = polyline[j];
+            for (int j = 0; j < polyline.length; j++, k++) {
+                stripColorsIndices[k] = polyline[j];
             if (cross)
-                for (int j = 0; j < polyline.length; j++, k++) 
-                    stripColorsIndices[k] = 
-                    stripColorsIndices[k + 1] = polyline[j];
-                
+                stripColorsIndices[k + polyline.length] = polyline[j];
+            }
         }        
         
         for (int i = 0; i < nind; i++) {
@@ -302,6 +297,8 @@ public class  Ribbons extends OutFieldVisualizationModule
         app.setPolygonAttributes(new PolygonAttributes(
                 PolygonAttributes.POLYGON_FILL,
                 PolygonAttributes.CULL_NONE, 0.f, true));
+        if (colors == null || colors.length != 4 * (int)inField.getNNodes())
+            colors =  new byte[4 * (int)inField.getNNodes()];
         colors = ColorMapper.map(inField, dataMappingParams, 0, 
                                  (int)inField.getNNodes(), 
                                  dataMappingParams.getDefaultColor(), colors);
