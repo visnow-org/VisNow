@@ -92,7 +92,8 @@ public abstract class Meta
         String out = "";
         String[] tmp = str.split(BLOCK_CLOSE);
         for (int i = 0; i < tmp.length; i++) {
-            out += tmp[i].trim();
+            //out += tmp[i].trim();
+            out += trimLastTabsAndSpaces(trimFirstTabsAndSpaces(tmp[i]));
             if (i < tmp.length - 1)
                 out += " " + BLOCK_CLOSE;
         }
