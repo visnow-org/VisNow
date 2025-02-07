@@ -229,7 +229,8 @@ public class AddFavoriteFolderPanel extends javax.swing.JPanel
             iconList.getSelectedIndex()
         );
         frame.setVisible(false);
-        VisNow.get().getMainConfig().addFavoriteFolder(ff);
+        if(VisNow.get() != null && VisNow.get().getMainConfig() != null)
+            VisNow.get().getMainConfig().addFavoriteFolder(ff);
         chooser.updateFavoriteList();
     }//GEN-LAST:event_okButtonActionPerformed
 

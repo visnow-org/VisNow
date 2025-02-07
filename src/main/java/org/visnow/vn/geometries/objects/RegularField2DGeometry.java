@@ -86,7 +86,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
     protected BoxArray2D box2D = null;
     protected int renderAs = NOT_RENDERED_YET, lastRender = NOT_RENDERED_YET;
     protected int textureRenderingLimit
-            = Integer.parseInt(VisNow.get().getMainConfig().getProperty("visnow.continuousColorAdjustingLimit")) / 10;
+            = Integer.parseInt(VisNow.get()!=null?VisNow.get().getMainConfig().getProperty("visnow.continuousColorAdjustingLimit"):"64000") / 10;
 
     private final void init()
     {

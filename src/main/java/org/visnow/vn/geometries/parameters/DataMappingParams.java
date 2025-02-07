@@ -165,8 +165,8 @@ public class DataMappingParams
     public DataMappingParams()
     {
         if (VisNow.get() != null)
-            continuousColorAdjustingLimit = Integer.parseInt(VisNow.get().getMainConfig().
-                                                    getProperty("visnow.continuousColorAdjustingLimit"));
+            continuousColorAdjustingLimit = Integer.parseInt(VisNow.get()!=null?VisNow.get().getMainConfig().
+                                                    getProperty("visnow.continuousColorAdjustingLimit"):"64000");
         for (ComponentColorMap cMap: colorMaps) {
             cMap.addRenderEventListener(colorCompChangeListener);
             cMap.getComponentRange().addNull();

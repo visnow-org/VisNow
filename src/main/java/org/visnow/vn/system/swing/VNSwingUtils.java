@@ -170,7 +170,7 @@ public class VNSwingUtils
                 if (localTypesMap != null)
                     return localTypesMap.getStyle(className).getColor();
 
-                String typesXmlPath = "src" + File.separator + "types.xml";
+                String typesXmlPath = "src" + File.separator + "main" + File.separator + "java" + File.separator + "types.xml";
                 File typesXmlFile = new File(typesXmlPath);
                 InputStream is = new FileInputStream(typesXmlFile);
                 localTypesMap = JarLibReader.readTypesMap(is);

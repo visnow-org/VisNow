@@ -323,10 +323,11 @@ public class DataMappingGUI extends javax.swing.JPanel
 
     private void setTextureDir()
     {
-        params.setTextureFileName(VisNow.get().getMainConfig().getProperty(TEXTURE_FILE_PROPERTY));
+        if(VisNow.get()!=null && VisNow.get().getMainConfig()!=null)
+            params.setTextureFileName(VisNow.get().getMainConfig().getProperty(TEXTURE_FILE_PROPERTY));
         if (params.getTextureFileName() != null)
             textureFileChooser.setSelectedFile(new File(params.getTextureFileName()));
-        else
+        else if(VisNow.get()!=null && VisNow.get().getMainConfig()!=null)
             textureFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getDefaultDataPath()));
     }
 
@@ -975,13 +976,13 @@ public class DataMappingGUI extends javax.swing.JPanel
     {//GEN-HEADEREND:event_readTextureButtonActionPerformed
         if (lastTexturePath != null)
             textureFileChooser.setCurrentDirectory(new File(lastTexturePath));
-        else if (VisNow.get() != null)
+        else if (VisNow.get()!=null && VisNow.get().getMainConfig()!=null)
             textureFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(DataMappingGUI.class)));
 
         if (textureFileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             String path = textureFileChooser.getSelectedFile().getAbsolutePath();
             lastTexturePath = path.substring(0, path.lastIndexOf(File.separator));
-            if (VisNow.get() != null)
+            if(VisNow.get()!=null && VisNow.get().getMainConfig()!=null)
                 VisNow.get().getMainConfig().setLastDataPath(lastTexturePath, DataMappingGUI.class);
             imagePathField.setText(path);
             textureImageFlipXCB.setEnabled(true);

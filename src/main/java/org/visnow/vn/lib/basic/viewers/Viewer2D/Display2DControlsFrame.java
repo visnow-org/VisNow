@@ -103,7 +103,8 @@ public class Display2DControlsFrame extends javax.swing.JFrame
 
         movieCreationPanel.setPanel(displayPanel);
 
-        dataFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getWorkeffectPath()));
+        if(VisNow.get() != null && VisNow.get().getMainConfig() != null)
+            dataFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getWorkeffectPath()));
     }
 
     /**

@@ -57,7 +57,8 @@ public class Display3DInternalFrame extends JInternalFrame
      */
     public Display3DInternalFrame()
     {
-        chooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getWorkeffectPath()));
+        if(VisNow.get() != null && VisNow.get().getMainConfig() != null)
+            chooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getWorkeffectPath()));
         chooser.setAcceptAllFileFilterUsed(false);
         JPopupMenu.setDefaultLightWeightPopupEnabled(false);
         initComponents();

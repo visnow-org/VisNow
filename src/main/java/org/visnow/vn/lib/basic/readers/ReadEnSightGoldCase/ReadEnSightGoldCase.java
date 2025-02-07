@@ -343,7 +343,7 @@ public class ReadEnSightGoldCase extends OutFieldVisualizationModule
             renderingParams.setShadingMode(RenderingParams.FLAT_SHADED);
             for (PresentationParams csParams : presentationParams.getChildrenParams())
                 csParams.getRenderingParams().setShadingMode(RenderingParams.FLAT_SHADED);
-            if (VisNow.get().getMainConfig().isDefaultOutline() && outField.getTrueNSpace() == 3) {
+            if (VisNow.get() != null && VisNow.get().getMainConfig() != null && VisNow.get().getMainConfig().isDefaultOutline() && outField.getTrueNSpace() == 3) {
                 ui.getPresentationGUI().getRenderingGUI().setOutlineMode(true);
                 renderingParams.setMinEdgeDihedral(10);
                 renderingParams.setDisplayMode(RenderingParams.EDGES);
