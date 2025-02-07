@@ -627,6 +627,11 @@
             <artifactId>laszip4j</artifactId>
             <version>0.8-SNAPTHOT</version>
         </dependency>
+        <dependency>
+            <groupId>ch.unibas.cs.gravis</groupId>
+            <artifactId>niftijio</artifactId>
+            <version>0.1.0</version>
+        </dependency>
     </dependencies>
    
     <repositories>
