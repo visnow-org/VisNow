@@ -33,8 +33,9 @@ import java.io.*;
 import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
 import java.lang.reflect.Field;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
-import java.net.URLClassLoader;
 import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
@@ -49,8 +50,6 @@ import java.util.jar.JarInputStream;
 import java.util.jar.Manifest;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.help.HelpBroker;
-import javax.help.HelpSet;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.spi.ImageReaderSpi;
@@ -63,7 +62,6 @@ import static jcuda.driver.JCudaDriver.*;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.apache.log4j.PropertyConfigurator;
-import org.apache.commons.io.FilenameUtils;
 import org.visnow.jlargearrays.ConcurrencyUtils;
 import org.visnow.vn.application.application.Application;
 import org.visnow.vn.engine.core.ModuleCore;
@@ -90,7 +88,7 @@ public class VisNow {
     public final static String MAIN_CLASS_NAME = "org.visnow.vn.system.main.VisNow";
     public final static String TITLE = "VisNow";
     public final static String CONFIG_DIR = ".visnow";
-    public final static String CONFIG_VERSION = "0.80";
+    public final static String CONFIG_VERSION = "0.81";
     public final static String PROJECT_NAME = "VisNow";
     public static final String LOG_OUTPUT_DIR = "log"; //subdir of CONFIG_DIR, place for *.log files (has to be equal as path defined in log4j_*.properties)
     private static final String LOG_CONFIG_TEMPLATES_DIR = "config_templates"; //directory of config templates which are copied to CONFIG_DIR
@@ -339,7 +337,7 @@ public class VisNow {
 
     private void initConfig() {
         try {
-            mainConfig = new MainConfig(jarPath);
+            mainConfig = new MainConfig();
         } catch (VNOuterIOException ex) {
             Displayer.display(200903281600L, ex, this, "IO error while initiating configuration.");
         }
@@ -354,18 +352,6 @@ public class VisNow {
         attachWizard = new AttachWizard();
     }
 
-    private HelpSet helpSet = null;
-
-    public HelpSet getHelpSet() {
-        return helpSet;
-    }
-
-    private HelpBroker helpBroker = null;
-
-    public HelpBroker getHelpBroker() {
-        return helpBroker;
-    }
-
     private void initLaf() {
         try {
             if (getOsType() == OsType.OS_MAC) {
@@ -377,58 +363,24 @@ public class VisNow {
         }
     }
 
-    private void initHelp() {
-        if (jarPath == null) {
-            return;
-        }
-        
-        File jarDir = new File(jarPath).getParentFile();
-        String jarName =  FilenameUtils.getBaseName(jarPath);
-        String withDependencies = "-with-dependencies";
-        if(jarName.endsWith(withDependencies)) {
-            jarName = jarName.substring(0, jarName.indexOf(withDependencies));
-        }
-        File helpJarFile = new File(jarDir + File.separator + jarName + "-help.jar");
-
-        String helpHS = "vnhelp_HS.hs";
-        try {
-            URLClassLoader loader = new URLClassLoader(new URL[]{
-                helpJarFile.toURI().toURL()
-            });
-            URL hsURL = HelpSet.findHelpSet(loader, helpHS);
-            if (hsURL == null) {
-                throw new Exception();
-            }
-            helpSet = new HelpSet(VisNow.class.getClassLoader(), hsURL);
-        } catch (Exception ee) {
-            helpSet = null;
-            helpBroker = null;
-            LOGGER.warn("Help system NOT initialized - HelpSet not found");
-            return;
-        }
-        helpBroker = helpSet.createHelpBroker();
-        helpBroker.setSize(new Dimension(1000, 600));
-
-    }
-
     public void showHelp(String topicID) {
-        if (helpBroker == null) {
+        if(VisNow.get() == null)
             return;
+        
+        String topUrl = VisNow.get().getMainConfig().getDocsTopURL();
+        String url = topUrl+"#";
+        
+        if(topicID != null) {
+            url += topicID.replace(".", "/");
         }
-
-        if (topicID == null) {
-            topicID = "visnow.nohelp";
-        }
+            
         try {
-            VisNow.get().getHelpBroker().setCurrentID(topicID);
-            VisNow.get().getHelpBroker().setDisplayed(true);
-        } catch (Exception ee) {
-            try {
-                VisNow.get().getHelpBroker().setCurrentID("visnow.nohelp");
-                VisNow.get().getHelpBroker().setDisplayed(true);
-            } catch (Exception eee) {
-                LOGGER.error("ERROR: help system not initialized or corrupted!");
-            }
+            URI uri = new URI(url);
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(uri);
+            }            
+        } catch (IOException | URISyntaxException ex) {
+            ex.printStackTrace();
         }
     }
 
@@ -671,8 +623,7 @@ public class VisNow {
                 initConfig();
                 renderSplashFrame(0.7f, "Initializing module wizard...");
                 initWizard();
-                renderSplashFrame(0.9f, "Initializing help...");
-                initHelp();
+                renderSplashFrame(0.9f, "Initializing look and feel...");
                 initLaf();
 
                 renderSplashFrame(1.0f, "Creating main window...");

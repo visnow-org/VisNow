@@ -277,7 +277,7 @@ public class MainMenu
 
     protected void help()
     {
-        VisNow.get().showHelp("top");
+        VisNow.get().showHelp(null);
     }
 
     //</editor-fold>
