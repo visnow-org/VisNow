@@ -167,7 +167,8 @@ public class VisNowFieldWriter
 
 
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriter.class)));
+        if(VisNow.get()!=null)
+            fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(org.visnow.vn.lib.basic.writers.FieldWriter.FieldWriter.class)));
         FileNameExtensionFilter fieldFilter;
         if (asSerialized) {
             fieldFilter = new FileNameExtensionFilter("VisNow Field files (serialized)", "vns", "VNS");

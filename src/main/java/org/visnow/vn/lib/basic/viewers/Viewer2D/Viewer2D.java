@@ -87,8 +87,8 @@ public class Viewer2D extends ModuleCore
 
                 setPanel(ui);
 
-                
-                frame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
+                if(VisNow.get()!=null)
+                    frame.setBounds(VisNow.getOptimalViewerWindowBounds(VisNow.get().getMainWindow().getGraphicsConfiguration().getBounds(), VisNow.get().getMainWindow().getBounds()));
                 frame.setVisible(true);
             }
         });
