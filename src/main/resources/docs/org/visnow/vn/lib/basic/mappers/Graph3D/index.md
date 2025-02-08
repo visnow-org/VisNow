@@ -24,24 +24,27 @@ Creates a graph of a scalar component of a 2D field
 
 ---
 
-**Description**
+### **Description**
 
 The graph 3D module creates a three-dimensional graph of a scalar regular 2D field. Color and height of the graph are determined independently by selectable input data components at that node.  
+
 ---
 
-**Input data**
+### **Input data**
 
 The input field is regular 2D with affine geometry.  
+
 ---
 
-**Output data**
+### **Output data**
 
 The output field is regular 2D with affine geometry. There is a geometry object of the field.  
+
 ---
 
-**Computation parameters**
+### **Computation parameters**
 
-**![][image1]**
+![](images/image3.png)
 
 The **graph component** drop down list selects the component of the input field which will be presented in the graph. By default the first component is used.
 
@@ -57,18 +60,18 @@ The **graph scale** is defined by typing in a value to the text input field.
 
 ---
 
-**Presentation parameters**
+### **Presentation parameters**
 
 Presentation tab contents are described in the common interfaces section unter the **Presentation Panel** entry.
 
 ---
 
-**Example**
+### **Example**
 
-![][image2]  
+![](images/image2.png)  
 Choose the **test field** module from the test objects library, the **graph 3D** and **axes 3D** modules from the 2D field mappers library and connect them.  
 In the test field choose *2D* and *Gaussians*. In the graph 3D module computation tab choose *Gaussians* graph component, an appropriate graph scale and switch the *set axis to data range* option *on*. In the presentation tab choose *Gaussians* as the color component. Choose an  appropriate label size using the size slider in the axes 3D module UI.
 
-![][image3]
+![](images/image1.png)
 
 

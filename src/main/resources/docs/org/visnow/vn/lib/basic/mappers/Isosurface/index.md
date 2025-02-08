@@ -21,31 +21,31 @@ Creates a series of isosurfaces from 3D data.
 
 ---
 
-## **Description**
+### **Description**
 
 The module creates a series of isosurfaces for 3D data.
 
 ---
 
-##  **Input data**
+### **Input data**
 
 At input the module requires a 3D data field.
 
 ---
 
-##  **Output data**
+### **Output data**
 
 At output there is an irregular surface field and a geometry object.
 
 ---
 
-##  **Computation tab**
+### **Computation tab**
 
 
-### Preprocessing
+**Preprocessing**
 
 
-![alt_text](images/image3.png)
+![](images/image3.png)
 
 
 Preprocessing is available for regular data fields.
@@ -57,10 +57,10 @@ The downsize factors can be adjusted using the **Downsize** spinners. It reduces
 The **No down** button reverses downsize.The **Default** downsize button restores default downsize.
 
 
-![alt_text](images/image4.png)
+![](images/image4.png)
 
 
-### **Isosurface thresholds** 	 	
+**Isosurface thresholds** 	 	
 
 The threshold** Component** drop down list defines the component of the input field for which an isosurface will be generated. By default, the first component of the list is used. For vector fields its norm is calculated.
 
@@ -92,15 +92,15 @@ By default the **Auto** check box is switched on.
  
 ---
 
-##  **Presentation tab**
+### **Presentation tab**
 
 Presentation tab contents are described in the common interfaces section unter the **<span style="text-decoration:underline;">Presentation Panel</span>** entry.
 
 ---
 
-## Example
+### **Example**
 
-![alt_text](images/image1.png)
+![](images/image1.png)
 
 Choose the **test field **module from test objects library and **isosurface** module from 3D field mappers library and connect them.
 
@@ -111,7 +111,7 @@ In the linear range field choose min value -1.41, max value 2.26, interval value
 In the presentation tab there appears a list of isosurface cell sets. Choosing a set the user can change its properties. Each cell set can have its own different presentation.
 
 
-![alt_text](images/image2.png)
+![](images/image2.png)
 
 ---
 

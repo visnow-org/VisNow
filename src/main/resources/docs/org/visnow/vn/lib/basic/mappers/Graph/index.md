@@ -21,25 +21,25 @@ Creates a graph of 1D data and outputs as a geometry object - useful for line sl
 
 ---
 
-**Description**
+### **Description**
 
 The graph 1D object module creates a graph geometry object of all 1D scalars of the input field.  
 
 ---
 
-**Input data**
+### **Input data**
 
 The input field is a regular 1D field.  
 
 ---
 
-**Output data**
+### **Output data**
 
 The output is a geometry object for 3D rendered volume.  
 
 ---
 
-**Presentation parameters**
+### **Presentation parameters**
 
 In the **Data** tab the user defines the **Argument axis** of the graph, which can be the variable  
 index or one of the scalar variables. The **argument range** is defined in a slider. 
@@ -87,7 +87,7 @@ The background color is the background color of the 1D graph. It’s color can b
 
 ---
 
-**Example**
+### **Example**
 
 ![](images/image4.png)
 
