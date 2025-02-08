@@ -5,7 +5,7 @@
 
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.FFT.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.FFT.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

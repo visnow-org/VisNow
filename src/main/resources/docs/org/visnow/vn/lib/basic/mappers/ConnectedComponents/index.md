@@ -5,7 +5,7 @@
 splits an irregular field into connested components and outputs them as separate cell sets
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.ConnectedComponents.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.ConnectedComponents.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

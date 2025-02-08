@@ -5,7 +5,7 @@
 Builds multicomponent or multispatial data histograms.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.MulticomponentHistogram.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.MulticomponentHistogram.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

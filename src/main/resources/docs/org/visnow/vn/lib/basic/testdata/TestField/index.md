@@ -5,7 +5,7 @@
 Provides example regular field datasets.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.TestField.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.TestField.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

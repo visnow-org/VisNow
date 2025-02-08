@@ -5,7 +5,7 @@
 creates a series of isolines of a 2d field
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Isolines.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Isolines.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

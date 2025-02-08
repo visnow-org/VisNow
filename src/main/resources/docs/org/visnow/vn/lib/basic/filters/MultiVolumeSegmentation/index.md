@@ -5,7 +5,7 @@
 extends cell set in the start points input field to the components selected from the input regular byte field by inteligent flooding algorithm
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.MultiVolumeSegmentation.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.MultiVolumeSegmentation.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

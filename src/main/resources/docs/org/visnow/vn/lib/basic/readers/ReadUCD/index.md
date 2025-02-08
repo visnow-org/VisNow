@@ -5,7 +5,7 @@
 Reads AVS/Express Unstructured Cell Data (UCD) format.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadUCD.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadUCD.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

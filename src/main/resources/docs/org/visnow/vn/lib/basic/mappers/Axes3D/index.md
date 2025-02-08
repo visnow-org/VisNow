@@ -5,7 +5,7 @@
 Creates labelled coordinate axes and box 
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Axes3D.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Axes3D.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

@@ -5,7 +5,7 @@
 writes regular field as HDF5 file
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.writers.HDF5Writer.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.writers.HDF5Writer.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

@@ -5,7 +5,7 @@
 triangulates the input field
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.Boundaries.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.Boundaries.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

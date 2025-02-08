@@ -5,7 +5,7 @@
 Cuts subvolume consisting of all points with component values above/below threshold
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Isovolume.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Isovolume.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

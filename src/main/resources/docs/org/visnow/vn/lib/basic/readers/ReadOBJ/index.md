@@ -5,7 +5,7 @@
 Reads Wavefront OBJ files.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadOBJ.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadOBJ.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

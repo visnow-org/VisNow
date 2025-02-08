@@ -5,7 +5,7 @@
 writes selected component from regular field as CSV file
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.writers.CSVWriter.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.writers.CSVWriter.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

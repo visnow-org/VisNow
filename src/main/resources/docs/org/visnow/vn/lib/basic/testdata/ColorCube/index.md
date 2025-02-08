@@ -5,7 +5,7 @@
 A node colored cube for explanation of colorspaces
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.ColorCube.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.ColorCube.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

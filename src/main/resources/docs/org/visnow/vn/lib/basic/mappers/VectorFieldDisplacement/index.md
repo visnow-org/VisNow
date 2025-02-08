@@ -5,7 +5,7 @@
 displaces each node by the value of a vector component at this node, animates such displacement
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.VectorFieldDisplacement.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.VectorFieldDisplacement.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

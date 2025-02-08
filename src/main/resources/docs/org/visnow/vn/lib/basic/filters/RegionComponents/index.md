@@ -5,7 +5,7 @@
 creates map of connected components of a region determined by a data component and a threshold
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.RegionComponents.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.RegionComponents.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

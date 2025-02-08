@@ -5,7 +5,7 @@
 Reads simple volumetric binary files (raw, byte data)
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.VolumeReader.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.VolumeReader.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

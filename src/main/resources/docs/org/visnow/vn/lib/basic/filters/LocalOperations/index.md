@@ -5,7 +5,7 @@
 performs a series of generalizad dilate/erode (local min/max) operations
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.LocalOperations.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.LocalOperations.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

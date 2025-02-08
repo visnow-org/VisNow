@@ -5,7 +5,7 @@
 Reads image files as 2D or 3D regular fields.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadImage.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadImage.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

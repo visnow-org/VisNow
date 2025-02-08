@@ -5,7 +5,7 @@
 Reads STL geometry files.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadSTL.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadSTL.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

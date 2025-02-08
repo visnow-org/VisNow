@@ -5,7 +5,7 @@
 Creates streamlines of a vector field and optionally animates them
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.FlowVisualization.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.FlowVisualization.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

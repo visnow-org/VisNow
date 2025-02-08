@@ -6,7 +6,7 @@ Maps volumetric data creating surface of constant data values.
 Creates a series of isosurfaces from 3D data.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Isosurface.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Isosurface.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |
@@ -45,7 +45,7 @@ At output there is an irregular surface field and a geometry object.
 ### Preprocessing
 
 
-![alt_text](images/image3.png "image_tooltip")
+![alt_text](images/image3.png)
 
 
 Preprocessing is available for regular data fields.
@@ -57,7 +57,7 @@ The downsize factors can be adjusted using the **Downsize** spinners. It reduces
 The **No down** button reverses downsize.The **Default** downsize button restores default downsize.
 
 
-![alt_text](images/image4.png "image_tooltip")
+![alt_text](images/image4.png)
 
 
 ### **Isosurface thresholds** 	 	
@@ -100,7 +100,7 @@ Presentation tab contents are described in the common interfaces section unter t
 
 ## Example
 
-![alt_text](images/image1.png "image_tooltip")
+![alt_text](images/image1.png)
 
 Choose the **test field **module from test objects library and **isosurface** module from 3D field mappers library and connect them.
 
@@ -111,7 +111,7 @@ In the linear range field choose min value -1.41, max value 2.26, interval value
 In the presentation tab there appears a list of isosurface cell sets. Choosing a set the user can change its properties. Each cell set can have its own different presentation.
 
 
-![alt_text](images/image2.png "image_tooltip")
+![alt_text](images/image2.png)
 
 ---
 

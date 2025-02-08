@@ -5,7 +5,7 @@
 outputs a planar slice of any type of 3D field (regular or irregular) interpolated to a regular 2D field
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.InterpolatedSlice.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.InterpolatedSlice.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

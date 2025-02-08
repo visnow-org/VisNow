@@ -5,7 +5,7 @@
 Writes an irregular field to an AVS UCD file. Only first dataset is written.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.writers.UCDWriter.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.writers.UCDWriter.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

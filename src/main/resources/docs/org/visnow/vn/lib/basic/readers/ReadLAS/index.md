@@ -5,7 +5,7 @@
 Reads LAS and LAZ files (LiDAR point cloud data).
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadLAS.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadLAS.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

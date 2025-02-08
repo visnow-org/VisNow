@@ -5,7 +5,7 @@
 creates a set of plots of slices of a regular 2D field as either ribbons or area type plots
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.RibbonPlot.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.RibbonPlot.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

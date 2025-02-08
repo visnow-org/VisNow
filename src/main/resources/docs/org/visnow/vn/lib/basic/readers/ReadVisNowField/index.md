@@ -5,7 +5,7 @@
 Reads VisNow Field (VNF) data files.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadVisNowField.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadVisNowField.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

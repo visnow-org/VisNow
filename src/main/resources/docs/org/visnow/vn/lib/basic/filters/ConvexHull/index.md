@@ -5,7 +5,7 @@
 creates convex hull
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.ConvexHull.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.ConvexHull.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

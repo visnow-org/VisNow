@@ -5,7 +5,7 @@
 Maps volumetric data creating surface of constant data values.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.SegmentedSurfaces.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.SegmentedSurfaces.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

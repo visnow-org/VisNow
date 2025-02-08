@@ -5,7 +5,7 @@
 Reads HDF5 and Unidata's Common Data Model Version 4 files.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadCDM4.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadCDM4.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

@@ -5,7 +5,7 @@
 diffusion algorithm based on the concept proposed by P.Perona and J.Malik in  an IEEE paper (July 1990)
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.PeronaMalikDiffusion.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.PeronaMalikDiffusion.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

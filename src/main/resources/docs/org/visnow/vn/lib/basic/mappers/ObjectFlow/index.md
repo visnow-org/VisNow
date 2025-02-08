@@ -5,7 +5,7 @@
 Selects a time moment from dtime dependent data, animates time dependent data over time.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.ObjectFlow.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.ObjectFlow.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

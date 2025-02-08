@@ -5,7 +5,7 @@
 Provides example 3D irregular line mesh dataset.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.TestLineMesh.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.TestLineMesh.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

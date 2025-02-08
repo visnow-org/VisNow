@@ -5,7 +5,7 @@
 Reads Gadget-2 cosmological simulation data files.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ExtendedReadGADGET2.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ExtendedReadGADGET2.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

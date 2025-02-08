@@ -5,7 +5,7 @@
 maps field to radial coordinates
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.RadialCoordinates.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.RadialCoordinates.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

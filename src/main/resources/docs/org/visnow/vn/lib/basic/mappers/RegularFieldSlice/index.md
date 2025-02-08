@@ -5,7 +5,7 @@
 slices a 3D regular field by fixing one of the indices at selected level 
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.RegularFieldSlice.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.RegularFieldSlice.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

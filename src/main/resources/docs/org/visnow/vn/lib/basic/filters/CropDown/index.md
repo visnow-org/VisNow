@@ -5,7 +5,7 @@
 crops to smaller box, downsizes indices and clamps component values
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.CropDown.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.CropDown.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

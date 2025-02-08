@@ -5,7 +5,7 @@
 TODO
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.SegmentationMask.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.SegmentationMask.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

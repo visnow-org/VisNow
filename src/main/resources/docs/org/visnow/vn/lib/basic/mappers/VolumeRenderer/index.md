@@ -5,7 +5,7 @@
 Maps volumetric data using volume rendering algorithm.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.VolumeRenderer.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.VolumeRenderer.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

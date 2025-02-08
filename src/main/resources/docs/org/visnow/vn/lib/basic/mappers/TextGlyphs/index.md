@@ -5,7 +5,7 @@
 
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.TextGlyphs.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.TextGlyphs.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

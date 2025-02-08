@@ -5,7 +5,7 @@
 Reads field components from CSV and TSV columns.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadCSV.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadCSV.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

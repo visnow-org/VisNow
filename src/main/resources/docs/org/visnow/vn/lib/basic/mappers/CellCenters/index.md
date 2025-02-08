@@ -5,7 +5,7 @@
 replaces each cell by its center
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.CellCenters.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.CellCenters.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

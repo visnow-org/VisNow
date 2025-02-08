@@ -5,7 +5,7 @@
 view 1D and 2D data in a table form
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.viewers.TableViewer.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.viewers.TableViewer.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

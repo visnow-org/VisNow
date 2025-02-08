@@ -5,7 +5,7 @@
 merges all cell sets in input field to a single cell set
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.MergeCellSets.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.MergeCellSets.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

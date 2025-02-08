@@ -5,7 +5,7 @@
 a toolkit for anisotropic denoising of 1D/2D/3D fields
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.AnisotropicDenoiser.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.AnisotropicDenoiser.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

@@ -5,7 +5,7 @@
 selects cell sets from input field
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.SelectCellSets.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.SelectCellSets.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

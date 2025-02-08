@@ -5,7 +5,7 @@
 Provides example 3D point field datasets.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.TestPoints.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.TestPoints.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

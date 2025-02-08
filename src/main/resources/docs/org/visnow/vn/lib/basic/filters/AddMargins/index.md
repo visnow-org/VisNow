@@ -5,7 +5,7 @@
 Extends field with defined margins
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.AddMargins.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.AddMargins.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

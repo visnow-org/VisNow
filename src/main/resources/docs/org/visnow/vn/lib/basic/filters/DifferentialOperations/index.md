@@ -5,7 +5,7 @@
 Differential operations (gradient, rot, div) computed for regular field by central differences. Time derivatives for both regular and irregular fields
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.DifferentialOperations.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.DifferentialOperations.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

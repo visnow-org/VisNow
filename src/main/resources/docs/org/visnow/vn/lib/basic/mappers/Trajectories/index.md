@@ -5,7 +5,7 @@
 Traces geometry trjectories in timeframe fields.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Trajectories.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.Trajectories.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

@@ -5,7 +5,7 @@
 
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.AccumulateIrregularFields.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.AccumulateIrregularFields.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

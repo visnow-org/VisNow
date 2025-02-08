@@ -5,7 +5,7 @@
 shrinks all cells by a constant factor to reveal cell structure
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.ScaleCells.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.ScaleCells.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

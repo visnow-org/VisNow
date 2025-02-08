@@ -5,7 +5,7 @@
 smooths and downsizes regular field by convolution with a Gaussian kernel
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.SmoothDown.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.SmoothDown.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

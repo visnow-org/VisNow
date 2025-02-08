@@ -5,7 +5,7 @@
 converts field to irregular field removing cells with masked out vertices
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.FieldToIrregularField.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.FieldToIrregularField.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

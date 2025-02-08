@@ -5,7 +5,7 @@
 Reads Gaussian cube data files.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.GaussianCubeReader.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.GaussianCubeReader.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

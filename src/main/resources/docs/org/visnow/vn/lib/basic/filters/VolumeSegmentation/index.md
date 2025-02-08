@@ -5,7 +5,7 @@
 toolkit for volume segmentation
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.VolumeSegmentation.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.VolumeSegmentation.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

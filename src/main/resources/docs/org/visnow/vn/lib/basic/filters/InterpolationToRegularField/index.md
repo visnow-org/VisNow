@@ -5,7 +5,7 @@
 
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.InterpolationToRegularField.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.InterpolationToRegularField.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

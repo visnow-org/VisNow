@@ -5,7 +5,7 @@
 Reads EnSight Gold case
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadEnSightGoldCase.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.ReadEnSightGoldCase.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

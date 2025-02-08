@@ -5,7 +5,7 @@
 takes a series of input fields with constant structures and merges to a time-dependent field
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.AccumulateTimesteps.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.AccumulateTimesteps.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

@@ -5,7 +5,7 @@
 interpolates input by 1D/2D/3D cubic splines to given dimensions or by given density
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.SplineInterpolation.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.SplineInterpolation.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

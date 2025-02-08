@@ -5,7 +5,7 @@
 creates node data from cell data averaging over cells containing node 
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.CellToNode.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.CellToNode.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

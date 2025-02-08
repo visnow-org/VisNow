@@ -5,7 +5,7 @@
 selects components, converts numeric data types and changes component names
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.filters.ComponentOperations.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.filters.ComponentOperations.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

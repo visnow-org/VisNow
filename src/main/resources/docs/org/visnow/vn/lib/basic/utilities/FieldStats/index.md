@@ -5,7 +5,7 @@
 Computes statistics and histograms of data components
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.utilities.FieldStats.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.utilities.FieldStats.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

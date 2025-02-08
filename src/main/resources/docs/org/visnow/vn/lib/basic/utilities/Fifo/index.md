@@ -5,7 +5,7 @@
 
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.utilities.Fifo.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.utilities.Fifo.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

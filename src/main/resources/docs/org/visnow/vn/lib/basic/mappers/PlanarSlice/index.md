@@ -5,7 +5,7 @@
 outputs a planar slice of a field as an irregular field and an interpolated regular field; optionally outputs a series of slices
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.PlanarSlice.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.PlanarSlice.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

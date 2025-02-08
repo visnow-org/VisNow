@@ -5,7 +5,7 @@
 Reads raw, binary data with or without header
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.readers.readRaw.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.readers.readRaw.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

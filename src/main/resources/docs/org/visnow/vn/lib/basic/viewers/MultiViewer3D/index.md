@@ -5,7 +5,7 @@
 basic viewer for 3D objects
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.viewers.MultiViewer3D.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.viewers.MultiViewer3D.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

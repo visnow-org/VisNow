@@ -5,7 +5,7 @@
 A viewer for 3D regular fields.
 Displays 2D cross sections and 3D geometry objects of regular 3D field data. Data analysis.
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.viewers.FieldViewer3D.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.viewers.FieldViewer3D.png)
 
 
 | input port             | type                                          | description                                | data acceptors                              |
@@ -46,14 +46,14 @@ At output can be selected points and connections which can be stored as an irreg
 Creation of field viewer 3D module raises a Field Viewer 3D window. 
 
 In order to put the window on top of the screen the user can press the **Show display frame** button.
-![alt_text](images/image1.png "image_tooltip")
+![alt_text](images/image1.png)
 
 ---
 
 ## **Field Viewer 3D window**
 
 The Field Viewer 3D window contains a menu bar, viewport panels with controls and toolbar and Computation and Presentation parameters UI. 
-![alt_text](images/image2.png "image_tooltip")
+![alt_text](images/image2.png)
 
 ---
 
@@ -94,7 +94,7 @@ Resets all changes.
 The viewer includes max 4 panels with synchronized contents. Their contents and functionality vary depending on the mode defined as _Indexed_, _Custom_ and _CustomOrtho_, and also on the View and Viewport Setups. The description below assumes that default View and Viewport Setup is chosen.
 
 ***Indexed***
-![alt_text](images/image3.png "image_tooltip")
+![alt_text](images/image3.png)
 
 
 There are three 2D slice panels with slice planes in three perpendicular indexed directions of the object and a 3D panel with the 3D geometry object. 
@@ -109,7 +109,7 @@ The user may change the position of the slice planes in the 2D panels:
 * scrolling the mouse wheel
 
 ***Custom***
-![alt_text](images/image4.png "image_tooltip")
+![alt_text](images/image4.png)
 
 
 There are three 2D slice panels with slice planes in three perpendicular index directions of the object and a 2D custom slice panel with a slice of the user's choice. 
@@ -125,7 +125,7 @@ The user may change the position of the purple lines:
 The user may change the position of the slice planes by scrolling the mouse wheel. 
 
 ***CustomOrtho***
-![alt_text](images/image5.png "image_tooltip")
+![alt_text](images/image5.png)
 
 
 There are three 2D slice panels with slice planes in three perpendicular directions and a 3D panel with the 3D geometry object and white colored slice planes. 
@@ -150,7 +150,7 @@ In both cases Scaling mode changes to _Manual_.
 For 3D panels see the description of the **Viewer 3D Mouse and Keyboard Controls **and** Viewer 3D  Controls Window **in the appropriate sections of the Viewer 3D module.
 
 #### **Controls**
-![alt_text](images/image6.png "image_tooltip")
+![alt_text](images/image6.png)
 
 
 The **Reset view** button restores the scaling of the geometric objects in all panels, switches to _Global_ scaling and enters _Indexed_ mode. A second mouse click optimizes the size of the panels. 
@@ -192,14 +192,14 @@ The tab contains options for 2D panels.
 **slices colormap**
 
 
-![alt_text](images/image7.png "image_tooltip")
+![alt_text](images/image7.png)
 
 
 The **slices colormap** options are described in the Data map options section under the Presentation Panel entry.
 
 **overlay**
 
-![alt_text](images/image8.png "image_tooltip")
+![alt_text](images/image8.png)
 
 
 Data **overlay** can be used in order to overlap the slices colormap component with a second monochrome overlay component.  
@@ -214,7 +214,7 @@ The mono-color of the overlay component is defined by clicking the **Overlay col
 
 **indexed slices**
 
-![alt_text](images/image9.png "image_tooltip")
+![alt_text](images/image9.png)
 
 
 The **indexed slices** options contain sliders and text input fields which can be used in order to choose slice planes in the 2D slice panels. The options are active if _Indexed_ or _Custom_ mode is selected.
@@ -231,7 +231,7 @@ The **data mapping** options are described in the Data map options section under
 **crop**
 
 
-![alt_text](images/image10.png "image_tooltip")
+![alt_text](images/image10.png)
 
 
 The **Crop** sliders select the geometric extents of the regular field, i.e. lower and upper array indices in their respective dimensions. In order to change the extents the user uses the sliders or the text input fields below the sliders.
@@ -254,10 +254,10 @@ All new points and their coordinates are listed in a points list.
 In order to define a point in the 3D panel the user switches on the **pick 3D active** option in the Viewer 3D controls general tab, or by choosing “.”. Left mouse button click defines a straight line perpendicular to the 3D panel which will be visible after rotating the geometry object. A second mouse click at the line defines a new point.  Point name and coordinates appear in the points list only if located inside the geometry object. 
 
 
-![alt_text](images/image11.png "image_tooltip")
+![alt_text](images/image11.png)
 
 
-![alt_text](images/image12.png "image_tooltip")
+![alt_text](images/image12.png)
 
 
 The user can clear all points by pressing the **Clear all points** button. Selected points can be removed by pressing the **Remove selected points** button. 
@@ -271,13 +271,13 @@ Pressing the **Add intersection point** button adds the intersection point of al
 The **Add calculated point **button raises a dialog window which can be used in order to generate a new point:
 
 
-![alt_text](images/image13.png "image_tooltip")
+![alt_text](images/image13.png)
 
 
 In the **Type & Name tab** the user defines the method of point generation in a drop down menu and enters a point name. The new point has a prefix dependent on the point generation method. 
 
 
-![alt_text](images/image14.png "image_tooltip")
+![alt_text](images/image14.png)
 
 
 In the **Points tab** the user chooses all elements which are needed in order to generate a new point. After marking an element on the left hand side the **Add** button has to be pressed in order to add it to the list on the right hand side. Selected elements can be removed using the **Remove** button. The new point is created by pressing the **Add** button on the right hand side below the elements list.
@@ -307,7 +307,7 @@ Segment cells from the second input port field data are listed in the list of co
 The options in the connections tab allow the user to connect two points. 
 
 
-![alt_text](images/image15.png "image_tooltip")
+![alt_text](images/image15.png)
 
 
 The two drop down menus on the top define two different points which will be connected when the **Connect** button is pressed. All connections are listed in a table. The connections are named following the names of the points in the moment of connecting. The table also lists the distance of the points.
@@ -325,19 +325,19 @@ The width of these connection lines can be changed using the **Connections scale
 The calculabes tab is used to calculate angles, length of polylines and distances.
 
 
-![alt_text](images/image16.png "image_tooltip")
+![alt_text](images/image16.png)
 
 
 Pressing the **Add calculable** button raises a dialog window which can be used in order to measure an angle, the length of a polyline or a distance: 
 
 
-![alt_text](images/image17.png "image_tooltip")
+![alt_text](images/image17.png)
 
 
 In the **Type & Name tab** the user selects the type of measurement and a value name which has a prefix depending on the measured object. 
 
 
-![alt_text](images/image18.png "image_tooltip")
+![alt_text](images/image18.png)
 
 
 In the **points tab** the user chooses all elements which are needed in order to make the measurement. After marking an element on the left hand side the **Add** button has to be pressed in order to add it to the list on the right hand side. Selected elements can be removed by pressing the **Remove **button. The measurement is done by pressing the **Add** button on the right hand side below the elements list.
@@ -363,7 +363,7 @@ If **Show values in 2D slices** option is switched on the measured values are di
 **Data output**
 
 
-![alt_text](images/image19.png "image_tooltip")
+![alt_text](images/image19.png)
 
 
 Press the **Output** button in order to pass generated data to the output port. If the **add field data** option is switched on field data at generated points are added.
@@ -374,7 +374,7 @@ Use **Save geometry** in order to save information about generated points and co
 
 ### **Toolbar**
 
-![alt_text](images/image20.png "image_tooltip")
+![alt_text](images/image20.png)
 
 The toolbar below the panels are useful in generating points, connections and angles in 2D panels, from left to the right these are:
 

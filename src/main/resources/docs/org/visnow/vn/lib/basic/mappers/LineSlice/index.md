@@ -5,7 +5,7 @@
 creates a slice of the input along a line
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.LineSlice.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.mappers.LineSlice.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |

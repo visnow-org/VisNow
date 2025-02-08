@@ -5,7 +5,7 @@
 Provides example 3D irregular field.
 
 
-![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.TestCells.png "image_tooltip")
+![module_box](images/module_image_org.visnow.vn.lib.basic.testdata.TestCells.png)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |
