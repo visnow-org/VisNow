@@ -5,7 +5,7 @@
 <$ module.description $>
 
 
-![module_box](images/<$ module.image $> "image_tooltip")
+![module_box](images/<$ module.image $>)
 
 
 | input port      | type                                 | description                                | data acceptors                                                         |
