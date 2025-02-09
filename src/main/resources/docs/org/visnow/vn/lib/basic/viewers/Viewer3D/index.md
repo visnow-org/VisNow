@@ -10,7 +10,7 @@ basic viewer for 3D objects
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inObject | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| inObject | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 

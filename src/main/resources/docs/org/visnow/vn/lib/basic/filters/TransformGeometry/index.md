@@ -10,15 +10,15 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  |  |
-| transform | <font color="#880000">VNGeometryTransform</font> |  |  |
+| inField | <span class="vnfield">VNField</span> |  |  |
+| transform | <font color="#880000">VNGeometryTransform</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outRegularField | <font color="#0088ff">VNRegularField</font> |  | Regular Field <br> |
-| outIrregularField | <font color="#8800ff">VNIrregularField</font> |  | Irregular Field <br> |
+| outRegularField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field <br> |
+| outIrregularField | <span class="vnirregularfield">VNIrregularField</span> |  | Irregular Field <br> |
 
 
 ---

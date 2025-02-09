@@ -10,7 +10,7 @@ advanced viewer for plotting 1d graphs
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 1D <br> |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 1D <br> |
 
 
 

@@ -10,14 +10,14 @@ Maps volumetric data using volume rendering algorithm.
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> | Input for volume data to render | [Large] Field <br> |
+| inField | <span class="vnfield">VNField</span> | Input for volume data to render | [Large] Field <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| croppedField | <font color="#0088ff">VNRegularField</font> | Output of cropped field | Regular Field 3D with affine geometry <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> | Output of geometry object for 3D rendered volume |  |
+| croppedField | <span class="vnregularfield">VNRegularField</span> | Output of cropped field | Regular Field 3D with affine geometry <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> | Output of geometry object for 3D rendered volume |  |
 
 
 ---

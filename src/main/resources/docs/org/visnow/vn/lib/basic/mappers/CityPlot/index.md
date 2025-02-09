@@ -8,14 +8,14 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 2D <br> |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 2D <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outBox | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> | complete animated geometry |  |
+| outBox | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> | complete animated geometry |  |
 
 
 ---

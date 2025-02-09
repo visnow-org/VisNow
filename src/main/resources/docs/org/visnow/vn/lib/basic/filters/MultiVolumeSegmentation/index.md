@@ -10,14 +10,14 @@ extends cell set in the start points input field to the components selected from
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br> |
-| startPoints | <font color="#0000ff">VNField</font> |  | Irregular Field <br> |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br> |
+| startPoints | <span class="vnfield">VNField</span> |  | Irregular Field <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  |  |
+| outField | <span class="vnregularfield">VNRegularField</span> |  |  |
 
 
 ---

@@ -10,7 +10,7 @@ view 1D and 2D data in a table form
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  | Regular Field 1D <br>Regular Field 2D <br> |
+| inField | <span class="vnfield">VNField</span> |  | Regular Field 1D <br>Regular Field 2D <br> |
 
 
 

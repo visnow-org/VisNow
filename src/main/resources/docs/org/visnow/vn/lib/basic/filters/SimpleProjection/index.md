@@ -10,14 +10,14 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 2D with affine geometry <br>Regular Field 3D with affine geometry <br> |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 2D with affine geometry <br>Regular Field 3D with affine geometry <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  | Regular Field with affine geometry <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field with affine geometry <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

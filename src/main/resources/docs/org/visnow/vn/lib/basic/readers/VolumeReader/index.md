@@ -15,8 +15,8 @@ Reads simple volumetric binary files (raw, byte data)
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| volume | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D with affine geometry <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| volume | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D with affine geometry <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

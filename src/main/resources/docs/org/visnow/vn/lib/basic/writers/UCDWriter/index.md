@@ -10,7 +10,7 @@ Writes an irregular field to an AVS UCD file. Only first dataset is written.
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  | Irregular Field <br> |
+| inField | <span class="vnfield">VNField</span> |  | Irregular Field <br> |
 
 
 

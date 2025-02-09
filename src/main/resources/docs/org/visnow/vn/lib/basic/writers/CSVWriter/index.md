@@ -10,9 +10,9 @@ writes selected component from regular field as CSV file
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 1D with affine geometry <br>Regular Field 2D with affine geometry <br> |
-| rowLabels | <font color="#0088ff">VNRegularField</font> |  | Regular Field 1D with affine geometry <br> |
-| columnLabels | <font color="#0088ff">VNRegularField</font> |  | Regular Field 1D with affine geometry <br> |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 1D with affine geometry <br>Regular Field 2D with affine geometry <br> |
+| rowLabels | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 1D with affine geometry <br> |
+| columnLabels | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 1D with affine geometry <br> |
 
 
 

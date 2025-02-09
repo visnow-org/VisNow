@@ -10,14 +10,14 @@ shrinks all cells by a constant factor to reveal cell structure
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  |  |
+| inField | <span class="vnfield">VNField</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#8800ff">VNIrregularField</font> |  |  |
-| outObj | <font color="#ee0000">VNGeometryObject</font> | complete animated geometry |  |
+| outField | <span class="vnirregularfield">VNIrregularField</span> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> | complete animated geometry |  |
 
 
 ---

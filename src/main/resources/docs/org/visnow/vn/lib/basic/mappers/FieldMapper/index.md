@@ -10,13 +10,13 @@ visualizes any field by its bounds and (optionally) colored outer surface
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  |  |
+| inField | <span class="vnfield">VNField</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

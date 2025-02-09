@@ -15,8 +15,8 @@ Reads image files as 2D or 3D regular fields.
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outRegularField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 2D <br>scalar component<br>Regular Field 3D <br>scalar component<br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outRegularField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 2D <br>scalar component<br>Regular Field 3D <br>scalar component<br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

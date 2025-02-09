@@ -10,14 +10,14 @@ TODO
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  |  |
-| inSegmentationField | <font color="#0088ff">VNRegularField</font> |  |  |
+| inField | <span class="vnregularfield">VNRegularField</span> |  |  |
+| inSegmentationField | <span class="vnregularfield">VNRegularField</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  | <br> |
+| outField | <span class="vnregularfield">VNRegularField</span> |  | <br> |
 
 
 ---

@@ -15,8 +15,8 @@ Provides example 3D point field datasets.
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#8888ff">VNPointField</font> |  | Point Field <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnpointfield">VNPointField</span> |  | Point Field <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

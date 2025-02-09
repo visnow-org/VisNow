@@ -10,13 +10,13 @@ visualizes selected component by small glyphs at selected nodes (e.g. balls or d
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  |  |
+| inField | <span class="vnfield">VNField</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

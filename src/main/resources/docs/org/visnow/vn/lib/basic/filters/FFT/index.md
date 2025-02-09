@@ -10,14 +10,14 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | <br> |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  | Field <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnregularfield">VNRegularField</span> |  | Field <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

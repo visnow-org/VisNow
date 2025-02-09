@@ -10,14 +10,14 @@ Creates a series of isolines of a 2d field
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  | Regular Field 2D <br>component of simple numeric type<br>Regular Field 3D <br>component of simple numeric type<br>Irregular Field <br>component of simple numeric type<br> |
+| inField | <span class="vnfield">VNField</span> |  | Regular Field 2D <br>component of simple numeric type<br>Regular Field 3D <br>component of simple numeric type<br>Irregular Field <br>component of simple numeric type<br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#8800ff">VNIrregularField</font> |  |  |
-| outObj | <font color="#ee0000">VNGeometryObject</font> | complete animated geometry |  |
+| outField | <span class="vnirregularfield">VNIrregularField</span> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> | complete animated geometry |  |
 
 
 ---

@@ -15,8 +15,8 @@ Provides sample, multi-dimensional, regular field datasets.
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> | Provides a sample regular field for development testing. |  |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnregularfield">VNRegularField</span> | Provides a sample regular field for development testing. |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

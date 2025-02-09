@@ -15,8 +15,8 @@ Reads EnSight Gold case
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| EnSight object | <font color="#8800ff">VNIrregularField</font> |  | Irregular Field <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| EnSight object | <span class="vnirregularfield">VNIrregularField</span> |  | Irregular Field <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

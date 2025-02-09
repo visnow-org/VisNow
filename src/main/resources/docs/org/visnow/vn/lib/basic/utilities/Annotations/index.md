@@ -15,8 +15,8 @@
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| annotationsField | <font color="#8888ff">VNPointField</font> |  |  |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| annotationsField | <span class="vnpointfield">VNPointField</span> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

@@ -10,7 +10,7 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br> |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br> |
 
 
 

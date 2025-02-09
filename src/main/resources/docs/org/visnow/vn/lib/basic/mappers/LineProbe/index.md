@@ -10,16 +10,16 @@ outputs a linear probe of a field as an irregular field and an interpolated regu
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  | Field <br>Field <br>Regular Field 2D <br> |
+| inField | <span class="vnfield">VNField</span> |  | Field <br>Field <br>Regular Field 2D <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| currentOutField | <font color="#8800ff">VNIrregularField</font> |  |  |
-| currentRegularOutField | <font color="#0088ff">VNRegularField</font> |  |  |
-| accumulatedOutField | <font color="#8800ff">VNIrregularField</font> |  |  |
-| outObj | <font color="#ee0000">VNGeometryObject</font> | complete animated geometry |  |
+| currentOutField | <span class="vnirregularfield">VNIrregularField</span> |  |  |
+| currentRegularOutField | <span class="vnregularfield">VNRegularField</span> |  |  |
+| accumulatedOutField | <span class="vnirregularfield">VNIrregularField</span> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> | complete animated geometry |  |
 
 
 ---

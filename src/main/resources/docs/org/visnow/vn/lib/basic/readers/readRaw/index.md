@@ -15,8 +15,8 @@ Reads raw, binary data with or without header
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 1D <br>scalar component<br>Regular Field 2D <br>scalar component<br>Regular Field 3D <br>scalar component<br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 1D <br>scalar component<br>Regular Field 2D <br>scalar component<br>Regular Field 3D <br>scalar component<br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

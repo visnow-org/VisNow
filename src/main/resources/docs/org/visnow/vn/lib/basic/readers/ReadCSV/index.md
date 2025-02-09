@@ -15,10 +15,10 @@ Reads field components from CSV and TSV columns.
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  |  |
-| rowLabels | <font color="#0088ff">VNRegularField</font> |  | Regular Field 1D <br> |
-| columnLabels | <font color="#0088ff">VNRegularField</font> |  | Regular Field 1D <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnregularfield">VNRegularField</span> |  |  |
+| rowLabels | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 1D <br> |
+| columnLabels | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 1D <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

@@ -10,16 +10,16 @@ Creates a graph of a scalar component of a 2D field
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  |  |
+| inField | <span class="vnfield">VNField</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outBox | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br> |
-| regularGraphField | <font color="#0088ff">VNRegularField</font> |  |  |
-| irregularGraphField | <font color="#8800ff">VNIrregularField</font> |  |  |
-| outObj | <font color="#ee0000">VNGeometryObject</font> | complete animated geometry |  |
+| outBox | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br> |
+| regularGraphField | <span class="vnregularfield">VNRegularField</span> |  |  |
+| irregularGraphField | <span class="vnirregularfield">VNIrregularField</span> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> | complete animated geometry |  |
 
 
 ---

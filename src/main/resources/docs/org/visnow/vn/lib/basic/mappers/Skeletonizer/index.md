@@ -10,18 +10,18 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br>Regular Field 2D <br> |
-| start points | <font color="#0000ff">VNField</font> |  |  |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br>Regular Field 2D <br> |
+| start points | <span class="vnfield">VNField</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#8800ff">VNIrregularField</font> |  |  |
-| treeField | <font color="#8800ff">VNIrregularField</font> |  |  |
-| mapField | <font color="#0088ff">VNRegularField</font> |  |  |
-| segmentField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 1D <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> | Output of geometry object for 3D rendered volume |  |
+| outField | <span class="vnirregularfield">VNIrregularField</span> |  |  |
+| treeField | <span class="vnirregularfield">VNIrregularField</span> |  |  |
+| mapField | <span class="vnregularfield">VNRegularField</span> |  |  |
+| segmentField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 1D <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> | Output of geometry object for 3D rendered volume |  |
 
 
 ---

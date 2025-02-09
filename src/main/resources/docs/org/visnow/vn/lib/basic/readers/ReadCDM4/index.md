@@ -15,8 +15,8 @@ Reads HDF5 and Unidata's Common Data Model Version 4 files.
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outCDM4Datasets | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br>Regular Field 2D <br>Regular Field 1D <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outCDM4Datasets | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br>Regular Field 2D <br>Regular Field 1D <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

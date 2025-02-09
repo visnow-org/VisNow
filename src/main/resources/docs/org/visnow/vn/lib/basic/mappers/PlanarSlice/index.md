@@ -10,15 +10,15 @@ Outputs a planar slice of a field as an irregular field and an interpolated regu
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  | Regular Field 3D <br>Irregular Field <br> |
+| inField | <span class="vnfield">VNField</span> |  | Regular Field 3D <br>Irregular Field <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| currentOutField | <font color="#8800ff">VNIrregularField</font> |  | <br> |
-| accumulatedOutField | <font color="#8800ff">VNIrregularField</font> |  | <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> | Output of geometry object for 3D rendered volume |  |
+| currentOutField | <span class="vnirregularfield">VNIrregularField</span> |  | <br> |
+| accumulatedOutField | <span class="vnirregularfield">VNIrregularField</span> |  | <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> | Output of geometry object for 3D rendered volume |  |
 
 
 ---

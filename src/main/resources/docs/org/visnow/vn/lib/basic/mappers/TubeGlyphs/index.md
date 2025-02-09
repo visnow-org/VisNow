@@ -10,13 +10,13 @@ for each segment type cell creates a tube around it with constant or data depend
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#8800ff">VNIrregularField</font> |  | Irregular Field <br> |
+| inField | <span class="vnirregularfield">VNIrregularField</span> |  | Irregular Field <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

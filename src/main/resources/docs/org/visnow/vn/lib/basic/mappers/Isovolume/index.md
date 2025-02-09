@@ -10,14 +10,14 @@ Cuts subvolume consisting of all points with component values above/below thresh
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> | Input for data field to extract isosurface | Regular Field <br>scalar component<br>Irregular Field <br>scalar component<br>with 3D cells<br>Irregular Field <br>scalar component<br> |
+| inField | <span class="vnfield">VNField</span> | Input for data field to extract isosurface | Regular Field <br>scalar component<br>Irregular Field <br>scalar component<br>with 3D cells<br>Irregular Field <br>scalar component<br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#8800ff">VNIrregularField</font> | Output for surface field | Irregular Field <br>0 cell sets<br>with TRIANGLE cells<br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnirregularfield">VNIrregularField</span> | Output for surface field | Irregular Field <br>0 cell sets<br>with TRIANGLE cells<br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

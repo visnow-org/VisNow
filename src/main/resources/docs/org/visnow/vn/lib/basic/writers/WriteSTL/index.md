@@ -10,7 +10,7 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#8800ff">VNIrregularField</font> |  |  |
+| inField | <span class="vnirregularfield">VNIrregularField</span> |  |  |
 
 
 

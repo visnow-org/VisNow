@@ -10,13 +10,13 @@ creates a new geometry object grouping input objects and allowing common transfo
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inObject | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| inObject | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

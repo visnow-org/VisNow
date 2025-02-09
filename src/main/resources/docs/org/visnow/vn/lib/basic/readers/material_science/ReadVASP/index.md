@@ -15,9 +15,9 @@ Reads VASP density data.
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| volume | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D with affine geometry <br> |
-| atoms | <font color="#8800ff">VNIrregularField</font> |  | Irregular Field <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| volume | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D with affine geometry <br> |
+| atoms | <span class="vnirregularfield">VNIrregularField</span> |  | Irregular Field <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

@@ -10,14 +10,14 @@ Outputs a planar slice of any type of 3D field (regular or irregular) interpolat
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  | Regular Field 3D <br>Irregular Field <br> |
+| inField | <span class="vnfield">VNField</span> |  | Regular Field 3D <br>Irregular Field <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 2D <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> | Output of geometry object for 3D rendered volume |  |
+| outField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 2D <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> | Output of geometry object for 3D rendered volume |  |
 
 
 ---

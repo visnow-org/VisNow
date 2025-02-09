@@ -10,13 +10,13 @@ toolkit for volume segmentation
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br>component of type    byte<br>Regular Field 3D <br>component of type   short<br> |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br>component of type    byte<br>Regular Field 3D <br>component of type   short<br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br> |
+| outField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br> |
 
 
 ---

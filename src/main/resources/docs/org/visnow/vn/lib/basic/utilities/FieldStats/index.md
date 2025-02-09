@@ -10,7 +10,7 @@ Computes statistics and histograms of data components
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  | <br> |
+| inField | <span class="vnfield">VNField</span> |  | <br> |
 
 
 

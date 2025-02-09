@@ -10,13 +10,13 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inFields | <font color="#0000ff">VNField</font> |  |  |
+| inFields | <span class="vnfield">VNField</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0000ff">VNField</font> |  |  |
+| outField | <span class="vnfield">VNField</span> |  |  |
 
 
 ---

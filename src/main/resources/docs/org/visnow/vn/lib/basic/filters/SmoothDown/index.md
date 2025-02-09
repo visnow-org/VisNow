@@ -10,14 +10,14 @@ smooths and downsizes regular field by convolution with a Gaussian kernel
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  | [Large] Regular Field 2D <br>[Large] Regular Field 3D <br> |
+| inField | <span class="vnregularfield">VNRegularField</span> |  | [Large] Regular Field 2D <br>[Large] Regular Field 3D <br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  |  |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnregularfield">VNRegularField</span> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

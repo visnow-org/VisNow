@@ -15,8 +15,8 @@ Allows to tune and read an unknown, raw binary volumetric (3D) data file.
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| volume | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| volume | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

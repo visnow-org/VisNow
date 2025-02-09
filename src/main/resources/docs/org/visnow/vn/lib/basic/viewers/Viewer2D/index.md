@@ -10,7 +10,7 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inObject | <font color="#ee0000">VNGeometryObject</font> | Input for visualized geometry object |  |
+| inObject | <span class="vngeometryobject">VNGeometryObject</span> | Input for visualized geometry object |  |
 
 
 

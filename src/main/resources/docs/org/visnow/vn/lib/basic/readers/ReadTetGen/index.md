@@ -15,8 +15,8 @@ Reads tetrahedral mesh in TetGen format
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#8800ff">VNIrregularField</font> |  | Irregular Field <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnirregularfield">VNIrregularField</span> |  | Irregular Field <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

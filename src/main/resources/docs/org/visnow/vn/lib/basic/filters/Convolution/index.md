@@ -10,15 +10,15 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inFieldData | <font color="#0088ff">VNRegularField</font> |  | <br> |
-| inFieldKernel | <font color="#0088ff">VNRegularField</font> |  | [Large] Field <br>1 components<br> |
+| inFieldData | <span class="vnregularfield">VNRegularField</span> |  | <br> |
+| inFieldKernel | <span class="vnregularfield">VNRegularField</span> |  | [Large] Field <br>1 components<br> |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  | <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnregularfield">VNRegularField</span> |  | <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

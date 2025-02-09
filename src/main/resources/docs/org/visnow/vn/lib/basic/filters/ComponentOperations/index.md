@@ -10,16 +10,16 @@ selects components, converts numeric data types and changes component names
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  |  |
+| inField | <span class="vnfield">VNField</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| regularOutField | <font color="#0088ff">VNRegularField</font> |  | Regular Field <br> |
-| irregularOutField | <font color="#8800ff">VNIrregularField</font> |  | Irregular Field <br> |
-| pointOutField | <font color="#8888ff">VNPointField</font> |  | Point Field <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| regularOutField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field <br> |
+| irregularOutField | <span class="vnirregularfield">VNIrregularField</span> |  | Irregular Field <br> |
+| pointOutField | <span class="vnpointfield">VNPointField</span> |  | Point Field <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

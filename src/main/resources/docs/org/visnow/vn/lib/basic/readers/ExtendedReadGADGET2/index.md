@@ -15,9 +15,9 @@ Reads Gadget-2 cosmological simulation data files.
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#8800ff">VNIrregularField</font> |  | Irregular Field <br> |
-| outDensityField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D with affine geometry <br>scalar component<br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outField | <span class="vnirregularfield">VNIrregularField</span> |  | Irregular Field <br> |
+| outDensityField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D with affine geometry <br>scalar component<br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

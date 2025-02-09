@@ -15,7 +15,7 @@
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outField | <font color="#0088ff">VNRegularField</font> |  | <br> |
+| outField | <span class="vnregularfield">VNRegularField</span> |  | <br> |
 
 
 ---

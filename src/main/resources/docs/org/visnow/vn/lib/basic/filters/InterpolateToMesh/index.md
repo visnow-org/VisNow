@@ -10,16 +10,16 @@
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  | Regular Field 3D <br>Regular Field 2D true 2-space <br>Irregular Field <br> |
-| inMesh | <font color="#0000ff">VNField</font> |  |  |
+| inField | <span class="vnfield">VNField</span> |  | Regular Field 3D <br>Regular Field 2D true 2-space <br>Irregular Field <br> |
+| inMesh | <span class="vnfield">VNField</span> |  |  |
 
 
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outRegularField | <font color="#0088ff">VNRegularField</font> |  |  |
-| outIrregularField | <font color="#8800ff">VNIrregularField</font> |  |  |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outRegularField | <span class="vnregularfield">VNRegularField</span> |  |  |
+| outIrregularField | <span class="vnirregularfield">VNIrregularField</span> |  |  |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

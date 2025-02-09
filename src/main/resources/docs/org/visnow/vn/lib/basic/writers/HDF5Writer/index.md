@@ -10,7 +10,7 @@ writes regular field as HDF5 file
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0088ff">VNRegularField</font> |  |  |
+| inField | <span class="vnregularfield">VNRegularField</span> |  |  |
 
 
 

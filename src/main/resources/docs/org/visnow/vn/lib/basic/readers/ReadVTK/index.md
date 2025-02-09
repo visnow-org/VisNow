@@ -15,9 +15,9 @@ Reads VTK files.
 
 | output port     | type                                          | description                                | data schemas                                                           |
 |-----------------|-----------------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| outRegularField | <font color="#0088ff">VNRegularField</font> |  | Regular Field 3D <br> |
-| outIrregularField | <font color="#8800ff">VNIrregularField</font> |  | Irregular Field <br> |
-| outObj | <font color="#ee0000">VNGeometryObject</font> |  |  |
+| outRegularField | <span class="vnregularfield">VNRegularField</span> |  | Regular Field 3D <br> |
+| outIrregularField | <span class="vnirregularfield">VNIrregularField</span> |  | Irregular Field <br> |
+| outObj | <span class="vngeometryobject">VNGeometryObject</span> |  |  |
 
 
 ---

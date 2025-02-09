@@ -10,7 +10,7 @@ Computes surface/volume measure and surface/volume integrals of scalar data
 
 | input port      | type                                 | description                                | data acceptors                                                         |
 |-----------------|--------------------------------------|--------------------------------------------|------------------------------------------------------------------------|
-| inField | <font color="#0000ff">VNField</font> |  | Irregular Field <br> |
+| inField | <span class="vnfield">VNField</span> |  | Irregular Field <br> |
 
 
 

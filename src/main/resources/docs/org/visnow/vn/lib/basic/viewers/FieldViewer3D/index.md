@@ -10,14 +10,14 @@ Displays 2D cross sections and 3D geometry objects of regular 3D field data. Dat
 
 | input port             | type                                          | description                                | data acceptors                              |
 |------------------------|-----------------------------------------------|--------------------------------------------|---------------------------------------------|
-| inField                | <font color="#0088ff">VNRegularField</font>   | Input for 3D regular field to view         | Regular Field 3D                            |
-| inPointsGeometryField  | <font color="#0000ff">VNField</font>          | Input for points and segments geometry     |
-| inObject               | <font color="#ee0000">VNGeometryObject</font> |
+| inField                | <span class="vnregularfield">VNRegularField</span>   | Input for 3D regular field to view         | Regular Field 3D                            |
+| inPointsGeometryField  | <span class="vnfield">VNField</span>          | Input for points and segments geometry     |
+| inObject               | <span class="vngeometryobject">VNGeometryObject</span> |
 
 
 | output port            | type                                          | description                                | data schemas                                |
 |------------------------|-----------------------------------------------|--------------------------------------------|---------------------------------------------|
-| outPointsGeometryField | <font color="#8800ff">VNIrregularField</font> | Output for selected points and connections | Irregular Field 0 cell setswith POINT cells |
+| outPointsGeometryField | <span class="vnirregularfield">VNIrregularField</span> | Output for selected points and connections | Irregular Field 0 cell setswith POINT cells |
 
 
 ---
