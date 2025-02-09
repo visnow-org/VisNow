@@ -1,13 +1,14 @@
-# Template
+# VisNow Interface 
 
-Lorem ipsum dolor...
+---
+   
+The Main Window of VisNow consists of:
 
-## Header 2
+* [Workspace Panel](workspace_panel.md)  
+* [Library Panel](library_panel.md)  
+* [Module Panel](module_panel.md)  
+* [Application tabs and main menu](tabs_and_menu.md)  
+* [Status bar](status_bar.md)
 
-* one
-* two
-* three
-
-### Header 3
-Lorem ipsum dolor...
+![](images/main_window_image1.png)
 

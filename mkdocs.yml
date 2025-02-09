@@ -21,10 +21,14 @@ nav:
         - 'Main window': 'main_window/main_window.md'
         - 'Workspace panel': 'main_window/workspace_panel.md'
         - 'Library panel': 'main_window/library_panel.md'
+        - 'Module panel': 'main_window/module_panel.md'
+        - 'Application tabs / main menu': 'main_window/tabs_and_menu.md'
+        - 'Status bar': 'main_window/status_bar.md'
     - 'Common':
         - 'Data model': 'common/data_model.md'
         - 'Presentation panel': 'common/presentation_panel.md'
         - 'Colormap editor': 'common/colormap_editor.md'
+        - 'Preferences': 'common/preferences.md'        
     - 'Modules':
         - 'Readers':
             - 'Regular Data Readers':
