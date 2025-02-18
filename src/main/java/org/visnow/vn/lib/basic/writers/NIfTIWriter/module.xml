@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="write NIfTI" class="NIfTIWriter">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNRegularField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="2"/>
+                <param name="AFFINE" value="true"/>
+            </acceptor>        
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="3"/>
+                <param name="AFFINE" value="true"/>
+            </acceptor>        
+        </input>
+    </inputs>
+    <outputs>
+    </outputs>
+    <description value="writes regular field as NIfTI file"/>    
+</module>
