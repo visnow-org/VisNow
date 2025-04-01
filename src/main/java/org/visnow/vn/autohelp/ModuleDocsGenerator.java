@@ -74,6 +74,14 @@ public class ModuleDocsGenerator {
 
     }
 
+    /**
+     * Method for generating basic .md documentation for a module
+     * 
+     * @param module - module class with package (e.g. org.visnow.vn.lib.basic.mappers.VolumeRenderer)
+     * @param srcDir - source directory of VisNow code containing library.xml file
+     * @param dstDir - destination dir to generate the docs (by default shall be [project_dir]/src/main/resources/docs)
+     * @return - sucess flag 
+     */
     public static boolean generateModuleDocs(String module, String srcDir, String dstDir) {
         File srcDirF = new File(srcDir);
         if (!srcDirF.exists()) {
