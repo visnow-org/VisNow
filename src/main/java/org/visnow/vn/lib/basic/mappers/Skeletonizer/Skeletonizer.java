@@ -78,13 +78,7 @@ public class Skeletonizer extends OutFieldVisualizationModule
     protected int pickedNode = -1;
     protected int[][] startPoints = null;
     protected FloatValueModificationListener progressListener
-        = new FloatValueModificationListener()
-        {
-            public void floatValueChanged(FloatValueModificationEvent e)
-            {
-                setProgress(e.getVal());
-            }
-        };
+        = (FloatValueModificationEvent e) ->setProgress(e.getVal());
 
     protected Pick3DListener pick3DListener = new Pick3DListener(PickType.POINT)
     {

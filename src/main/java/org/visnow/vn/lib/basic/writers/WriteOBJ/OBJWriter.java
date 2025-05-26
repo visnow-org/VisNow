@@ -28,7 +28,6 @@
 
 package org.visnow.vn.lib.basic.writers.WriteOBJ;
 
-import java.awt.image.BufferedImage;
 import java.awt.image.RenderedImage;
 import java.io.*;
 import java.text.NumberFormat;
@@ -62,11 +61,13 @@ public class OBJWriter extends FilterWriter
     private int vertexOffset = 1;
     private int normalOffset = 1;
     private int textureCoordinatesOffset = 1;
-    private Map<ComparableAppearance, String> appearances = new LinkedHashMap<>();
+    private final Map<ComparableAppearance, String> appearances = new LinkedHashMap<>();
 
     /**
      * Create an OBJ writer for the given file, with no header and default precision.
      * @param objFile new .obj file into which 3D nodes will be written at OBJ format
+     * @throws java.io.FileNotFoundException
+     * @throws java.io.IOException
      */
     public OBJWriter(File objFile) throws FileNotFoundException, IOException
     {
@@ -80,6 +81,8 @@ public class OBJWriter extends FilterWriter
      * @param header                a header written as a comment at start of the OBJ file and its MTL counterpart
      * @param maximumFractionDigits the maximum digits count used in fraction part of numbers,
      *                              or -1 for default value. Using -1 may cause writing nodes to be twice faster.
+     * @throws java.io.FileNotFoundException
+     * @throws java.io.IOException
      */
     public OBJWriter(File objFile, String header,
                      int maximumFractionDigits) throws FileNotFoundException, IOException
@@ -89,6 +92,9 @@ public class OBJWriter extends FilterWriter
 
     /**
      * Create an OBJ writer for the given file name, with no header and default precision.
+     * @param objFileName name of obj file to be written (corresponding .mtl and .jpg files will be written too)
+     * @throws java.io.FileNotFoundException
+     * @throws java.io.IOException
      */
     public OBJWriter(String objFileName) throws FileNotFoundException, IOException
     {
@@ -102,6 +108,8 @@ public class OBJWriter extends FilterWriter
      * @param header                a header written as a comment at start of the OBJ file and its MTL counterpart
      * @param maximumFractionDigits the maximum digits count used in fraction part of numbers,
      *                              or -1 for default value. Using -1 may cause writing nodes to be twice faster.
+     * @throws java.io.FileNotFoundException
+     * @throws java.io.IOException
      */
     public OBJWriter(String objFileName, String header,
                      int maximumFractionDigits) throws FileNotFoundException, IOException
@@ -118,6 +126,7 @@ public class OBJWriter extends FilterWriter
      * Create an OBJ writer that will writes in <code>out</code> stream,
      * with no header and default precision.
      * @param out an output stream to which 3D nodes will be written at OBJ format
+     * @throws java.io.IOException
      */
     public OBJWriter(OutputStream out) throws IOException
     {
@@ -131,6 +140,7 @@ public class OBJWriter extends FilterWriter
      * @param header                a header written as a comment at start of the stream
      * @param maximumFractionDigits the maximum digits count used in fraction part of numbers,
      *                              or -1 for default value. Using -1 may cause writing nodes to be twice faster.
+     * @throws java.io.IOException
      */
     public OBJWriter(OutputStream out, String header,
                      int maximumFractionDigits) throws IOException
@@ -141,6 +151,8 @@ public class OBJWriter extends FilterWriter
     /**
      * Create an OBJ writer that will writes in <code>out</code> stream,
      * with no header and default precision.
+     * @param out                    the stream into which 3D nodes will be written at OBJ format
+     * @throws java.io.IOException
      */
     public OBJWriter(Writer out) throws IOException
     {
@@ -154,6 +166,7 @@ public class OBJWriter extends FilterWriter
      * @param header                a header written as a comment at start of the stream
      * @param maximumFractionDigits the maximum digits count used in fraction part of numbers,
      *                              or -1 for default value. Using -1 may cause writing nodes to be twice faster.
+     * @throws java.io.IOException
      */
     public OBJWriter(Writer out, String header,
                      int maximumFractionDigits) throws IOException
@@ -172,6 +185,8 @@ public class OBJWriter extends FilterWriter
 
     /**
      * Writes header to <code>writer</code>
+     * @param  writer                   the stream into which 3D nodes will be written at OBJ format
+     * @throws java.io.IOException
      */
     private void writeHeader(Writer writer) throws IOException
     {

@@ -35,7 +35,10 @@ import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -71,11 +74,14 @@ import org.visnow.vn.lib.utils.events.MouseRestingEvent;
 import org.visnow.vn.lib.utils.events.MouseRestingListener;
 import org.visnow.vn.system.main.VisNow;
 import static org.apache.commons.math3.util.FastMath.*;
+import org.visnow.vn.geometries.parameters.DataMappingParams;
 import org.visnow.vn.geometries.utils.ColorMapper;
 import org.visnow.vn.geometries.viewer3d.MoviesManager.*;
 import org.visnow.vn.geometries.viewer3d.controls.SavedTransforms;
 import org.visnow.vn.geometries.viewer3d.controls.light_editor.LightsEditor;
 import static org.visnow.vn.geometries.viewer3d.lights.EditableLight.LightType.*;
+import org.visnow.vn.lib.basic.writers.WriteOBJ.OBJWriter;
+import org.visnow.vn.lib.templates.visualization.modules.RenderWindowListeningModule;
 import org.visnow.vn.lib.utils.SwingInstancer;
 
 
@@ -1643,8 +1649,48 @@ public final class Display3DPanel
         } catch (IOException e) {
             LOGGER.error("I/O exception for " + file.getAbsolutePath());
         }
-
         fireFrameRendered();
+    }
+    
+    private static final File TEMP_DIRECTORY = new File(System.getProperty("java.io.tmpdir"));
+    
+    public void writeOBJ()
+    {
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("uuuu_MM_dd__HH_mm_ss");
+        LocalDateTime now = LocalDateTime.now();
+        String tmpName = dtf.format(now);
+        File newDirectory = new File(TEMP_DIRECTORY, tmpName);
+        newDirectory.mkdir();
+        String dirPath = newDirectory.getAbsolutePath();
+        System.out.println(dirPath);
+        for (GeometryObject obj : rootObject.getChildren()) {
+            if (!obj.has2DGeometry()) {
+                LOGGER.warn("Object " + obj.getName() + " has no surfaces - skipping");
+            }
+            DataMappingParams mappingParams = obj.getDataMappingParams();
+            if (mappingParams != null) {
+                RenderWindowListeningModule r = obj.getCreator();
+                String mName = obj.getName();
+                if (r != null && r instanceof ModuleCore)
+                    mName = ((ModuleCore) r).getName();
+                boolean conv = mappingParams.convertColormapToTexture();
+                mappingParams.convertColormapToTexture(true);
+                String path = dirPath + File.separator + mName.replaceAll("\\W", "_") + ".obj";
+                System.out.println("" + this + " writing to " + path);
+                try {
+                    File f = new File(path);
+                    try (OBJWriter writer = new OBJWriter(f)) {
+                        writer.writeNode(obj.getGeometryObj());
+                    }
+                    System.out.println("done");
+                } catch (FileNotFoundException ex) {
+                    LOGGER.error("FileNotFoundException exception in writeOBJ tmpName");
+                } catch (IOException ex) {
+                    LOGGER.error("I/O exception in writeOBJ tmpName");
+                }
+                mappingParams.convertColormapToTexture(conv);
+            }
+        }
     }
 
     public void writeScene(String sceneFile)
@@ -1751,7 +1797,7 @@ public final class Display3DPanel
                 Font actualFont = new Font("Dialog", 0, 18);
                 vGraphics.setFont(actualFont);
                 vGraphics.setColor(Color.MAGENTA);
-                if(currentFPS >= 0.0 && !(new Float(currentFPS)).isInfinite() )
+                if(currentFPS >= 0.0 && !((Double)currentFPS).isInfinite())
                     vGraphics.drawString(String.format("FPS: %4.1f", currentFPS), 10, 10+actualFont.getSize());
                 else
                     vGraphics.drawString("FPS: n/a", 10, 10+actualFont.getSize());

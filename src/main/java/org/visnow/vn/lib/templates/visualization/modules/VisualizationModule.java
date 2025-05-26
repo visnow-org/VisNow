@@ -124,7 +124,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
     {
         outObj.setCreator(this);
         timestamp = TimeStamper.getTimestamp();
-        outObj.setName("object" + timestamp);
+        outObj.setName(this.getName() + timestamp);
         outObj2DStruct.setName("object" + timestamp);
         ioParams.addChangeListener(evt -> {
             System.out.println("" + this + " writing to " + ioParams.getFileName());

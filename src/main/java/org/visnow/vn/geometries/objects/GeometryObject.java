@@ -46,12 +46,20 @@ import org.jogamp.java3d.TextureAttributes;
 import org.jogamp.java3d.Transform3D;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import org.jogamp.java3d.Geometry;
+import org.jogamp.java3d.IndexedQuadArray;
+import org.jogamp.java3d.IndexedTriangleArray;
+import org.jogamp.java3d.IndexedTriangleFanArray;
+import org.jogamp.java3d.IndexedTriangleStripArray;
+import org.jogamp.java3d.QuadArray;
+import org.jogamp.java3d.TriangleArray;
+import org.jogamp.java3d.TriangleFanArray;
+import org.jogamp.java3d.TriangleStripArray;
 import org.jogamp.vecmath.Color3f;
 import org.jogamp.vecmath.Point3f;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.LightDirectionListener;
-import org.visnow.vn.geometries.events.TransformEvent;
 import org.visnow.vn.geometries.events.TransformListener;
 import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
@@ -380,7 +388,6 @@ public class GeometryObject implements GeometryParent, Comparable
                 updateAppearance(g.getChild(i));
             }
         }
-
     }
 
     @Override
@@ -545,6 +552,11 @@ public class GeometryObject implements GeometryParent, Comparable
 
     }
 
+    public DataMappingParams getDataMappingParams()
+    {
+        return dataMappingParams;
+    }
+    
     @Override
     public void setExtents(float[][] ext)
     {
@@ -661,6 +673,37 @@ public class GeometryObject implements GeometryParent, Comparable
             }
         } catch (Exception e) {
         }
+    }
+    
+    public boolean has2DGeometry(Node node)
+    {
+        if (node instanceof Group) {
+            Group g = (Group) node;
+            if (!g.getCapability(Group.ALLOW_CHILDREN_READ) || g.getUserData() instanceof GeometryObject)
+                return false;
+            int n = g.numChildren();
+            for (int i = 0; i < n; i++) 
+                if (has2DGeometry(g.getChild(i)))
+                    return true;
+        }
+        else if (node instanceof OpenShape3D) {
+            OpenShape3D s = (OpenShape3D) node;
+            int nG = s.numGeometries();
+            for (int i = 0; i < nG; i++) {
+                Geometry g = s.getGeometry(i);
+                if (g instanceof QuadArray ||               g instanceof TriangleArray ||
+                    g instanceof IndexedQuadArray ||        g instanceof IndexedTriangleArray ||
+                    g instanceof TriangleFanArray ||        g instanceof TriangleStripArray ||
+                    g instanceof IndexedTriangleFanArray || g instanceof IndexedTriangleStripArray   )
+                    return true;
+            }
+        }            
+        return false;
+    } 
+    
+    public boolean has2DGeometry()
+    {
+        return has2DGeometry(geometryObj);
     }
 
     public void traverseGeometry(Node node, int function)

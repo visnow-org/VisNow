@@ -31,11 +31,9 @@ package org.visnow.vn.geometries.parameters;
 import static com.pixelmed.dicom.DicomDirectoryRecordType.image;
 import org.jogamp.java3d.utils.image.TextureLoader;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.ImageIO;
 import org.jogamp.java3d.ImageComponent2D;
 import org.jogamp.java3d.Texture;
 import org.jogamp.java3d.Texture2D;
@@ -110,7 +108,8 @@ public class DataMappingParams
     protected boolean lastActive = true;
     protected boolean cellDataMapped = false;
     protected int colorMapModification = NO_MAP_MODIFICATION;
-    protected int colorMode = COLORMAPPED;
+    protected int colorMode  = COLORMAPPED;
+    private int stdColorMode = COLORMAPPED;
     protected float blendRatio = 0.5f;
     protected byte[] invalidColor = new byte[]{0, 0, 0};
 
@@ -491,21 +490,27 @@ public class DataMappingParams
         return convertColormapToTexture;
     }
 
-    public void convertColormapToTexture(boolean convertColormapTOTexture)
+    public void convertColormapToTexture(boolean convertColormapToTexture)
     {
-        this.convertColormapToTexture = convertColormapTOTexture;
-        if (colorMode != COLORMAPPED || !convertColormapToTexture)
-            return;
-        if (colorMapModification == NO_MAP_MODIFICATION) 
-            cmapImage = ColorMapImages.colormapImage(colorMap0.getRGBColorTable());
+        this.convertColormapToTexture = convertColormapToTexture;
+        if (convertColormapToTexture) {
+            if (colorMode != COLORMAPPED)
+                return;
+            stdColorMode = colorMode;
+            if (colorMapModification == NO_MAP_MODIFICATION) 
+                cmapImage = ColorMapImages.colormapImage(colorMap0.getRGBColorTable());
+            else 
+                cmapImage = ColorMapImages.colormapImage(colorMap0.getRGBColorTable(),
+                                                         colorMap1.getRGBColorTable(),
+                                                         blendRatio);
+            uParams.setColorRange(colorMap0.componentRange.clone());
+            vParams.setColorRange(colorMap1.componentRange.clone());
+            setTexture(cmapImage);
+            setColorMode(UVTEXTURED);
+            fireStateChanged(RenderEvent.GEOMETRY);
+        }
         else 
-            cmapImage = ColorMapImages.colormapImage(colorMap0.getRGBColorTable(),
-                                                     colorMap1.getRGBColorTable(),
-                                                     blendRatio);
-        uParams.setColorRange(colorMap0.componentRange.clone());
-        vParams.setColorRange(colorMap1.componentRange.clone());
-        setTexture(cmapImage);
-        setColorMode(UVTEXTURED);
+            setColorMode(stdColorMode);
     }
 
     public boolean isCellDataMapped()
@@ -625,6 +630,7 @@ public class DataMappingParams
 
     public void setColorMode(int colorMode)
     {
+        System.out.println("setting color mode "+colorMode);
         this.colorMode = colorMode;
         colormapLegendParameters.setEnabled(colorMode == COLORMAPPED &&
             colorMapModification == NO_MAP_MODIFICATION &&

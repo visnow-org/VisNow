@@ -28,7 +28,6 @@
 
 package org.visnow.vn.lib.basic.mappers.TubeGlyphs;
 
-import java.awt.Color;
 import org.jogamp.java3d.*;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jscic.CellArray;
@@ -131,6 +130,31 @@ public class TubeGlyphs extends VisualizationModule
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         outObj.addGeometry2D(colormapLegend);
     }
+    
+    
+
+    public void createTubes(Parameters p)
+    {
+        if (outGroup != null)
+            outGroup.detach();
+        outGroup = new OpenBranchGroup();
+        data = inField.getComponent(p.get(SELECTED_COMPONENT));
+        gt = new Templates.TubeTemplate(p.get(LEVEL_OF_DETAILS));
+        nGlyphs = 0;
+        for (CellSet cellSet : inField.getCellSets()) {
+            if (cellSet.getBoundaryCellArray(CellType.SEGMENT) != null &&
+                cellSet.getBoundaryCellArray(CellType.SEGMENT).getNCells() != 0)
+                nGlyphs += cellSet.getBoundaryCellArray(CellType.SEGMENT).getNCells();
+            else if (cellSet.getCellArray(CellType.SEGMENT) != null &&
+                     cellSet.getCellArray(CellType.SEGMENT).getNCells() != 0)
+                nGlyphs += cellSet.getCellArray(CellType.SEGMENT).getNCells();
+        }
+        if (nGlyphs == 0)
+            return;
+        
+    }
+    
+    
 
     public void createTubeGlyphs(Parameters p)
     {
@@ -150,7 +174,7 @@ public class TubeGlyphs extends VisualizationModule
         }
         if (nGlyphs == 0)
             return;
-        nstrip = nGlyphs * gt.getNstrips();
+        nstrip = nGlyphs;
         nvert = nGlyphs * gt.getNverts();
         nind = nGlyphs * gt.getNinds();
         ncol = 2 * nGlyphs;

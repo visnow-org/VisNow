@@ -104,6 +104,7 @@ public class RegularField2DGeometry extends RegularFieldGeometry
                     return;
                 int extent = e.getUpdateExtent();
                 int cMode = dataMappingParams.getColorMode();
+        System.out.println("render event "+cMode);    
                 if (renderingParams.getDisplayMode() == RenderingParams.BACKGROUND)
                     cMode = DataMappingParams.UNCOLORED;
                 if (currentColorMode < 0) {
