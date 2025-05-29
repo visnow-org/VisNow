@@ -47,7 +47,7 @@ import org.visnow.vn.engine.core.ParameterName;
 /**
  * Parameters for PAC reader.
  *
- * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author Piotr Wendykier (piotr.wendykier@gmail.com)
  */
 public class ReadPACShared
 {

@@ -51,7 +51,7 @@ import org.visnow.vn.system.main.VisNow;
 /**
  * GUI for PAC reader.
  *
- * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author Piotr Wendykier (piotr.wendykier@gmail.com)
  */
 public class GUI extends javax.swing.JPanel
 {

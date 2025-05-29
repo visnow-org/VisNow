@@ -63,7 +63,7 @@ import org.visnow.vn.system.utils.usermessage.Level;
 /**
  * Reader for PAC files.
  *
- * @author Piotr Wendykier (p.wendykier@uksw.edu.pl)
+ * @author Piotr Wendykier (piotr.wendykier@gmail.com)
  */
 public class ReadPAC extends OutFieldVisualizationModule
 {
