@@ -170,9 +170,11 @@ public class GlyphsObject extends DataMappedGeometryObject
 
     public void prepareGlyphs()
     {
+        if (getCurrentViewer() == null)
+            return;
         if (localToWindow == null)
             localToWindow = getCurrentViewer().getLocToWin();
-        if (getCurrentViewer() == null || localToWindow == null || fontParams == null || inField == null)
+        if (localToWindow == null || fontParams == null || inField == null)
             return;
         fontParams.createFontMetrics(localToWindow,
                                      getCurrentViewer().getWidth(),
