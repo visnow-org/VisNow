@@ -27,6 +27,7 @@
             <core package="org.visnow.vn.lib.basic.readers.ReadUCD"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadOBJ"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadLAS"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadPAC"/>
             <core package="org.visnow.vn.lib.basic.readers.ExtendedReadGADGET2"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadEnSightGoldCase"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadFluent"/>

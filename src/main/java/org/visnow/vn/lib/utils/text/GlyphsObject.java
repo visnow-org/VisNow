@@ -170,9 +170,11 @@ public class GlyphsObject extends DataMappedGeometryObject
 
     public void prepareGlyphs()
     {
+        if (getCurrentViewer() == null)
+            return;
         if (localToWindow == null)
             localToWindow = getCurrentViewer().getLocToWin();
-        if (getCurrentViewer() == null || localToWindow == null || fontParams == null || inField == null)
+        if (localToWindow == null || fontParams == null || inField == null)
             return;
         fontParams.createFontMetrics(localToWindow,
                                      getCurrentViewer().getWidth(),
@@ -283,7 +285,9 @@ public class GlyphsObject extends DataMappedGeometryObject
             setExtents(inField.getPreferredExtents());
         } else {
             textGlyphs = new Texts2D(baseCoords, texts, fontParams);
-            geometryObj.getCurrentViewer().refresh();
+            if(geometryObj != null && geometryObj.getCurrentViewer() != null) {
+                geometryObj.getCurrentViewer().refresh();
+            }
         }
     }
 
@@ -312,7 +316,9 @@ public class GlyphsObject extends DataMappedGeometryObject
             outGroup = null;
             String[][] texts = new String[0][1];
             textGlyphs = new Texts2D(baseCoords, texts, fontParams);
-            geometryObj.getCurrentViewer().refresh();
+            if(geometryObj != null && geometryObj.getCurrentViewer() != null) {
+                geometryObj.getCurrentViewer().refresh();
+            }
             return;
         }
         if (params.getChange() == Params.THRESHOLD_CHANGED)
