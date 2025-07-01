@@ -30,11 +30,12 @@ package org.visnow.vn.lib.templates.visualization.modules;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.util.Vector;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import org.jogamp.java3d.PickInfo;
-import org.visnow.vn.engine.core.Link;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.Output;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -49,10 +50,12 @@ import org.visnow.vn.geometries.objects.GeometryParent;
 import org.visnow.vn.geometries.parameters.PresentationParams;
 import org.visnow.vn.geometries.parameters.RenderingParams;
 import org.visnow.vn.geometries.parameters.DataMappingParams;
+import org.visnow.vn.geometries.parameters.IOParams;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.Pick3DListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import org.visnow.vn.gui.events.BooleanChangeListener;
 import org.visnow.vn.gui.events.BooleanEvent;
+import org.visnow.vn.lib.basic.writers.WriteOBJ.OBJWriter;
 import org.visnow.vn.lib.templates.visualization.guis.VisualizationModuleGUI;
 import org.visnow.vn.lib.types.VNGeometryObject;
 import org.visnow.vn.lib.utils.TimeStamper;
@@ -74,6 +77,7 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
 
     protected PresentationParams presentationParams = new PresentationParams();
     protected DataMappingParams dataMappingParams = presentationParams.getDataMappingParams();
+    protected IOParams ioParams = presentationParams.getIoParams();
     protected RenderingParams renderingParams = presentationParams.getRenderingParams();
     protected GeometryObject2DStruct outObj2DStruct = new GeometryObject2DStruct();
     protected DataMappedGeometryObject outObj = new DataMappedGeometryObject(dataMappingParams);
@@ -122,6 +126,21 @@ public abstract class VisualizationModule extends ModuleCore implements RenderWi
         timestamp = TimeStamper.getTimestamp();
         outObj.setName("object" + timestamp);
         outObj2DStruct.setName("object" + timestamp);
+        ioParams.addChangeListener(evt -> {
+            System.out.println("" + this + " writing to " + ioParams.getFileName());
+                try {
+                    File f = new File(ioParams.getFileName());
+                    try (OBJWriter writer = new OBJWriter(f)) {
+                        writer.writeNode(outObj.getGeometryObj());
+                    }
+                    System.out.println("done");
+                } catch (FileNotFoundException ex) {
+                    ex.printStackTrace();
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+        });
+        gui.setIoParams(ioParams);
         gui.setVisEventListener(new BooleanChangeListener(){
             @Override
             public void booleanChanged(BooleanEvent e)

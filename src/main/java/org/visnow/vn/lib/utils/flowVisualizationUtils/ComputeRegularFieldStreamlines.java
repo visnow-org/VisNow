@@ -188,7 +188,7 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
         nTrajects = nSrc;
         outField = InterpolationToRegularFieldStreamline.
                 createOutputStreamlines(inField, parameters.get(COMPONENT),
-                                        nSrc, nSteps, rawCoords);
+                                        nSrc, nSteps, stepXt, rawCoords);
     }
 
     protected class Streamline implements Runnable
@@ -215,8 +215,7 @@ public class ComputeRegularFieldStreamlines extends StreamlinesGeometryCore
                 try {
                     System.arraycopy(startCoords, trueDim * n, x0, 0, x0.length);
                     stepXt[n] = RungeKutta.fourthOrderRK(vInt, x0, effectiveScale, nBackward, 
-                                                              rawCoords[n]);
-
+                                                         rawCoords[n]);
                 } catch (Exception e) {
                 }
             }

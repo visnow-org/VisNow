@@ -1,3 +1,5 @@
+
+// <editor-fold defaultstate="collapsed" desc="License">            
 /*
  *    VisNow
  *    Copyright (C) 2006-2019 University of Warsaw, ICM
@@ -25,24 +27,16 @@
  *  have any questions.
  *
  */
+// </editor-fold>      
+package org.visnow.vn.gui.events;
 
-package org.visnow.vn.lib.basic.mappers.TubeGlyphs;
-
-import org.visnow.jscic.DataContainerSchema;
-import org.visnow.vn.engine.core.ParameterName;
+import java.awt.event.MouseListener;
 
 /**
  *
- * @author pregulski
+ * @author know
  */
-public class TubeGlyphsShared
+public interface ReplyingMouseListener extends MouseListener
 {
-    static final ParameterName<Integer> SELECTED_COMPONENT = new ParameterName("Selected component");
-    static final ParameterName<Boolean> BACKGROUND = new ParameterName("Background");
-    static final ParameterName<Float> SCALE = new ParameterName("scale");
-    static final ParameterName<Integer> LEVEL_OF_DETAILS = new ParameterName("Level of details");
-
-    static final ParameterName<DataContainerSchema> META_SCHEMA = new ParameterName("META field schema");
-    static final ParameterName<Float> META_SCALE_MAX = new ParameterName("META scale max");
-    static final ParameterName<Boolean> META_BGR_ENABLED = new ParameterName("META bgr enabled");
+    public boolean reply();
 }

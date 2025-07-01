@@ -162,7 +162,7 @@ public class VNPlugin
         } catch (IOException | ParserConfigurationException | SAXException | VNOuterDataException | DOMException ex) {
             libraryName = null;
         }
-
+        LOGGER.info("loading library " + libraryName);
     }
 
     public boolean loadNative()

@@ -92,7 +92,6 @@ import org.visnow.vn.lib.basic.mappers.ConnectedComponents.ConnectedComponents;
 // import org.visnow.vn.lib.basic.mappers.TensorGlyphs.TensorGlyphs; // Moved to experimental projects (common subdirectory) as of 2015/01/15
 import org.visnow.vn.lib.basic.mappers.TextGlyphs.TextGlyphs;
 import org.visnow.vn.lib.basic.mappers.Trajectories.Trajectories;
-import org.visnow.vn.lib.basic.mappers.TubeGlyphs.TubeGlyphs;
 import org.visnow.vn.lib.basic.mappers.VectorFieldDisplacement.VectorFieldDisplacement;
 import org.visnow.vn.lib.basic.mappers.VolumeRenderer.VolumeRenderer;
 import org.visnow.vn.lib.basic.testdata.DevelopmentTestRegularField.Geometries.AffineOrthogonal;
@@ -155,7 +154,7 @@ public class GenericMapperTest
             {new Argument(Axes3D.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(Axes3D.class, "inField", FieldType.FIELD_REGULAR, 3)},
             {new Argument(CellCenters.class, "inField", FieldType.FIELD_IRREGULAR, 3)},
-            {new Argument(CityPlot.class, "inField", FieldType.FIELD_REGULAR, 2)}, // {new Argument(DitheredGlyphs.class, "inField", FieldType.FIELD_REGULAR, 3)}, // Moved to experimental projects (common subdirectory) as of 2015/01/15
+            {new Argument(CityPlot.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(FieldMapper.class, "inField", FieldType.FIELD_REGULAR, 1)},
             {new Argument(FieldMapper.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(FieldMapper.class, "inField", FieldType.FIELD_REGULAR, 3)},
@@ -178,9 +177,6 @@ public class GenericMapperTest
             {new Argument(Isovolume.class, "inField", FieldType.FIELD_IRREGULAR, 3)},
             {new Argument(LineSlice.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(LineSlice.class, "inField", FieldType.FIELD_REGULAR, 3)},
-            //{new Argument(ObjectFlow.class, "inField", FieldType.FIELD_REGULAR, 1)}, //requires time-dependent field
-            //{new Argument(ObjectFlow.class, "inField", FieldType.FIELD_REGULAR, 2)}, //requires time-dependent field
-            //{new Argument(ObjectFlow.class, "inField", FieldType.FIELD_REGULAR, 3)}, //requires time-dependent field
             {new Argument(ObjectFlow.class, "inField", FieldType.FIELD_IRREGULAR, 3, TestIrregularFieldFlow.class.getName())},
             {new Argument(ParallelCoordinates.class, "inField", FieldType.FIELD_REGULAR, 1, Argument.TEST_REGULAR_FIELD_MODULE_NAME, Viewer2D.class.getName())},
             {new Argument(ParallelCoordinates.class, "inField", FieldType.FIELD_REGULAR, 2, Argument.TEST_REGULAR_FIELD_MODULE_NAME, Viewer2D.class.getName())},
@@ -199,16 +195,11 @@ public class GenericMapperTest
             {new Argument(Streamlines.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(Streamlines.class, "inField", FieldType.FIELD_REGULAR, 3)},
             {new Argument(ConnectedComponents.class, "inField", FieldType.FIELD_IRREGULAR, 3, VNLogo.class.getName())},
-            // {new Argument(TensorGlyphs.class, "inField", FieldType.FIELD_REGULAR, 3)},  // Moved to experimental projects (common subdirectory) as of 2015/01/15
             {new Argument(TextGlyphs.class, "inField", FieldType.FIELD_REGULAR, 1)},
             {new Argument(TextGlyphs.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(TextGlyphs.class, "inField", FieldType.FIELD_REGULAR, 3)},
             {new Argument(TextGlyphs.class, "inField", FieldType.FIELD_IRREGULAR, 3)},
-            //{new Argument(Trajectories.class, "inField", FieldType.FIELD_REGULAR, 1)}, //requires time-dependent field
-            //{new Argument(Trajectories.class, "inField", FieldType.FIELD_REGULAR, 2)}, //requires time-dependent field
-            //{new Argument(Trajectories.class, "inField", FieldType.FIELD_REGULAR, 3)}, //requires time-dependent field
             {new Argument(Trajectories.class, "inField", FieldType.FIELD_IRREGULAR, 3, TestIrregularFieldFlow.class.getName())},
-            {new Argument(TubeGlyphs.class, "inField", FieldType.FIELD_IRREGULAR, 3)},
             {new Argument(VectorFieldDisplacement.class, "inField", FieldType.FIELD_REGULAR, 1)},
             {new Argument(VectorFieldDisplacement.class, "inField", FieldType.FIELD_REGULAR, 2)},
             {new Argument(VectorFieldDisplacement.class, "inField", FieldType.FIELD_REGULAR, 3)},

@@ -68,11 +68,11 @@ public class ColorMapManager
     public final static int SAMPLING_TABLE = 256;
     public final static int SAMPLING = SAMPLING_TABLE - 1;
     private static ColorMapManager singleton;
-    private Vector<DefaultColorMap1D> colorMaps1D;
-    private Vector<ColorMap2D> colorMaps2D;
-    final public PropertyChangeSupport propertyChangeSupport;
+    private static Vector<DefaultColorMap1D> colorMaps1D = new Vector<>();
+    private static Vector<ColorMap2D> colorMaps2D =        new Vector<>();
+    final public PropertyChangeSupport propertyChangeSupport = new PropertyChangeSupport(this);
 
-    private void initStandardColormaps1D()
+    static
     {
         // rainbow
         {
@@ -229,9 +229,6 @@ public class ColorMapManager
             RGBChannelColorMap1D cm = new RGBChannelColorMap1D("Medical", true, pos, colors);
             colorMaps1D.addElement(cm);
         }
-
-
-                
         // geographical saturated
         {
             Color[] colors = {
@@ -409,21 +406,11 @@ public class ColorMapManager
             RGBChannelColorMap1D cm = new RGBChannelColorMap1D("Medical", true, pos, colors);
             colorMaps1D.addElement(cm);
         }
-    }
-
-    private void initStandardColormaps2D()
-    {
         colorMaps2D.addElement(new ChannelColorMap2D("Black & White"));
     }
 
     protected ColorMapManager()
     {
-        this.colorMaps1D = new Vector<DefaultColorMap1D>();
-        this.colorMaps2D = new Vector<ColorMap2D>();
-        this.propertyChangeSupport = new PropertyChangeSupport(this);
-
-        initStandardColormaps1D();
-        initStandardColormaps2D();
     }
 
     public static ColorMapManager getInstance()
@@ -454,43 +441,43 @@ public class ColorMapManager
         propertyChangeSupport.firePropertyChange("ColorMaps", null, cm);
     }
 
-    public ColorMapComboboxModel getColorMap2DListModel()
+    public static ColorMapComboboxModel getColorMap2DListModel()
     {
         ColorMapComboboxModel colorMapComboboxModel = new ColorMapComboboxModel(2);
         return colorMapComboboxModel;
     }
 
-    public ColorMapComboboxModel getColorMap1DListModel()
+    public static ColorMapComboboxModel getColorMap1DListModel()
     {
         return new ColorMapComboboxModel(1);
     }
 
-    public DefaultColorMap1D getColorMap1D(int index)
+    public static DefaultColorMap1D getColorMap1D(int index)
     {
         return colorMaps1D.get(index);
     }
 
-    public ColorMap2D getColorMap2D(int index)
+    public static ColorMap2D getColorMap2D(int index)
     {
         return colorMaps2D.get(index);
     }
 
-    public int getColorMap1DIndex(DefaultColorMap1D colorMap1D)
+    public static int getColorMap1DIndex(DefaultColorMap1D colorMap1D)
     {
         return colorMaps1D.indexOf(colorMap1D);
     }
 
-    public int getColorMap2DIndex(ColorMap2D colorMap2D)
+    public static int getColorMap2DIndex(ColorMap2D colorMap2D)
     {
         return colorMaps2D.indexOf(colorMap2D);
     }
 
-    public int getColorMap1DCount()
+    public static int getColorMap1DCount()
     {
         return colorMaps1D.size();
     }
 
-    public int getColorMap2DCount()
+    public static int getColorMap2DCount()
     {
         return colorMaps2D.size();
     }

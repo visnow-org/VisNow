@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="area boundaries" class="AreaBoundaries">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="2"/>
+                <param name="DATA_VECLEN" value="1"/>
+            </acceptor>
+        </input>
+        <input name="threshold" type="java.lang.Float" modifiers="TRIGGERING:HIDDEN"/>
+    </inputs>
+
+    <outputs>
+        <output name="isolineField" type="org.visnow.vn.lib.types.VNIrregularField">
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <parameters>
+    </parameters>
+    <description value="Creates isolines bounding map areas"/>
+</module>

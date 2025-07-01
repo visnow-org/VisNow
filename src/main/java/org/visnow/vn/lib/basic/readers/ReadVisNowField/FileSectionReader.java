@@ -49,7 +49,6 @@ import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jscic.dataarrays.StringDataArray;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.BooleanArrayIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataElementIOSchema;
-import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.DataFileSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FieldIOSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileType;

@@ -42,6 +42,7 @@ import org.visnow.jscic.dataarrays.DataArrayType;
 import org.visnow.jlargearrays.LogicLargeArray;
 import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jscic.DataContainer;
+import org.visnow.jscic.PolystripCellArray;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
 
@@ -91,14 +92,14 @@ public class IrregularFieldHeaderParser extends HeaderParser
                 case ACCEPTED:
                     String[] strings = res.get(0);
                     int type = -1;
-                    int n = 0;
+                    int nCells = 0;
                     cell_type_loop:
                     for (int i = 0; i < PREFIXES.length; i++)
                         for (String item : PREFIXES[i]) {
                             if (strings[0].startsWith(item)) {
                                 type = i;
                                 try {
-                                    n = Integer.parseInt(strings[1]);
+                                    nCells = Integer.parseInt(strings[1]);
                                 } catch (NumberFormatException e) {
                                 }
                                 break cell_type_loop;
@@ -106,19 +107,38 @@ public class IrregularFieldHeaderParser extends HeaderParser
                             if (strings[1].startsWith(item)) {
                                 type = i;
                                 try {
-                                    n = Integer.parseInt(strings[0]);
+                                    nCells = Integer.parseInt(strings[0]);
                                 } catch (NumberFormatException e) {
-
                                 }
                                 break cell_type_loop;
                             }
                         }
                     if (type == -1)
                         break;
-                    int[] nodes = new int[n * CellType.getType(type).getNVertices()];
-                    int[] dataIndices = new int[n];
-                    byte[] orientations = new byte[n];
-                    CellArray ca = new CellArray(CellType.getType(type), nodes, orientations, dataIndices);
+                    CellType cellType  = CellType.getType(type);
+                    int nCellNodes = cellType.getNVertices();
+                    int[] nodes = new int[nCells * nCellNodes];
+                    int[] dataIndices = new int[nCells];
+                    byte[] orientations = new byte[nCells];
+                    CellArray ca;
+                    ca = new CellArray(cellType, nodes, orientations, dataIndices);
+                    if ((cellType == CellType.SEGMENT || cellType == CellType.TRIANGLE) && 
+                        strings.length > 3 && strings[2].toLowerCase().startsWith("poly")) {
+                        Vector<Integer> polystripLengths = new Vector<>();
+                        for (int i = 3; i < strings.length; i++) {
+                            String string = strings[i];
+                                try {
+                                    int polyLen = Integer.parseInt(string);
+                                    polystripLengths.add(polyLen);
+                                } catch (NumberFormatException e) {
+                                }
+                        }
+                        int[] polyLengths = new int[polystripLengths.size()];
+                        for (int i = 0; i < polyLengths.length; i++) 
+                            polyLengths[i] = polystripLengths.get(i);
+                        ca.setPolystripSizes(polyLengths);
+                    }
+                    
                     cellSet.addCells(ca);
                     break;
                 case EOF:
@@ -213,9 +233,10 @@ public class IrregularFieldHeaderParser extends HeaderParser
             parseAxesDescription(irregularField);
             parseExtentEntry(irregularField);
             parseDataItems(irregularField);
-            CellSet newCellSet = null;
-            while ((newCellSet = parseCellSetEntry()) != null)
+            CellSet newCellSet;
+            while ((newCellSet = parseCellSetEntry()) != null) {
                 irregularField.addCellSet(newCellSet);
+            }
             field = irregularField;
 
             for (CellSet cellSet : irregularField.getCellSets())
@@ -316,12 +337,16 @@ public class IrregularFieldHeaderParser extends HeaderParser
                             return cOffset + offUnit;
                     }
                 } else {
-                    for (int i = 0; i < PREFIXES.length; i++)
+                    for (int i = 0; i < PREFIXES.length; i++) {
+                        
                         for (String item : PREFIXES[i])
                             if (dataID[1].startsWith(item)) {
+                                CellArray ca =  cs.getCellArray(CellType.getType(i));
                                 if (dataID[2].startsWith("ind")) {
-                                    IntArrayIOSchema aSch = new IntArrayIOSchema(cs, new IntLargeArray(cs.getCellArray(CellType.getType(i)).getDataIndices()), 1,
-                                                                                 cs.getCellArray(CellType.getType(i)).getNCells(), -1, offsets[0], offsets[1]);
+                                    if (ca.getDataIndices() == null)
+                                        ca.setDataIndices(new int[ca.getNCells()]);
+                                    IntArrayIOSchema aSch = new IntArrayIOSchema(cs, new IntLargeArray(ca.getDataIndices()), 1,
+                                                                                 ca.getNCells(), -1, offsets[0], offsets[1]);
                                     parsedSchema.dataElementFound(cs.getName() + ":" + CellType.getType(i).getPluralName() + ":indices");
                                     compSchemas.add(aSch);
 
@@ -329,15 +354,17 @@ public class IrregularFieldHeaderParser extends HeaderParser
                                         return cOffset + 4;
                                     else
                                         return cOffset + 1;
-                                } else if (dataID[2].startsWith("ori")) {
-                                    BooleanArrayIOSchema aSch = new BooleanArrayIOSchema(cs, new LogicLargeArray(cs.getCellArray(CellType.getType(i)).getOrientations()), 1,
-                                                                                         cs.getCellArray(CellType.getType(i)).getNCells(), 0, offsets[0], offsets[1]);
+                                } else if (dataID[2].startsWith("ori") && ca.getOrientations() != null) {
+                                    if (ca.getOrientations() == null)
+                                        ca.setOrientations(new byte[ca.getNCells()]);
+                                    BooleanArrayIOSchema aSch = new BooleanArrayIOSchema(cs, new LogicLargeArray(ca.getOrientations()), 1,
+                                                                                         ca.getNCells(), 0, offsets[0], offsets[1]);
                                     compSchemas.add(aSch);
                                     return cOffset + 1;
                                 } else {
                                     int vlen = CellType.getType(i).getNVertices();
-                                    IntArrayIOSchema aSch = new IntArrayIOSchema(cs, new IntLargeArray(cs.getCellArray(CellType.getType(i)).getNodes()), vlen,
-                                                                                 cs.getCellArray(CellType.getType(i)).getNCells(), -1, offsets[0], offsets[1]);
+                                    IntArrayIOSchema aSch = new IntArrayIOSchema(cs, new IntLargeArray(ca.getNodes()), vlen,
+                                                                                 ca.getNCells(), -1, offsets[0], offsets[1]);
                                     parsedSchema.dataElementFound(cs.getName() + ":" + CellType.getType(i).getPluralName() + ":nodes");
                                     compSchemas.add(aSch);
                                     if (fileType.isBinary())
@@ -346,6 +373,7 @@ public class IrregularFieldHeaderParser extends HeaderParser
                                         return cOffset + vlen;
                                 }
                             }
+                    }
                 }
             }
         }

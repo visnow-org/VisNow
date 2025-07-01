@@ -29,14 +29,19 @@
 package org.visnow.vn.geometries.objects;
 
 import java.awt.Color;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
 import org.visnow.vn.geometries.objects.generics.OpenTransformGroup;
+import org.visnow.vn.geometries.parameters.IOParams;
 import org.visnow.vn.geometries.parameters.PresentationParams;
 import org.visnow.vn.geometries.parameters.TransformParams;
+import org.visnow.vn.lib.basic.writers.WriteOBJ.OBJWriter;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -74,6 +79,21 @@ abstract public class FieldGeometry extends DataMappedGeometryObject
     public FieldGeometry(String name, PresentationParams presentationParams)
     {
         super(name, presentationParams.getDataMappingParams());
+        presentationParams.getIoParams().addChangeListener(evt -> {
+            IOParams ioParams = presentationParams.getIoParams();
+            System.out.println("" + this + " writing to " + ioParams.getFileName());
+                try {
+                    File f = new File(ioParams.getFileName());
+                    OBJWriter writer = new OBJWriter(f);
+                    writer.writeNode(geometries);
+                    writer.close();
+                    System.out.println("done");
+                } catch (FileNotFoundException ex) {
+                    ex.printStackTrace();
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+        });
         transformParams = presentationParams.getTransformParams();
         debug = VisNow.isDebug();
     }

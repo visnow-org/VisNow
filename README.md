@@ -23,7 +23,7 @@ Building VisNow from sources
 ==================================
 
 Prerequisites:
-- JDK 1.8
+- JDK 1.16 or higher
 - Apache Maven version >=3.6
 - cloned VisNow repository
 
@@ -38,7 +38,9 @@ To run VisNow from the command line after a successful buid execute:
 
 or 
 
-`java -jar target/VisNow-<version>-SNAPSHOT.jar` replacing <version> with current version build.
+`java -Xmx<heap> --add-exports=java.desktop/sun.awt=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED-jar target/VisNow-<version>-SNAPSHOT-with-dependencies.jar` 
+replacing <heap> with available RAM (e.g. 31G for a 32GB platform, leaving 1G for system 
+and replacing <version> with current version build.
 
 
 Migrating VisNow from Ant to Maven

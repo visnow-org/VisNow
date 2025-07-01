@@ -41,15 +41,15 @@ public class AnimatedStreamParams extends Parameters
 
     public static enum ANIMATION {FORWARD, STOP, BACK};
     
-    public static final String SEGMENT_COUNT = "segment count";
+    public static final String SEGMENT_COUNT  = "segment count";
     public static final String SEGMENT_GAP    = "segment gap";
     public static final String LINE_WIDTH     = "line width";
     public static final String DELAY          = "delay";
     public static final String ANIMATE        = "animate";
 
     private static ParameterEgg[] eggs = new ParameterEgg[]{
-        new ParameterEgg<Integer>(SEGMENT_COUNT, ParameterType.dependent, 20),
-        new ParameterEgg<Integer>(SEGMENT_GAP, ParameterType.dependent, 1),
+        new ParameterEgg<Integer>(SEGMENT_COUNT, ParameterType.dependent, 50),
+        new ParameterEgg<Float>(SEGMENT_GAP, ParameterType.dependent, 1.f),
         new ParameterEgg<Float>(LINE_WIDTH, ParameterType.dependent, 1.f),
         new ParameterEgg<Integer>(DELAY, ParameterType.independent, 0),
         new ParameterEgg<ANIMATION>(ANIMATE, ParameterType.independent, ANIMATION.STOP)
@@ -60,16 +60,16 @@ public class AnimatedStreamParams extends Parameters
         super(eggs);
     }
 
-    public int getGap()
+    public float getGap()
     {
-        return (Integer) getValue(SEGMENT_GAP);
+        return (Float) getValue(SEGMENT_GAP);
     }
 
-    public void setGap(int val)
+    public void setGap(float val)
     {
         if (val < 0)
             return;
-        setValue(SEGMENT_GAP, val);
+        setValue(SEGMENT_GAP, val / 100f);
         fireParameterChanged(SEGMENT_GAP);
     }
 

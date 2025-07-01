@@ -320,7 +320,8 @@ public class GUI extends javax.swing.JPanel
         componentListActive = true;
         switch (dimNum) {
             case 1:
-                dimSlider.setAll(100, 10000, 1000);
+                dimSlider.setAll(10, 10000, 1000);
+                dimSlider.setAll(10, 10000, 10);
                 geometryTypeCombo.setModel(new DefaultComboBoxModel(geoms1D));
                 geometryTypeCombo.setSelectedIndex(1);
                 break;

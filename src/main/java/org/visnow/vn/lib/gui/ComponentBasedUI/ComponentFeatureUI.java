@@ -28,19 +28,10 @@
 
 package org.visnow.vn.lib.gui.ComponentBasedUI;
 
-import java.awt.BorderLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import javax.swing.JButton;
-import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import org.visnow.vn.gui.swingwrappers.UserActionListener;
 import org.visnow.vn.gui.swingwrappers.UserEvent;
-import org.visnow.vn.gui.widgets.WidePopupComboBox;
 
 /**
  *

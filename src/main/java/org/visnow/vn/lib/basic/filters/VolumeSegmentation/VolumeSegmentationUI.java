@@ -131,7 +131,7 @@ public class VolumeSegmentationUI extends JPanel
                 }
             }
         });
-        rangeUI.setComponentValue(range);
+        rangeUI.setComponentRange(range);
         for (int i = 0; i < segSteps.length; i++) 
            stepsLabels.put(3 * i, new JLabel(segSteps[i]));
         maxSimValSlider.setLabelTable(stepsLabels);

@@ -35,6 +35,7 @@ import java.io.LineNumberReader;
 import java.io.PrintWriter;
 import java.util.Vector;
 import javax.swing.JFileChooser;
+import javax.swing.JPanel;
 import org.visnow.vn.geometries.objects.SignalingTransform3D;
 import javax.swing.JTree;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -57,6 +58,7 @@ public class PresentationGUI extends javax.swing.JPanel
     protected PresentationParams currentParams = null;
     protected DefaultMutableTreeNode top = null;
     protected String lastPath = null;
+    protected JPanel writeOBJPanel  = new JPanel();
 
     /**
      * Creates new form ColoringGUI
@@ -68,6 +70,7 @@ public class PresentationGUI extends javax.swing.JPanel
         FileNameExtensionFilter dataFilter = new FileNameExtensionFilter("presentation params files", "prp", "PRP");
         paramsFileChooser.setFileFilter(dataFilter);
     }
+    
 
     private void setChildrenParams(DefaultMutableTreeNode node, PresentationParams params)
     {

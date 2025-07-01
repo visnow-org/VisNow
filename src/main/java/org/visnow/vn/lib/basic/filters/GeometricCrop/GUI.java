@@ -424,7 +424,7 @@ public class GUI extends javax.swing.JPanel
     
     void setRange(ComponentSubrange range)
     {
-        componentSubrangeUI.setComponentValue(range);
+        componentSubrangeUI.setComponentRange(range);
         range.addChangeListener(new ChangeListener(){
             @Override
             public void stateChanged(ChangeEvent e)

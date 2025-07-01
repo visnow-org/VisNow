@@ -16,14 +16,7 @@
     <outputs>
         <output name="outField" type="org.visnow.vn.lib.types.VNIrregularField">
         </output>
-        <output name="treeField" type="org.visnow.vn.lib.types.VNIrregularField">
-        </output>
         <output name="mapField" type="org.visnow.vn.lib.types.VNRegularField">
-        </output>
-        <output name="segmentField" type="org.visnow.vn.lib.types.VNRegularField">
-            <schema>
-                <param name="NDIMS" value="1"/>
-            </schema>
         </output>
         <geometryOutput/>
     </outputs>

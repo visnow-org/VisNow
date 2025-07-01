@@ -28,7 +28,6 @@
 
 package org.visnow.vn.lib.utils.numeric.ODE;
 
-import java.util.Arrays;
 import org.visnow.vn.lib.utils.interpolation.FieldPosition;
 
 public class RungeKutta
@@ -57,7 +56,7 @@ public class RungeKutta
             System.arraycopy(dx_dt, 0, last_dx_dt, 0, nSpace);
 
         // iteration over allowed steps: iStep is current step number
-            for (iStep = step0 + dir;  iStep < nSteps && iStep >= 0; iStep += dir) {
+            for (iStep = step0 + dir;  iStep < nSteps && iStep > 0; iStep += dir) {
                 dx_dt = g.derivn(x);
                 if (dx_dt == null)
                     break;
@@ -98,6 +97,8 @@ public class RungeKutta
 
 /**
  * Fourth order Runge-Kutta for n (nSpace) ordinary differential equations (ODE)
+ * for regular vector field on trivialregular grid (x,y,z)=(i,j,k)
+ * fills in trajectory in index coordinates)
  * @param g      Deriv object providing RHS for the dx/dt = v(x) equation
  * @param x0     initial conditions (start point)
  * @param dt     timestep
@@ -118,7 +119,6 @@ public class RungeKutta
                 bdrySteps[0] = compute(nSpace, g, x0, dt, step0, -1, trajectory);
             if (step0 < nsteps - 1)
                 bdrySteps[1] = compute(nSpace, g, x0, dt, step0, 1, trajectory);
-            
         } catch (Exception e) {
         }
         return bdrySteps;
@@ -147,7 +147,7 @@ public class RungeKutta
             lastPos = positions[step0] = g.getPosition(step0);
 
         // iteration over allowed steps: iStep is current step number
-            for (iStep = step0 + dir;  iStep < nSteps && iStep >= 0; iStep += dir) {
+            for (iStep = step0 + dir;  iStep < nSteps && iStep > 0; iStep += dir) {
                 dx_dt = g.derivn(x);
                 if (dx_dt == null)
                     break;
@@ -195,6 +195,7 @@ public class RungeKutta
 
 /**
  * Fourth order Runge-Kutta for n (nSpace) ordinary differential equations (ODE)
+ * used for irregular vector fields (fills irregular field position data)
  * @param g      Deriv object providing RHS for the dx/dt = v(x) equation
  * @param x0     initial conditions (start point)
  * @param dt     timestep

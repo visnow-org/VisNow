@@ -77,14 +77,12 @@ public class AnimatedStreamGUI extends javax.swing.JPanel
 
         setLayout(new java.awt.GridBagLayout());
 
-        segmentCountSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        segmentCountSlider.setMajorTickSpacing(5);
-        segmentCountSlider.setMaximum(50);
-        segmentCountSlider.setMinimum(5);
+        segmentCountSlider.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
+        segmentCountSlider.setMajorTickSpacing(20);
+        segmentCountSlider.setMinimum(10);
         segmentCountSlider.setMinorTickSpacing(1);
         segmentCountSlider.setPaintLabels(true);
         segmentCountSlider.setPaintTicks(true);
-        segmentCountSlider.setValue(20);
         segmentCountSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "segment count", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12))); // NOI18N
         segmentCountSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -101,11 +99,12 @@ public class AnimatedStreamGUI extends javax.swing.JPanel
         add(segmentCountSlider, gridBagConstraints);
 
         gapSlider.setFont(new java.awt.Font("Dialog", 0, 10)); // NOI18N
-        gapSlider.setMajorTickSpacing(50);
+        gapSlider.setMajorTickSpacing(20);
+        gapSlider.setMaximum(80);
+        gapSlider.setMinimum(20);
         gapSlider.setMinorTickSpacing(5);
         gapSlider.setPaintLabels(true);
         gapSlider.setPaintTicks(true);
-        gapSlider.setValue(1);
         gapSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, " gap between segments ", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12))); // NOI18N
         gapSlider.addChangeListener(new javax.swing.event.ChangeListener()
         {
@@ -159,12 +158,12 @@ public class AnimatedStreamGUI extends javax.swing.JPanel
         lineWidthSlider.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "line width", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Dialog", 0, 12))); // NOI18N
         lineWidthSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 lineWidthSliderUserChangeAction(evt);
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         gridBagConstraints = new java.awt.GridBagConstraints();

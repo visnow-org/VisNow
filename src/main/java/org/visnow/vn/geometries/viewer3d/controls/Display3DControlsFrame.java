@@ -76,7 +76,7 @@ public class Display3DControlsFrame extends javax.swing.JFrame
         setPreferredSize(new java.awt.Dimension(260, 600));
         getContentPane().add(controlPanel, java.awt.BorderLayout.CENTER);
 
-        setSize(new java.awt.Dimension(277, 565));
+        setSize(new java.awt.Dimension(388, 656));
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 

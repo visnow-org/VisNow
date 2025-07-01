@@ -33,12 +33,10 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
-import org.visnow.vn.lib.utils.numeric.ODE.Deriv;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jscic.utils.MatrixMath;
 import org.visnow.jlargearrays.FloatLargeArray;
-import org.visnow.vn.lib.utils.numeric.ODE.RandomizedRungeKutta;
 
 /**
  *
@@ -139,6 +137,8 @@ public class ComputeRegularFieldStreamlines extends ComputeStreamlines
             }
         if (params.computeDiffusion())
             return;
+        
+        
         nvert = nSrc * nForward;
         lines = new int[2 * nSrc * (nForward - 1)];
         coords = new float[3 * nvert];

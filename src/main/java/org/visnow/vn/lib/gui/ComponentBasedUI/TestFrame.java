@@ -41,6 +41,7 @@ import java.io.PrintWriter;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JPanel;
@@ -60,6 +61,7 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.value.ComponentValue;
 import org.visnow.vn.lib.gui.ComponentBasedUI.value.ComponentValueUI;
 
 import javax.swing.JLabel;
+import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import static org.apache.commons.math3.util.FastMath.*;
 import org.visnow.jscic.RegularField;
@@ -74,12 +76,11 @@ public class TestFrame extends javax.swing.JFrame
     ComponentValue cv = new ComponentValue();
     ComponentSubrange cr = new ComponentSubrange();
     ComponentValuesArray ca = new ComponentValuesArray();
-    ComponentScale cs = new ComponentScale();
+    ComponentScale cs = new ComponentScale(sch -> sch.isRealNumeric(), true, true, true);
     RegularField outField0, outField1, outField2;
     ComponentFeature[] params = {cv, cr, cs, ca};
     RegularField[] flds;
     String[] names;
-    int selCom = 0;
 
     /**
      * Creates new form TestFrame
@@ -87,7 +88,7 @@ public class TestFrame extends javax.swing.JFrame
     public TestFrame()
     {
         initComponents();
-        this.setBounds(500,200,270,720);
+        this.setBounds(500,200,320,720);
         createTestPoints0();
         createTestPoints1();
         createTestPoints3();
@@ -141,7 +142,7 @@ public class TestFrame extends javax.swing.JFrame
         scaleUI.setComponentScale(cs);
         cr.setPseudoComponentsAllowed(true);
         cr.setContainerSchema(outField0.getSchema());
-        rangeUI.setComponentValue(cr);
+        rangeUI.setComponentRange(cr);
         cr.setFireOnUpdate(true);
         ca.setPreferredCount(10);
         arrayUI.setComponentValuesArray(ca);
@@ -174,11 +175,12 @@ public class TestFrame extends javax.swing.JFrame
         jPanel3 = new JPanel();
         saveButton = new JButton();
         loadButton = new JButton();
+        jSpinner1 = new JSpinner();
 
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(180, 770));
         setPreferredSize(new Dimension(166, 775));
-        getContentPane().setLayout(new GridBagLayout());
+        getContentPane().setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
 
         switchButton.setText("multistateButton1");
         switchButton.addChangeListener(new ChangeListener()
@@ -188,11 +190,7 @@ public class TestFrame extends javax.swing.JFrame
                 switchButtonStateChanged(evt);
             }
         });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        getContentPane().add(switchButton, gridBagConstraints);
+        getContentPane().add(switchButton);
 
         jButton1.setText("next component");
         jButton1.addActionListener(new ActionListener()
@@ -202,18 +200,8 @@ public class TestFrame extends javax.swing.JFrame
                 jButton1ActionPerformed(evt);
             }
         });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        getContentPane().add(jButton1, gridBagConstraints);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 10;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        getContentPane().add(jPanel1, gridBagConstraints);
+        getContentPane().add(jButton1);
+        getContentPane().add(jPanel1);
 
         dynamicBox.setText("dynamic update");
         dynamicBox.addActionListener(new ActionListener()
@@ -223,26 +211,15 @@ public class TestFrame extends javax.swing.JFrame
                 dynamicBoxActionPerformed(evt);
             }
         });
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        getContentPane().add(dynamicBox, gridBagConstraints);
+        getContentPane().add(dynamicBox);
 
-        valueUI.setBorder(BorderFactory.createEtchedBorder());
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        getContentPane().add(valueUI, gridBagConstraints);
+        valueUI.setBorder(BorderFactory.createTitledBorder("component value ui"));
+        getContentPane().add(valueUI);
 
-        rangeUI.setBorder(BorderFactory.createEtchedBorder());
+        rangeUI.setBorder(BorderFactory.createTitledBorder("component range ui"));
         rangeUI.setMinimumSize(new Dimension(180, 95));
         rangeUI.setPreferredSize(new Dimension(100, 100));
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        getContentPane().add(rangeUI, gridBagConstraints);
+        getContentPane().add(rangeUI);
 
         jPanel2.setLayout(new GridBagLayout());
 
@@ -265,21 +242,13 @@ public class TestFrame extends javax.swing.JFrame
         gridBagConstraints.weightx = 1.0;
         jPanel2.add(jTextField1, gridBagConstraints);
 
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        getContentPane().add(jPanel2, gridBagConstraints);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        getContentPane().add(scaleUI, gridBagConstraints);
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        getContentPane().add(arrayUI, gridBagConstraints);
+        getContentPane().add(jPanel2);
+
+        scaleUI.setBorder(BorderFactory.createTitledBorder("component scale ui"));
+        getContentPane().add(scaleUI);
+
+        arrayUI.setBorder(BorderFactory.createTitledBorder("componennt val array ui"));
+        getContentPane().add(arrayUI);
 
         saveButton.setText("save");
         saveButton.addActionListener(new ActionListener()
@@ -301,10 +270,8 @@ public class TestFrame extends javax.swing.JFrame
         });
         jPanel3.add(loadButton);
 
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
-        getContentPane().add(jPanel3, gridBagConstraints);
+        getContentPane().add(jPanel3);
+        getContentPane().add(jSpinner1);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -499,6 +466,7 @@ public class TestFrame extends javax.swing.JFrame
     protected JPanel jPanel1;
     protected JPanel jPanel2;
     protected JPanel jPanel3;
+    protected JSpinner jSpinner1;
     protected JTextField jTextField1;
     protected JButton loadButton;
     protected ComponentSubrangeUI rangeUI;

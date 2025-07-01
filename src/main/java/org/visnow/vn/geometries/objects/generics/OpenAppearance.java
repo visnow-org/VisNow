@@ -29,6 +29,7 @@
 package org.visnow.vn.geometries.objects.generics;
 
 import org.jogamp.java3d.Appearance;
+import org.jogamp.java3d.PolygonAttributes;
 import org.jogamp.java3d.TextureAttributes;
 
 /**

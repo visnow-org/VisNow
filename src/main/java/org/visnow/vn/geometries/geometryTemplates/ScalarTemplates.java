@@ -30,6 +30,7 @@ package org.visnow.vn.geometries.geometryTemplates;
 
 import java.util.Arrays;
 import static org.apache.commons.math3.util.FastMath.*;
+import static org.visnow.vn.geometries.geometryTemplates.Glyph.LINE_STRIPS;
 
 /**
  *
@@ -130,6 +131,91 @@ public class ScalarTemplates
                                   0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1};
             pntsIndex = new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
             clrsIndex = new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+        }
+    }
+    
+    public static class StarTemplate extends Glyph
+    {
+        static float[] p0 = new float[]{0, 0, 1};
+        static float[] p1 = new float[]{1, 0, 0};
+        static float[] p2 = new float[]{0, 1, 0};
+
+        static float[] q0 = new float[]{0, 1, 0};
+        static float[] q1 = new float[]{0, 0, 1};
+        static float[] q2 = new float[]{-1, 0, 0};
+        /**
+         * Creates a new instance of StarTemplate
+         * @param lod level of detail
+         */
+        public StarTemplate(Integer lod)
+        {
+            name = "star";
+            type = LINE_STRIPS;
+            refinable = true;
+            nstrips = 2 * lod * lod;
+            nverts  =  ninds  = 4 * lod * lod;
+            strips  = new int[nstrips];
+            verts =     new float[3*nverts];
+            pntsIndex = new int[ninds];
+            clrsIndex = new int[ninds];
+
+            int k = 0;
+            for (int i = 0; i < lod; i++) {
+                for (int j = 0; j < lod - i; j++) {
+                    float t0 = (float) i / (lod - 1);
+                    float t2 = lod - i - 1 > 0 ?
+                               (1.f - t0) * (float) j / (lod - i - 1):
+                                0.f;
+                    float t1 = 1.f - t0 - t2;
+                    float r = 0.f;
+                    for (int l = 0; l < 3; l++) {
+                        verts[3 * k + l] = t0 * p0[l] + t1 * p1[l] + t2 * p2[l];
+                        r += verts[3 * k + l] * verts[3 * k + l];
+                    }
+                    r = (float) sqrt(r);
+                    for (int l = 0; l < 3; l++)
+                        verts[3 * k + l] /= r;
+                    k += 1;
+                }
+                for (int j = 0; j < i; j++) {
+                    float t0 = (float) (lod - 1 - i) / (lod - 1);
+                    float t2 = (1.f - t0) * (float) (j + 1) / i;
+                    float t1 = 1.f - t0 - t2;
+                    float r = 0.f;
+                    for (int l = 0; l < 3; l++) {
+                        verts[3 * k + l] = t0 * q0[l] + t1 * q1[l] + t2 * q2[l];
+                        r += verts[3 * k + l] * verts[3 * k + l];
+                    }
+                    r = (float) sqrt(r);
+                    for (int l = 0; l < 3; l++)
+                        verts[3 * k + l] /= r;
+                    k += 1;
+                }
+            }
+
+            for (int i = 0; i < k; i++) {
+                verts[3 * (i + k)] =          verts[3 * i];
+                verts[3 * (i + k) + 1] =     -verts[3 * i + 2];
+                verts[3 * (i + k) + 2] =      verts[3 * i + 1];
+            }
+            for (int i = 0; i < 2 * k; i++) {
+                verts[3 * (i + 2 * k)] =     -verts[3 * i];
+                verts[3 * (i + 2 * k) + 1] = -verts[3 * i + 1];
+                verts[3 * (i + 2 * k) + 2] = -verts[3 * i + 2];
+            }
+            Arrays.fill(strips, 2);
+            Arrays.fill(clrsIndex, 0);
+            for (int i = 0; i < nstrips; i++)
+                strips[i] = 2;
+            for (int i = 0; i < 2 * k; i++) {
+                pntsIndex[2 * i] = i;
+                pntsIndex[2 * i + 1] = i + 2 * k;
+            }
+        }
+
+        public StarTemplate()
+        {
+            this(3);
         }
     }
 
@@ -239,89 +325,5 @@ public class ScalarTemplates
         }
     }
 
-    public static class StarTemplate extends Glyph
-    {
-        static float[] p0 = new float[]{0, 0, 1};
-        static float[] p1 = new float[]{1, 0, 0};
-        static float[] p2 = new float[]{0, 1, 0};
-
-        static float[] q0 = new float[]{0, 1, 0};
-        static float[] q1 = new float[]{0, 0, 1};
-        static float[] q2 = new float[]{-1, 0, 0};
-        /**
-         * Creates a new instance of StarTemplate
-         * @param lod level of detail
-         */
-        public StarTemplate(Integer lod)
-        {
-            name = "star";
-            type = LINE_STRIPS;
-            refinable = true;
-            nstrips = 2 * lod * lod;
-            nverts  =  ninds  = 4 * lod * lod;
-            strips  = new int[nstrips];
-            verts =     new float[3*nverts];
-            pntsIndex = new int[ninds];
-            clrsIndex = new int[ninds];
-
-            int k = 0;
-            for (int i = 0; i < lod; i++) {
-                for (int j = 0; j < lod - i; j++) {
-                    float t0 = (float) i / (lod - 1);
-                    float t2 = lod - i - 1 > 0 ?
-                               (1.f - t0) * (float) j / (lod - i - 1):
-                                0.f;
-                    float t1 = 1.f - t0 - t2;
-                    float r = 0.f;
-                    for (int l = 0; l < 3; l++) {
-                        verts[3 * k + l] = t0 * p0[l] + t1 * p1[l] + t2 * p2[l];
-                        r += verts[3 * k + l] * verts[3 * k + l];
-                    }
-                    r = (float) sqrt(r);
-                    for (int l = 0; l < 3; l++)
-                        verts[3 * k + l] /= r;
-                    k += 1;
-                }
-                for (int j = 0; j < i; j++) {
-                    float t0 = (float) (lod - 1 - i) / (lod - 1);
-                    float t2 = (1.f - t0) * (float) (j + 1) / i;
-                    float t1 = 1.f - t0 - t2;
-                    float r = 0.f;
-                    for (int l = 0; l < 3; l++) {
-                        verts[3 * k + l] = t0 * q0[l] + t1 * q1[l] + t2 * q2[l];
-                        r += verts[3 * k + l] * verts[3 * k + l];
-                    }
-                    r = (float) sqrt(r);
-                    for (int l = 0; l < 3; l++)
-                        verts[3 * k + l] /= r;
-                    k += 1;
-                }
-            }
-
-            for (int i = 0; i < k; i++) {
-                verts[3 * (i + k)] =          verts[3 * i];
-                verts[3 * (i + k) + 1] =     -verts[3 * i + 2];
-                verts[3 * (i + k) + 2] =      verts[3 * i + 1];
-            }
-            for (int i = 0; i < 2 * k; i++) {
-                verts[3 * (i + 2 * k)] =     -verts[3 * i];
-                verts[3 * (i + 2 * k) + 1] = -verts[3 * i + 1];
-                verts[3 * (i + 2 * k) + 2] = -verts[3 * i + 2];
-            }
-            Arrays.fill(strips, 2);
-            Arrays.fill(clrsIndex, 0);
-            for (int i = 0; i < nstrips; i++)
-                strips[i] = 2;
-            for (int i = 0; i < 2 * k; i++) {
-                pntsIndex[2 * i] = i;
-                pntsIndex[2 * i + 1] = i + 2 * k;
-            }
-        }
-
-        public StarTemplate()
-        {
-            this(3);
-        }
-    }
 
 }

@@ -28,8 +28,10 @@
 
 package org.visnow.vn.lib.gui.ComponentBasedUI.scale;
 
+import java.util.function.Predicate;
 import org.visnow.jscic.DataContainerSchema;
 import org.visnow.jscic.FieldSchema;
+import org.visnow.jscic.dataarrays.DataArraySchema;
 import org.visnow.vn.gui.events.FloatValueModificationEvent;
 import org.visnow.vn.gui.events.FloatValueModificationListener;
 import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeature;
@@ -45,10 +47,9 @@ import org.visnow.vn.lib.utils.SwingInstancer;
  */
 public class ComponentScale extends ComponentFeature
 {
-    public enum ScaleAlgorithm {SCALE_BY_AVG, SCALE_BY_EXT, SCALE_BY_RMS, SCALE_BY_MAX, SCALE_BY_SIGMA};
+    public enum ScaleAlgorithm {SCALE_BY_AVG, SCALE_BY_EXT, SCALE_BY_RMS, SCALE_BY_MAX, SCALE_BY_SIGMA, SCALE_CONSTANT};
     
     protected float value = 1;
-    
     /**
      * indicates denominator in default value computation
      */
@@ -61,14 +62,14 @@ public class ComponentScale extends ComponentFeature
      * indicates the logarithmic range of scale range slider in UI:
      * the slider will range from default/scaleRange to default*scaleRange
      */
-    protected float scaleRange = 10;
+    protected float scaleRange = 30;
     protected float scaleLow   = 1.f/scaleRange;
     protected float scaleUp    = scaleRange;
     
     protected float componentExtent = 1;
     protected float geometryExtent  = 1;
-    protected ComponentScaleUI valUI = null;
-    protected float initValue = geometryExtent * scaleTo / componentExtent;
+    protected float initValue = .1f;
+    protected ComponentScaleUI scaleUI = null;
     
     protected FloatValueModificationListener uiValueChangedListener = 
            new FloatValueModificationListener()
@@ -76,42 +77,101 @@ public class ComponentScale extends ComponentFeature
               @Override
               public void floatValueChanged(FloatValueModificationEvent e)
               {
-                 if (componentSchema == null || e.isAdjusting() && !continuousUpdate)
+                 if (e.isAdjusting() && !continuousUpdate)
                     return;
                  value = e.getVal();
                  fireStateChanged();
               }
            };
     
-    public ComponentScale()
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param scaleBy                  compute scale according to the specified algorithm (component max, component sigma etc.)
+     * @param scaleRange               decimal range of the slider (scale can be set from initial scale / range to initial scale * range
+     */
+    public ComponentScale(Predicate<DataArraySchema> schemaAcceptor,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          ScaleAlgorithm scaleBy, float scaleRange)
     {
-       super();
-       preferredExtentChangeBehavior = KEEP_IF_INSIDE;
+        super(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
+        this.scaleBy = scaleBy;
+        this.scaleRange = scaleRange;
     }
-
+    
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param scaleBy                  compute scale according to the specified algorithm (component max, component sigma etc.)
+     */
+    public ComponentScale(Predicate<DataArraySchema> schemaAcceptor,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          ScaleAlgorithm scaleBy)
+    {
+        super(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
+        this.scaleBy = scaleBy;
+    }
+    
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     * @param scaleRange               decimal range of the slider (scale can be set from initial scale / range to initial scale * range
+     */
+    public ComponentScale(Predicate<DataArraySchema> schemaAcceptor,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate,
+                          float scaleRange)
+    {
+        super(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
+        this.scaleRange = scaleRange;
+    }
+    
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     * @param addNull                  true if null component is admissible (e.g. null as data mapping component)
+     * @param prefereNull              true if initial selection is null component
+     * @param continuousUpdate         if true, sliders in subclasses will notify listeners dynamically 
+     */
+    public ComponentScale(Predicate<DataArraySchema> schemaAcceptor,
+                          boolean addNull, boolean prefereNull, boolean continuousUpdate)
+    {
+        super(schemaAcceptor, addNull, prefereNull, continuousUpdate, ALWAYS_RESET);
+        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
+    }
+    
+     /**
+     * Simplified constructor with proper components, no preferred names and default range reset behavior in subclasses
+     * @param schemaAcceptor           lambda schema -> schema acceptable containing all component selection details
+     */
+    public ComponentScale(Predicate<DataArraySchema> schemaAcceptor)
+    {
+        super(schemaAcceptor, false, false, false, ALWAYS_RESET);
+        preferredExtentChangeBehavior = KEEP_IF_INSIDE;
+    }
+    
     public void setScaleBy(ScaleAlgorithm scaleBy)
     {
         this.scaleBy = scaleBy;
-    }
-
-    public ComponentScale scaleBy(ScaleAlgorithm scaleBy)
-    {
-        this.scaleBy = scaleBy;
-        return this;
     }
 
     public void setScaleRange(float scaleRange)
     {
         this.scaleRange = scaleRange;
     }
-    
-    public ComponentScale scaleRange(float scaleRange)
-    {
-        this.scaleRange = scaleRange;
-        return this;
-    }
 
-    public void setExtent(float extent)
+    public void setGeometryExtent(float extent)
     {
         this.geometryExtent = extent;
     }
@@ -121,20 +181,11 @@ public class ComponentScale extends ComponentFeature
         if (componentSchema == null)
             return;
         this.value = value;
-        if (valUI != null)
-            valUI.updateValue();
+        if (scaleUI != null)
+            scaleUI.updateValue();
         fireStateChanged();
     }
-
-    void setValueFromUI(float value)
-    {
-        if (componentSchema == null)
-            return;
-        this.value = value;
-        if (continuousUpdate || valUI == null || !valUI.isAdjusting())
-            fireStateChanged();
-    }
-
+    
     public float getValue()
     {
         return value;
@@ -156,6 +207,16 @@ public class ComponentScale extends ComponentFeature
         updateComponentScale();
     }
 
+    public float getScaleLow()
+    {
+        return scaleLow;
+    }
+
+    public float getScaleUp()
+    {
+        return scaleUp;
+    }
+
     public float getInitValue()
     {
         return initValue;
@@ -164,8 +225,8 @@ public class ComponentScale extends ComponentFeature
     public void updateComponentScale()
     {
         initValue = geometryExtent * scaleTo / componentExtent;
-        if (valUI != null)
-            valUI.updateRange();
+        if (scaleUI != null)
+            scaleUI.updateRange();
         scaleLow   = initValue / scaleRange;
         scaleUp    = initValue * scaleRange;
         switch (preferredExtentChangeBehavior)
@@ -180,18 +241,13 @@ public class ComponentScale extends ComponentFeature
         case ALWAYS_KEEP:
             break;
         }
-        if (valUI != null)
-            valUI.updateValue();
+        if (scaleUI != null)
+            scaleUI.updateValue();
         fireStateChanged();
     }
-
-    @Override
-    public void setComponentSchema(String componentName)
+    
+    public void updateScaleType()
     {
-        if (fireOnUpdate) {
-            super.setComponentSchema(componentName);
-            if (componentSchema == null)
-                return;
             switch (scaleBy) {
             case SCALE_BY_AVG:
                 componentExtent = (float)componentSchema.getMeanValue();
@@ -211,7 +267,21 @@ public class ComponentScale extends ComponentFeature
                 break;
             }
             updateComponentScale();
+    }
+
+    @Override
+    public void setComponentSchema(String componentName)
+    {
+        if (componentSchema == null)
+            return;
+        if (fireOnUpdate) 
+            super.setComponentSchema(componentName);
+        if (componentSchema == null) {
+            componentExtent = 1;
+            updateComponentScale();
         }
+        else
+            updateScaleType();
     }
 
     @Override
@@ -237,10 +307,10 @@ public class ComponentScale extends ComponentFeature
     {
         if (componentSchema != null)
             setValue(scaleTo / geometryExtent);
-        if (valUI != null)
+        if (scaleUI != null)
         {
-            valUI.updateRange();
-            valUI.updateValue();
+            scaleUI.updateRange();
+            scaleUI.updateValue();
         }
     }
 
@@ -248,8 +318,8 @@ public class ComponentScale extends ComponentFeature
     protected void localUpdateUI()
     {
        if (ui != null && ui instanceof ComponentScaleUI)
-          valUI = (ComponentScaleUI)ui;
-       valUI.setListener(uiValueChangedListener);
+          scaleUI = (ComponentScaleUI)ui;
+       scaleUI.setListener(uiValueChangedListener);
     }
     
     @Override
@@ -259,13 +329,12 @@ public class ComponentScale extends ComponentFeature
             return;
         if (oldComponentNameInvalid) 
             setValue(scaleTo / geometryExtent);
-        if (valUI == null)
+        if (scaleUI == null)
            return;
         SwingInstancer.swingRunLater(() -> {
-            valUI.updateRange();
-            valUI.updateValue();
+            scaleUI.updateRange();
+            scaleUI.updateValue();
         });
-
     }
 
 }

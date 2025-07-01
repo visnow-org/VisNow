@@ -41,6 +41,10 @@ import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jlargearrays.ShortLargeArray;
 import org.visnow.jlargearrays.StringLargeArray;
+import org.visnow.jscic.CellArray;
+import org.visnow.jscic.CellSet;
+import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.cells.CellType;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.FileSectionSchema;
 import org.visnow.vn.lib.utils.StringUtils;
 import org.visnow.vn.lib.utils.io.FileIOUtils;
@@ -56,6 +60,7 @@ public class ReadASCIIColumnSectionData
     public static int readSectionData(SectionModel model, LineNumberReader reader, String filePath, String decimalSep, String entrySep)
             throws VNIOException
     {
+        
         int nComps =                        model.nItems;
         long nNodes =                       model.nData;
         int[] offsets =                     model.offsets;
@@ -72,8 +77,10 @@ public class ReadASCIIColumnSectionData
         ComplexFloatLargeArray[] cplxArrs = model.cplxArrs;
         StringLargeArray[] strArrs =        model.strArrs;
         FileSectionSchema schema =          model.sectionSchema;
+        
         try {
-            String line = "";
+
+            String line;
             String sep = entrySep;
             if (sep == null || sep.isEmpty())
                 sep = "\\s+";
@@ -142,6 +149,7 @@ public class ReadASCIIColumnSectionData
                     ind[l] += vlens[l];
                 }
             }
+        
             return 0;
         } catch (ArrayIndexOutOfBoundsException e) {
             throw new VNIOException("error in data file: line too short ", filePath, reader.getLineNumber(), schema.getHeaderFile(), schema.getHeaderLine(), e);

@@ -56,7 +56,6 @@ import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameModificatio
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.FrameRenderedListener;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEvent;
-import org.visnow.vn.geometries.viewer3d.eventslisteners.render.RenderEventListener;
 
 import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;

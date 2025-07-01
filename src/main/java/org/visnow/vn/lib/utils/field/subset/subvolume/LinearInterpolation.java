@@ -185,6 +185,8 @@ public class LinearInterpolation
         ArrayList<TimeData> interpolableData = new ArrayList<>();
         ArrayList<DataArray> components = new ArrayList<>();
         int[] vLens = new int[nInterpolable];
+        int coordComp = -1;
+        int maskComp = -1;
         int m = 0;
         for (int i = 0; i < inField.getNComponents(); i++) {
             DataArray cmp = inField.getComponent(i);
@@ -196,10 +198,12 @@ public class LinearInterpolation
         if (inField.hasCoords()) {
             interpolableData.add(inField.getCoords());
             vLens[m] = 3;
+            coordComp = m;
             m += 1;
         }
         if (inField.hasMask()) {
             interpolableData.add(inField.getMask());
+            maskComp = m;
             vLens[m] = 1;
         }
         ArrayList<TimeData> interpolatedData =
@@ -216,8 +220,8 @@ public class LinearInterpolation
                                               cmp.getPreferredPhysMinValue(),
                                               cmp.getPreferredPhysMaxValue()));
         }
-        if (inField.hasCoords())
-            outField.setCoords(interpolatedData.get(m));
+        if (coordComp >= 0)
+            outField.setCoords(interpolatedData.get(coordComp));
         else {
             float[][] affine = ((RegularField)inField).getAffine();
             int[] inDims = ((RegularField)inField).getDims();
@@ -246,7 +250,7 @@ public class LinearInterpolation
             }
             outField.setCoords(outCoords, 0);
         }
-        if (inField.hasMask())
-            outField.setMask(interpolatedData.get(m));
+        if (maskComp >= 0)
+            outField.setMask(interpolatedData.get(maskComp));
     }
 }

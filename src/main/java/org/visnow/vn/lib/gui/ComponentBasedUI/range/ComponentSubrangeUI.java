@@ -148,7 +148,7 @@ public class ComponentSubrangeUI extends ComponentFeatureUI
         rangeChanged();
     }
 
-    public void setComponentValue(ComponentSubrange param)
+    public void setComponentRange(ComponentSubrange param)
     {
         this.param = param;
         super.setComponentFeature(param);

@@ -28,13 +28,12 @@
 
 package org.visnow.vn.geometries.events;
 
-import java.util.*;
 
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public interface ProjectionListener extends EventListener
+public interface ProjectionListener
 {
     void projectionChanged(ProjectionEvent e);
 }

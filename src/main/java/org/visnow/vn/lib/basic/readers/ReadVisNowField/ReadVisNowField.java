@@ -35,12 +35,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectStreamClass;
+import java.util.Vector;
 import javax.swing.SwingUtilities;
 import org.apache.log4j.Logger;
+import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.PointField;
+import org.visnow.jscic.PolystripCellArray;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.engine.core.OutputEgg;
@@ -57,6 +60,7 @@ import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationMo
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNPointField;
 import org.visnow.vn.lib.utils.field.RemoveEmptyComponents;
+import org.visnow.vn.lib.utils.io.CategoryDataIOUtils;
 import org.visnow.vn.lib.utils.io.VNIOException;
 import org.visnow.vn.system.main.VisNow;
 
@@ -89,8 +93,8 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             computeUI = new GUI();
             computeUI.setParameters(parameters);
             ui.addComputeGUI(computeUI);
+            setPanel(ui);
         });
-        setPanel(ui);
     }
 
     @Override
@@ -210,6 +214,7 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                     return;
                 }
                 outField = schema.getField();
+                        
                 if (outField == null) {
                     outputNullField();
                     return;
@@ -231,17 +236,49 @@ public class ReadVisNowField extends OutFieldVisualizationModule
                     rf.run();
                     setProgress((float) i / schema.getFileSchemas().size());
                 }
+                if (outField instanceof IrregularField) {
+                    IrregularField irrField = (IrregularField)outField;
+                    for (CellSet cellSet  : irrField.getCellSets()) {
+                        for (int iCellArray = 0; iCellArray < cellSet.getCellArrays().length; iCellArray++) {
+                            CellArray cellArray = cellSet.getCellArrays()[iCellArray];
+                            if (cellArray != null && cellArray.getPolystripSizes() != null) {   
+                                Vector<int[]> polystrips = new Vector<>();
+                                for (int i = 0; i < cellArray.getPolystripSizes().length; i++) 
+                                    polystrips.add(new int[cellArray.getPolystripSizes()[i]]);
+                                int[] nodes = cellArray.getNodes();
+                                int nCellNodes = cellArray.getNCellNodes();
+                                int nCells = cellArray.getNCells();
+                                int skip = nCellNodes - 1;
+                                int iSeg = 0;
+                                for (int[] polystrip : polystrips) {
+                                    for (int i = 0; i < skip; i++) 
+                                        polystrip[i] = nodes[iSeg * nCellNodes + i];
+                                    for (int i = skip; i < polystrip.length; i++, iSeg++)
+                                        polystrip[i] = nodes[iSeg * nCellNodes + nCellNodes - 1];
+                                }
+                                int nPolystripCells = iSeg;
+                                int[] looseNodes  = new int[nCellNodes * (nCells - nPolystripCells)];
+                                System.arraycopy(nodes, iSeg * nCellNodes,looseNodes , 0, looseNodes.length);
+                                PolystripCellArray polyArray = 
+                                        new PolystripCellArray(cellArray.getType(), 
+                                                               polystrips, looseNodes, 
+                                                               cellArray.getOrientations(), cellArray.getDataIndices());
+                                cellSet.getCellArrays()[iCellArray] = polyArray;
+                            }
+                        }
+                    }
+                }
                 outField = RemoveEmptyComponents.removeEmptyData(outField);
                 outField.setCurrentTime(0);
                 if (outField.hasCoords())
                     outField.updatePreferredExtents();
                 if (headerParser.isUpdatePhysicalExtents())
-                if (outField.hasMask())
-                    for (DataArray da : outField.getComponents())
-                        da.recomputeStatistics(outField.getMask(), false);
-                else
-                    for (DataArray da : outField.getComponents())
-                        da.recomputeStatistics(false);
+                    if (outField.hasMask())
+                        for (DataArray da : outField.getComponents())
+                            da.recomputeStatistics(outField.getMask(), false);
+                    else
+                        for (DataArray da : outField.getComponents())
+                            da.recomputeStatistics(false);
                 if (outField instanceof IrregularField) {
                     outIrregularField = (IrregularField) outField;
                     for (CellSet cs : outIrregularField.getCellSets())
@@ -255,6 +292,9 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             }
 
         }
+        for (DataArray component : outField.getComponents()) 
+            if (component.isCategoryArray())
+                CategoryDataIOUtils.compactCategoryArray(component);
         outRegularField = null;
         outIrregularField = null;
         outPointField = null;
@@ -417,8 +457,10 @@ public class ReadVisNowField extends OutFieldVisualizationModule
             if (headerParser.isUpdatePhysicalExtents())
                 outField.setPreferredExtents(outField.getExtents(), headerParser.getPhysicalExtents());
 
-            for (DataArray da : outField.getComponents())
+            for (DataArray da : outField.getComponents()) {
+                CategoryDataIOUtils.compactCategoryArray(da);
                 da.recomputeStatistics();
+            }
 
             if (outField instanceof IrregularField) {
                 IrregularField outIrregularField = (IrregularField) outField;

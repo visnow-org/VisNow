@@ -28,13 +28,16 @@
 
 package org.visnow.vn.lib.basic.testdata.TestLineMesh;
 
+import java.util.Vector;
 import static org.apache.commons.math3.util.FastMath.*;
-import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
 import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jlargearrays.IntLargeArray;
+import org.visnow.jlargearrays.LargeArrayUtils;
+import org.visnow.jscic.PolystripCellArray;
 import org.visnow.vn.engine.core.OutputEgg;
 import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterChangeListener;
@@ -85,7 +88,7 @@ public class TestLineMesh extends OutFieldVisualizationModule
     protected Parameter[] createDefaultParameters()
     {
         return new Parameter[]{
-            new Parameter<>(MESH_SIZE, 300),};
+            new Parameter<>(MESH_SIZE, 60),};
     }
 
     @Override
@@ -94,76 +97,90 @@ public class TestLineMesh extends OutFieldVisualizationModule
         return true;
     }
 
-    public void createTestPoints(Parameters p)
+    public void createLineMesh(Parameters p)
     {
         int level = (int) (sqrt((int)p.get(MESH_SIZE)));
         if (level < 2)
             level = 2;
-        int nPoints = 2 + 2 * (level - 1) * level;
+        
+        int nPoints = 2 + 2 * (level - 1) * level;  // north/south poles and regular grid
+        
         outIrregularField = new IrregularField(nPoints);
-        FloatLargeArray coords = new FloatLargeArray((long) nPoints * 3, false);
-        int nSegments = 2 * (2 * (level - 1) + 1) * level;
-        FloatLargeArray data = new FloatLargeArray(nPoints, false);
-        FloatLargeArray data1 = new FloatLargeArray(nPoints, false);
-        int[] cells = new int[2 * nSegments];
-        int[] cellDataIndices = new int[nSegments];
-        float[] cellData = new float[nSegments];
+        float[]  coords = new float[3 * nPoints];
+        
+        int nParallelCells   = (level - 1) * 2 * level;
+        int nMeridianCells   = 2 * level * level;
+        int nSegments = nParallelCells + nMeridianCells;
+        
+        float[] data =  new float[nPoints];
+        float[] data1 =  new float[nPoints];
+        
+        
+        Vector<int[]> polylines  = new Vector<>();
+        int[] cellDataIndices =    new int[nSegments];
+        for (int i = 0; i < cellDataIndices.length; i++) 
+            cellDataIndices[i] = i;
+        float[] cellData =  new float[nSegments];
         float[] cellData1 = new float[nSegments];
+        
+        float[] northPole  = new float[] {0, 0, 1};
+        float[] southPole  = new float[] {0, 0, -1};
+        System.arraycopy(northPole, 0, coords, 0, 3);
+        data[0] = 1;
+        data[1] = 0;
+        System.arraycopy(southPole, 0, coords, coords.length - 3, 3);
+        data[nPoints - 1] = 1;
+        data1[nPoints - 1] = 0;
+        
         double d = PI / level;
-        coords.setFloat(0, 0);
-        coords.setFloat(1, 0);
-        coords.setFloat(2, 1);
-        data.setFloat(0, 1);
-        data1.setFloat(0, 0);
-        long k = 3;
         int l = 0;
-        int pointNumber = 1;
-        for (int i = 1; i < level; i++) {
+        for (int i = 1, k = 1; i < level; i++, l++) {   // coords, node data and parallels
             float cosPsi = (float) cos(i * d);
             float sinPsi = (float) sin(i * d);
-            for (int j = 0; j < 2 * level; j++, k += 3, pointNumber += 1, l += 4) {
-                data.setFloat(pointNumber, cosPsi);
-                data1.setFloat(pointNumber, sinPsi * (float) cos(4 * j * d));
-                coords.setFloat(k, (float) (sinPsi * cos(j * d)));
-                coords.setFloat(k + 1, (float) (sinPsi * sin(j * d)));
-                coords.setFloat(k + 2, cosPsi);
-                if (i == 1)
-                    cells[l] = 0;
-                else
-                    cells[l] = pointNumber - 2 * level;
-                cells[l + 1] = cells[l + 2] = pointNumber;
-                if (j < 2 * level - 1)
-                    cells[l + 3] = pointNumber + 1;
-                else
-                    cells[l + 3] = pointNumber - (2 * level - 1);
+            int[] poly = new int[2 * level + 1];
+            for (int j = 0; j < 2 * level; j++, k++, l++) {
+                data[k] = cosPsi;
+                data1[k] = sinPsi * (float) cos(4 * j * d);
+                coords[3 * k] =      (float) (sinPsi * cos(j * d));
+                coords[3 * k + 1] =  (float) (sinPsi * sin(j * d));
+                coords[3 * k + 2] =  cosPsi;
+                poly[j] = 1 + (i - 1) * 2 * level + j;
+                cellData[l] =  cosPsi;
+                cellData1[l] = (float) cos(6 * j * d);
             }
+            poly[2 * level] = poly[0];
+            polylines.add(poly);
         }
-        data.setFloat(pointNumber, -1);
-        data1.setFloat(pointNumber, 0);
-        coords.setFloat(k, 0);
-        coords.setFloat(k + 1, 0);
-        coords.setFloat(k + 2, -1);
-
-        pointNumber = 1 + 2 * (level - 2) * level;
-        for (int j = 0; j < 2 * level; j++, pointNumber += 1, l += 2) {
-            cells[l] = pointNumber;
-            cells[l + 1] = nPoints - 1;
+        l = nParallelCells;
+        for (int i = 0; i < 2 * level; i++) {
+            int[] poly  = new int[level + 1];
+            poly[0] = 0;
+            cellData[l] = cellData1[l] = (float) cos(6 * i * d);
+            l += 1;
+            for (int j = 1; j < level; j++, l++) {
+                poly[j] = (j - 1) * 2 * level + i + 1;
+                cellData[l] = cellData1[l] = (float) cos(6 * i * d);
+            }
+            poly[level] = nPoints - 1;
+            polylines.add(poly);
         }
-        for (int i = 0; i < cellData.length; i++) {
-            cellData[i] = cellDataIndices[i] = i;
-            cellData1[i] = coords.getFloat(3 * cells[2 * i]);
-        }
-        CellArray ca = new CellArray(CellType.SEGMENT, cells, null, cellDataIndices);
+        
+        outIrregularField.setCurrentCoords(new FloatLargeArray(coords));
+        PolystripCellArray ca = new PolystripCellArray(CellType.SEGMENT, polylines, null, cellDataIndices);
+        ca.setDataIndices(cellDataIndices);
         CellSet cs = new CellSet();
         cs.setCellArray(ca);
         cs.addComponent(DataArray.create(cellData, 1, "c"));
         cs.addComponent(DataArray.create(cellData1, 1, "c1"));
-        cs.generateDisplayData(coords);
-        FloatLargeArray v = new FloatLargeArray(coords.length(), false);
-        for (long i = 0; i < v.length(); i++)
-            v.setFloat(i, coords.getFloat(i) / (2 + coords.getFloat(i)));
+        cs.generateDisplayData(outIrregularField.getCurrentCoords());
+        FloatLargeArray v = new FloatLargeArray(coords.length);
+        for (int i = 0; i < v.length(); i++)
+            v.setFloat(i, coords[i] / (2 + coords[i]));
+        IntLargeArray index = new IntLargeArray(nPoints);
+        for (int i = 0; i < nPoints; i++) 
+            index.setInt(i, i);
         outIrregularField.addCellSet(cs);
-        outIrregularField.setCurrentCoords(coords);
+        outIrregularField.addComponent(DataArray.create(index, 1, "index"));
         outIrregularField.addComponent(DataArray.create(data, 1, "z"));
         outIrregularField.addComponent(DataArray.create(data1, 1, "z2"));
         outIrregularField.addComponent(DataArray.create(v, 3, "v"));
@@ -184,7 +201,7 @@ public class TestLineMesh extends OutFieldVisualizationModule
         }
         notifyGUIs(p, false, false);
 
-        createTestPoints(p);
+        createLineMesh(p);
         setOutputValue("outField", new VNIrregularField(outIrregularField));
         outField = outIrregularField;
         outField.setName("Test line mesh");

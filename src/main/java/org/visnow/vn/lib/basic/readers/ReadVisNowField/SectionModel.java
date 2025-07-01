@@ -351,4 +351,9 @@ class SectionModel
             modelComponentIndex += nCoords;
         }
     }
+
+    public Field getOutField()
+    {
+        return outField;
+    }
 }

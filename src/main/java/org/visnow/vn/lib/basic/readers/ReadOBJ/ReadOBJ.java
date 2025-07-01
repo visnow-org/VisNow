@@ -38,8 +38,12 @@ import org.jogamp.java3d.GeometryArray;
 import org.jogamp.java3d.IndexedTriangleArray;
 import org.jogamp.java3d.Shape3D;
 import javax.swing.SwingUtilities;
+import org.jogamp.java3d.Appearance;
 import org.jogamp.java3d.BranchGroup;
 import static org.jogamp.java3d.GeometryArray.TEXTURE_COORDINATE_2;
+import org.jogamp.java3d.Group;
+import org.jogamp.java3d.Node;
+import org.jogamp.java3d.PolygonAttributes;
 import org.visnow.jscic.CellArray;
 import org.visnow.jscic.CellSet;
 import org.visnow.jscic.IrregularField;
@@ -151,6 +155,29 @@ public class ReadOBJ extends OutFieldVisualizationModule
     private boolean arrayHasUV(IndexedTriangleArray ita) {
         return ita.getTexCoordSetCount() > 0 && ((ita.getVertexFormat() | TEXTURE_COORDINATE_2) != 0);
     }
+        
+    private void setCull(Node node)   
+    {
+        if (node == null) {
+            System.out.println("null");
+            return;
+        }
+        if (node instanceof Shape3D) {
+            Appearance a = ((Shape3D)node).getAppearance();
+            if (a != null)
+                if (a.getPolygonAttributes() != null)
+                    a.getPolygonAttributes().setCullFace(PolygonAttributes.CULL_NONE);
+            else
+            a.setPolygonAttributes(new PolygonAttributes(PolygonAttributes.POLYGON_FILL, 
+                                                         PolygonAttributes.CULL_NONE, 001f));
+        }
+        if (!(node instanceof Group))
+            return;
+        Group g = (Group) node;
+        int n = g.numChildren();
+        for (int i = 0; i < n; i++) 
+            setCull(g.getChild(i));
+    }
 
     public Pair<IrregularField, GeometryObject> createOBJGeometry(String path)
     {
@@ -160,7 +187,8 @@ public class ReadOBJ extends OutFieldVisualizationModule
         }
 
         ObjectFile a = new ObjectFile();
-        a.setFlags(ObjectFile.RESIZE | ObjectFile.TRIANGULATE | ObjectFile.STRIPIFY);
+        a.setFlags(ObjectFile.TRIANGULATE | ObjectFile.STRIPIFY);
+//        a.setFlags(ObjectFile.RESIZE | ObjectFile.TRIANGULATE | ObjectFile.STRIPIFY);
 
         Scene s = null;
 
@@ -188,6 +216,7 @@ public class ReadOBJ extends OutFieldVisualizationModule
         BranchGroup sceneGroup;
         try {
             sceneGroup = s.getSceneGroup();
+            setCull(sceneGroup);
         } catch (Exception ex) {
             LOGGER.info("Incorrect parsing format of obj");
             VisNow.get().userMessageSend(this, "Incorrect parsing format of obj", "Change format of: " + path + " ", org.visnow.vn.system.utils.usermessage.Level.ERROR);
