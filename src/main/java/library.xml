@@ -49,6 +49,7 @@
             <core package="org.visnow.vn.lib.basic.readers.ReadUCD"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadOBJ"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadLAS"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadPAC"/>
             <core package="org.visnow.vn.lib.basic.readers.ExtendedReadGADGET2"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadEnSightGoldCase"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadFluent"/>
@@ -182,6 +183,7 @@
         <core package="org.visnow.vn.lib.basic.writers.WriteSTL"/>
         <core package="org.visnow.vn.lib.basic.writers.HDF5Writer"/>
         <core package="org.visnow.vn.lib.basic.writers.CSVWriter"/>
+        <core package="org.visnow.vn.lib.basic.writers.NIfTIWriter"/>
     </folder>
     <folder name="special viewers">
         <core package="org.visnow.vn.lib.basic.viewers.MultiViewer3D"/>

@@ -31,8 +31,10 @@ package org.visnow.vn.lib.basic.viewers.FieldViewer3D.Geometry;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.FileWriter;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import org.visnow.jscic.IrregularField;
 
@@ -57,21 +59,20 @@ public class ReadWritePAC
         if (pds == null || cds == null || filePath == null)
             return;
 
-        try {
-            File f = new File(filePath);
-            BufferedReader input = new BufferedReader(new FileReader(f));
 
+        try (FileInputStream fis = new FileInputStream(filePath);
+             InputStreamReader isr = new InputStreamReader(fis, StandardCharsets.UTF_8);
+             BufferedReader input = new BufferedReader(isr))
+        {
             String line;
-
+            
             line = input.readLine();
             if (line == null || (!line.equals("points and connections data file") && !line.equals("#PAC data file"))) {
-                input.close();
                 return;
             }
 
             line = input.readLine();
             if (line == null || !line.startsWith("points")) {
-                input.close();
                 return;
             }
             String[] tmp = line.split(" ");
@@ -104,7 +105,6 @@ public class ReadWritePAC
             line = input.readLine();
             line = input.readLine();
             if (line == null || !line.startsWith("connections")) {
-                input.close();
                 return;
             }
             tmp = line.split(" ");
@@ -114,7 +114,6 @@ public class ReadWritePAC
             for (int i = 0; i < nConns; i++) {
                 line = input.readLine();
                 if (line == null) {
-                    input.close();
                     return;
                 }
                 tmp = line.split("\t");
@@ -122,7 +121,6 @@ public class ReadWritePAC
                 conns[i][0] = Integer.parseInt(tmp[1]);
                 conns[i][1] = Integer.parseInt(tmp[2]);
             }
-            input.close();
 
             for (int i = 0; i < nPoints; i++) {
                 if (pts[i][0] == -1 || pts[i][1] == -1 || pts[i][2] == -1) {

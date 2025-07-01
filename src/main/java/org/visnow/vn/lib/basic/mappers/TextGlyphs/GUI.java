@@ -322,6 +322,12 @@ public class GUI extends javax.swing.JPanel
         
         });
     }
+    
+    public void updateParams()
+    {
+        mapComboBox.setComponentName(params.getComponent());
+    }
+
 
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
