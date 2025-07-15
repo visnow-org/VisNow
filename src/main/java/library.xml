@@ -7,7 +7,7 @@
     <core package="org.visnow.vn.lib.basic.viewers.Viewer2D"/>
     <core package="org.visnow.vn.lib.basic.viewers.Viewer3D"/>
     <core package="org.visnow.vn.lib.basic.viewers.FieldViewer3D"/>
-    <folder name="readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html" open="yes">
+    <folder name="readers" open="yes">
         <core package="org.visnow.vn.lib.basic.readers.ReadVisNowField"/>
         <core package="org.visnow.vn.lib.basic.readers.ReadVTK"/>
         <folder name="Geometry data readers">
@@ -36,7 +36,7 @@
             <core package="org.visnow.vn.lib.basic.readers.ReadEnSightGoldCase"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadFluent"/>
         </folder>
-        <folder name="General regular data readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html">
+        <folder name="General regular data readers">
             <core package="org.visnow.vn.lib.basic.readers.ReadAVSField"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadCSV"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadImage"/>
@@ -45,7 +45,7 @@
             <core package="org.visnow.vn.lib.basic.readers.ReadUnknownVolume"/>
             <core package="org.visnow.vn.lib.basic.readers.readRaw"/>
         </folder>
-        <folder name="irregular data readers" autohelpfile="org.visnow.vn.lib.basic.readers.help_folder.html">
+        <folder name="irregular data readers">
             <core package="org.visnow.vn.lib.basic.readers.ReadUCD"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadOBJ"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadLAS"/>
@@ -59,7 +59,7 @@
         <core package="org.visnow.vn.lib.basic.readers.ReadVTK"/>
         <core package="org.visnow.vn.lib.basic.readers.material_science.ReadVASP"/>
     </folder>
-    <folder name="test objects" autohelpfile="org.visnow.vn.lib.basic.testdata.help_folder.html" autosort="yes">
+    <folder name="test objects" autosort="yes">
         <core package="org.visnow.vn.lib.basic.testdata.TestField"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestPoints"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestLineMesh"/>
@@ -93,7 +93,7 @@
         <core package="org.visnow.vn.lib.basic.utilities.Clipboard"/>
         <core package="org.visnow.vn.lib.basic.utilities.Fifo"/>
     </folder>
-    <folder name="geometry filters" autohelpfile="org.visnow.vn.lib.basic.filters.help_folder_geometry.html" autosort="yes">
+    <folder name="geometry filters" autosort="yes">
         <core package="org.visnow.vn.lib.basic.filters.TransformGeometry"/>
         <core package="org.visnow.vn.lib.basic.filters.GroupTransform"/>
         <core package="org.visnow.vn.lib.basic.filters.FieldToPointField"/>
@@ -150,7 +150,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.Tubes"/>
         <core package="org.visnow.vn.lib.basic.mappers.Ribbons"/>
     </folder>
-    <folder name="3D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_3d.html" autosort="yes">
+    <folder name="3D field mappers" autosort="yes">
         <core package="org.visnow.vn.lib.basic.mappers.SimpleIsosurface"/>
         <core package="org.visnow.vn.lib.basic.mappers.Isosurface"/>
         <core package="org.visnow.vn.lib.basic.mappers.Isovolume"/>
@@ -165,7 +165,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.Trajectories"/>
         <core package="org.visnow.vn.lib.basic.mappers.LineProbe"/>
     </folder>
-    <folder name="2D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_2d.html" autosort="yes">
+    <folder name="2D field mappers" autosort="yes">
         <core package="org.visnow.vn.lib.basic.mappers.LineSlice"/>
         <core package="org.visnow.vn.lib.basic.mappers.Isolines"/>
         <core package="org.visnow.vn.lib.basic.mappers.Graph3D"/>
@@ -174,7 +174,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.LineProbe"/>
         <core package="org.visnow.vn.lib.basic.mappers.FlowVisualization"/>
     </folder>
-    <folder name="1D field mappers" autohelpfile="org.visnow.vn.lib.basic.mappers.help_folder_1d.html" autosort="yes">
+    <folder name="1D field mappers" autosort="yes">
         <core package="org.visnow.vn.lib.basic.mappers.Graph"/>
     </folder>
     <folder name="writers">
