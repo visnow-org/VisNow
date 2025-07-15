@@ -712,8 +712,14 @@ public class RegularFieldIsosurface extends IsosurfaceEngine
     {
         int comp = params.getIsoComponent();
         int[] low = params.getLow();
+        if (low == null)
+            low = new int[] {0,0,0};
         int[] up = params.getUp();
+        if (up == null)
+            up = inField.getDims();
         int[] down = params.getDownsize();
+        if (down == null)
+            down = new int[] {1, 1, 1};
         if (inField == null ||
             inField.getLDims().length != 3 ||
             comp < 0 ||

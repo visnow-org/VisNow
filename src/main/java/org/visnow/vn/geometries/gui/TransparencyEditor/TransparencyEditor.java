@@ -483,7 +483,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         params.setUi(this);
         histogramGraphPanel.setTransp(transp);
         transparencyDisplayPanel.setTransp(transp);
-        componentSubrangeUI.setComponentValue(params.getComponentRange());
+        componentSubrangeUI.setComponentRange(params.getComponentRange());
         componentRangeChangeListener = (ChangeEvent e) -> {
             SwingInstancer.swingRunLater(() -> {
                 updateComponent();
@@ -538,7 +538,7 @@ public class TransparencyEditor extends javax.swing.JPanel implements Serializab
         params.setActive(false);
         active = false;
         if (setSubrangeUI) {
-            componentSubrangeUI.setComponentValue(params.getComponentRange());
+            componentSubrangeUI.setComponentRange(params.getComponentRange());
             daSchema = params.getComponentRange().getComponentSchema();
         }
         predefinedTransparenciesCombo.setSelectedIndex(params.getMapType());

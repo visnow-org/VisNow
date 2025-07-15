@@ -28,6 +28,7 @@
 
 package org.visnow.vn.lib.basic.utilities.Clipboard;
 
+import org.visnow.vn.engine.core.Parameter;
 import org.visnow.vn.engine.core.ParameterName;
 
 /**
@@ -37,14 +38,25 @@ import org.visnow.vn.engine.core.ParameterName;
 public class ClipboardShared
 {
 
-    static final ParameterName<String> SELECTED_FIELD_NAME = new ParameterName("Selected field name");
+    public static final String SELECTED_FIELD_NAME_STRING = "Selected field name";
+    public static final String REMOVE_STRING =              "Remove";
+    public static final String CLEAR_STRING =               "Clear";
+    public static final String CREATE_GEOMETRIES_STRING =   "Create geometries";
 
-    static final ParameterName<Boolean> REMOVE = new ParameterName("Remove");
+    
+    public static final ParameterName<String> SELECTED_FIELD_NAME = new ParameterName(SELECTED_FIELD_NAME_STRING);
+    public static final ParameterName<Boolean> REMOVE = new ParameterName(REMOVE_STRING);
+    public static final ParameterName<Boolean> CLEAR = new ParameterName(CLEAR_STRING);
+    public static final ParameterName<Boolean> CREATE_GEOMETRIES = new ParameterName(CREATE_GEOMETRIES_STRING);
 
-    static final ParameterName<Boolean> CLEAR = new ParameterName("Clear");
-
-    static final ParameterName<Boolean> CREATE_GEOMETRIES = new ParameterName("Create geometries");
-
+    public static  Parameter[] createDefaultParameters()
+    {
+        return new Parameter[]{
+            new Parameter<>(SELECTED_FIELD_NAME, ""),
+            new Parameter<>(REMOVE, false),
+            new Parameter<>(CLEAR, false),
+            new Parameter<>(CREATE_GEOMETRIES, true)};
+    }
 }
 
 

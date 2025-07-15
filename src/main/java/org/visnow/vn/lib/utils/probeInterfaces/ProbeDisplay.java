@@ -141,6 +141,11 @@ public abstract class ProbeDisplay implements Comparable
         return screenHandle;
     }
 
+    public float[] getCornerCoords()
+    {
+        return cornerCoords;
+    }
+
     public abstract void updateScreenCoords(LocalToWindow ltw);
     
 }

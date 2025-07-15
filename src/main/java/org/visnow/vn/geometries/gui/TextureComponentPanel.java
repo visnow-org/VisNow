@@ -55,7 +55,7 @@ public class TextureComponentPanel extends javax.swing.JPanel
     {
         this.params = params;
         params.setActive(false);
-        dataRangeUI.setComponentValue(params.getColorRange());
+        dataRangeUI.setComponentRange(params.getColorRange());
         params.setActive(true);
     }
 

@@ -28,14 +28,12 @@
 
 package org.visnow.vn.geometries.events;
 
-import java.util.*;
 
 /**
  *
  * @author Krzysztof S. Nowinski, University of Warsaw, ICM
  */
-public interface ColorListener extends EventListener
+public interface ColorListener
 {
-
     void colorChoosen(ColorEvent e);
 }

@@ -28,8 +28,6 @@
 
 package org.visnow.vn.gui.swingwrappers;
 
-import java.util.EventObject;
-
 /**
  * Convenience method for handling UserAction events
  * <p>

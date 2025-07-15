@@ -56,7 +56,7 @@ public class GUI extends javax.swing.JPanel
     public void setParams(Params params)
     {
         this.params = params;
-        rangeUI.setComponentValue(params.getComponentRange());
+        rangeUI.setComponentRange(params.getComponentRange());
     }
     
     public void setResults(int[] volumes, float[] elongations)

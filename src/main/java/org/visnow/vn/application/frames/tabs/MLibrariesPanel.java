@@ -354,6 +354,7 @@ public class MLibrariesPanel extends javax.swing.JPanel implements DragGestureLi
         }
     }//GEN-LAST:event_libTreeValueChanged
 
+    @Override
     public void dragGestureRecognized(DragGestureEvent dge)
     {
         //System.out.println("GESTURE RECOGNIZED!");
@@ -364,7 +365,7 @@ public class MLibrariesPanel extends javax.swing.JPanel implements DragGestureLi
             c = Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR);
         }
 
-        if (getSelectedCores() != null && getSelectedCores().size() > 0)
+        if (getSelectedCores() != null && !getSelectedCores().isEmpty())
             dge.startDrag(
                 c,
                 new ModuleAdder(getSelectedCores(), getFrames().getApplication()),

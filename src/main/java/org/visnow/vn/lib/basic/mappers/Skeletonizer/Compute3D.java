@@ -28,7 +28,6 @@
 
 package org.visnow.vn.lib.basic.mappers.Skeletonizer;
 
-import java.util.Arrays;
 import org.visnow.jscic.RegularField;
 import org.visnow.jlargearrays.LargeArray;
 
@@ -96,6 +95,7 @@ public class Compute3D extends SkeletonCompute
         @Override
         public void run()
         {
+            int nB = 0;
             for (int i2 = (iThread * dims[2]) / nThreads; i2 < ((iThread + 1) * dims[2]) / nThreads; i2++) {
                 if (iThread == 0)
                     fireStatusChanged((i2 * .1f) / dims[2]);
@@ -110,68 +110,18 @@ public class Compute3D extends SkeletonCompute
                                 if (bData[i + off[j]] != 0) {
                                     boundaryDistance[i] = -1;
                                     nodeQueue.insert(i);
+                                    nB += 1;
                                     break;
                                 }
                             }
                         }
                     }
             }
+            System.out.println("" + nB + "on Boundary");
+            
         }
     }
 
-    @Override
-    protected void findInnermostNodes()
-    {
-        if (params.getStartPoints() != null)
-        {
-            int[][] sp = params.getStartPoints();
-            nCentrePoints = 0;
-            centres = new int[sp.length];
-            for (int[] sp1 : sp) {
-                int k = (sp1[2] * dims[1] + sp1[1]) * dims[0] + sp1[0];
-                if (boundaryDistance[k] > 0) {
-                    centres[nCentrePoints] = k;
-                    radii[nCentrePoints] = boundaryDistance[k];
-                }
-            }
-            if (nCentrePoints > 0)
-                return;
-        }
-        nCentrePoints = 0;
-        Arrays.fill(bData, (byte) 0);
-        for (int i2 = 1; i2 < dims[2] - 1; i2++)
-            for (int i1 = 1; i1 < dims[1] - 1; i1++)
-                for (int i0 = 1, i = (i2 * dims[1] + i1) * dims[0] + 1; i0 < dims[0] - 1; i0++, i++) {
-                    short d = boundaryDistance[i];
-                    if (d < initDiameter / 2)
-                        continue;
-                    boolean ismax = true;
-                    for (int j = 0; j < nNeighb; j++)
-                        if (bData[i + off[j]] == 1)
-                            continue;
-                        else if (boundaryDistance[i + off[j]] > d) {
-                            ismax = false;
-                            break;
-                        } else if (boundaryDistance[i + off[j]] == d && bData[i] == 0) {
-                            ismax = false;
-                            bData[i] = 1;
-                            break;
-                        }
-                    if (ismax) {
-                        if (nCentrePoints >= centres.length) {
-                            int[] tmpCentres = new int[2 * centres.length];
-                            short[] tmpRadii = new short[2 * centres.length];
-                            System.arraycopy(centres, 0, tmpCentres, 0, centres.length);
-                            System.arraycopy(radii, 0, tmpRadii, 0, radii.length);
-                            centres = tmpCentres;
-                            radii = tmpRadii;
-                        }
-                        centres[nCentrePoints] = i;
-                        radii[nCentrePoints] = boundaryDistance[i];
-                        nCentrePoints += 1;
-                    }
-                }
-    }
 
     @Override
     protected void setBoundaryData(int cSet)
@@ -214,20 +164,19 @@ public class Compute3D extends SkeletonCompute
     protected void setBoundaryData()
     {
         fireActivityChanged("finding volume boundary");
-        if (above) {
-            LargeArray sData = inData.getRawArray();
-            for (int m = 0; m < ndata; m++)
-                bData[m] = (sData.getDouble(m) > threshold) ? (byte) 0xff : 0;
-        } else {
-            LargeArray sData = inData.getRawArray();
-            for (int m = 0; m < ndata; m++)
-                bData[m] = (sData.getDouble(m) < threshold) ? (byte) 0xff : 0;
+        LargeArray sData = inData.getRawArray();
+        int nIn = 0;
+        for (int m = 0; m < ndata; m++) {
+            bData[m] = (sData.getDouble(m) > threshold) == above ? (byte) 0xff : 0;
+            if (bData[m] != 0)
+                nIn +=  1;
         }
-
+        System.out.println("" + nIn + " in area");
         if (mask != null)
             for (int m = 0; m < mask.length(); m++)
                 if (!mask.getBoolean(m))
                     bData[m] = 0;
+        nThreads = 1;
         Thread[] workThreads = new Thread[nThreads];
         for (int iThread = 0; iThread < nThreads; iThread++) {
             workThreads[iThread] = new Thread(new ComputeThresholdBoundary3D(iThread));
@@ -292,4 +241,49 @@ public class Compute3D extends SkeletonCompute
                     = boundaryDistance[dims[0] * i1 + i0 + k] = 0;
     }
 
+    public static void main(String[] args)
+    {
+        int[] dims = new int[]{1000,1000, 1000};
+        int n = dims[0] * dims[1] * dims[2];
+        long t0 = System.currentTimeMillis();
+        int nbdr = 0;
+//        for (int i = 0; i < n; i++) {
+//            int ii = i;
+//            for (int j = 0; j < dims.length; j++) {
+//                if (ii % dims[j] == 0 || ii % dims[j] == dims[j] - 1) {
+//                    nbdr += 1;
+//                    break;
+//                }
+//                ii /= dims[j];
+//            }
+//        }
+//        System.out.println(""+nbdr+" "+(System.currentTimeMillis()-t0));
+        t0 = System.currentTimeMillis();
+        nbdr = 0;
+        int[] ind = new int[dims.length];
+        for (int i = 0; i < n; i++, ind[0] += 1) {
+            for (int j = 0; j < dims.length - 1; j++) {
+                if (ind[j] == dims[j]) {
+                    ind[j] = 0;
+                        ind[j + 1] += 1;
+                }
+            }
+            for (int j = 0; j < dims.length; j++) {
+                if (ind[j] == 0 || ind[j] == dims[j] - 1) {
+                    nbdr += 1;
+                    break;
+                }
+            }
+        }
+        System.out.println(""+nbdr+" "+(System.currentTimeMillis()-t0));
+        t0 = System.currentTimeMillis();
+        nbdr = 0;
+        for (int i2 = 0; i2 < dims[2]; i2++) 
+            for (int i1 = 0; i1 < dims[1]; i1++)
+                for (int i0 = 0; i0 < dims[0]; i0++) {
+                    if ((i2 == 0 || i2 == dims[2] - 1) || (i1 == 0 || i1 == dims[1] - 1) || (i0 == 0 || i0 == dims[0] - 1))
+                        nbdr += 1;
+        }
+        System.out.println(""+nbdr+" "+(System.currentTimeMillis()-t0));
+    }
 }

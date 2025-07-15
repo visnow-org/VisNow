@@ -29,9 +29,16 @@
 package org.visnow.vn.lib.templates.visualization.guis;
 
 import java.awt.BorderLayout;
+import java.io.File;
+import javax.swing.JFileChooser;
 import javax.swing.JPanel;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import org.visnow.vn.geometries.parameters.IOParams;
 import org.visnow.vn.gui.events.BooleanChangeListener;
 import org.visnow.vn.gui.events.BooleanEvent;
+import org.visnow.vn.lib.basic.writers.WriteOBJ.OBJWriter;
+import org.visnow.vn.system.main.VisNow;
+import org.visnow.vn.system.swing.filechooser.VNFileChooser;
 
 /**
  *
@@ -40,15 +47,42 @@ import org.visnow.vn.gui.events.BooleanEvent;
 public class VisualizationModuleGUI extends javax.swing.JPanel
 {
 
+    private final FileNameExtensionFilter objFilesFilter = 
+            new FileNameExtensionFilter("Wavefront OBJ files (*.obj)", "obj", "OBJ");
+    private String lastPath = null;
+    private IOParams ioParams;
     /**
      * Creates new form FieldVisualizationGUI
      */
     public VisualizationModuleGUI()
     {
         initComponents();
+        
+        javax.swing.JFileChooser objFileChooser = new javax.swing.JFileChooser();
+        objFileChooser.addChoosableFileFilter(objFilesFilter);
+        writeButton.addActionListener(evt -> {  
+            writeCommentFrame.setVisible(true);
+            if (lastPath == null) {
+                objFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getUsableDataPath(OBJWriter.class)));
+                objFileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getDataWriterPath()));
+            }
+            else
+                objFileChooser.setCurrentDirectory(new File(lastPath));
+            int returnVal = objFileChooser.showSaveDialog(null);
+            if (returnVal == JFileChooser.APPROVE_OPTION) {
+                File objFile = VNFileChooser.fileWithExtensionAddedIfNecessary
+                               (objFileChooser.getSelectedFile(), objFilesFilter);
+                ioParams.setFileName(objFile.getPath());
+            }
+        });
+        warningLabel.setText(
+                "<html>OBJ files have some limitations and inconsistencies with the Javs3D objects specifications<p><p>" + 
+                "Only surface objects can be properly written, thus to save linear or point cloud objects <p><p>" + 
+                "one has to use tubes module or sphere glyphs from the <b>glyph</b> module , respectively<p><p>" + 
+                "Node colors can not be written to the OBJ files - a workaround is now in progress<p><p>" + 
+                "textured surfaces are written correctly together with the texture images");
+        writeCommentFrame.setBounds(500,500,450,150);
     }
-
-
 
     /**
      * This method is called from within the constructor to initialize the form. WARNING: Do NOT
@@ -56,10 +90,20 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
 
+        writeCommentFrame = new javax.swing.JFrame();
+        warningLabel = new javax.swing.JLabel();
         computePanel = new javax.swing.JPanel();
         showButton = new javax.swing.JToggleButton();
+        writeButton = new javax.swing.JButton();
+
+        writeCommentFrame.setName("writeCommentFrame"); // NOI18N
+
+        warningLabel.setText("jLabel1");
+        warningLabel.setName("warningLabel"); // NOI18N
+        writeCommentFrame.getContentPane().add(warningLabel, java.awt.BorderLayout.CENTER);
 
         setLayout(new java.awt.BorderLayout());
 
@@ -78,12 +122,18 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
         showButton.setName("showButton"); // NOI18N
         showButton.setPreferredSize(new java.awt.Dimension(200, 32));
         showButton.setSelectedIcon(new javax.swing.ImageIcon(getClass().getResource("/org/visnow/vn/gui/icons/b4s.png"))); // NOI18N
-        showButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        showButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 showButtonActionPerformed(evt);
             }
         });
         computePanel.add(showButton, java.awt.BorderLayout.PAGE_START);
+
+        writeButton.setText("write geometry");
+        writeButton.setName("writeButton"); // NOI18N
+        computePanel.add(writeButton, java.awt.BorderLayout.SOUTH);
 
         add(computePanel, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
@@ -124,10 +174,19 @@ public class VisualizationModuleGUI extends javax.swing.JPanel
         visEventListener = null;
     }
 
+    public void setIoParams(IOParams ioParams)
+    {
+        this.ioParams = ioParams;
+    }
+
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     protected javax.swing.JPanel computePanel;
     protected javax.swing.JToggleButton showButton;
+    protected javax.swing.JLabel warningLabel;
+    protected javax.swing.JButton writeButton;
+    protected javax.swing.JFrame writeCommentFrame;
     // End of variables declaration//GEN-END:variables
 
 }

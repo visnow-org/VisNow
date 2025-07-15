@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<module name="tubes " class="Tubes">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <acceptor>
+                <param name="IRREGULAR" value="true"/>
+                <param name="CELLS_SEGMENT" value="true"/>
+            </acceptor>
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="1"/>
+            </acceptor>
+        </input>
+    </inputs>
+    <outputs>
+        <output name="outField" type="org.visnow.vn.lib.types.VNRegularField">
+            <schema>
+                <param name="NDIMS" value="1"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+</module>

@@ -243,7 +243,8 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void initComponents()
+    {
         java.awt.GridBagConstraints gridBagConstraints;
 
         jPanel2 = new javax.swing.JPanel();
@@ -269,13 +270,15 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         jPanel3.setLayout(new java.awt.BorderLayout());
 
         pluginFoldersTable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
+            new Object [][]
+            {
                 {null, null, null, null},
                 {null, null, null, null},
                 {null, null, null, null},
                 {null, null, null, null}
             },
-            new String [] {
+            new String []
+            {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
@@ -290,8 +293,10 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         jPanel4.setLayout(new java.awt.GridBagLayout());
 
         addFolderButton.setText("Add...");
-        addFolderButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        addFolderButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 addFolderButtonActionPerformed(evt);
             }
         });
@@ -303,8 +308,10 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
 
         removeFolderButton.setText("Remove");
         removeFolderButton.setEnabled(false);
-        removeFolderButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        removeFolderButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 removeFolderButtonActionPerformed(evt);
             }
         });
@@ -317,8 +324,10 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         jPanel4.add(removeFolderButton, gridBagConstraints);
 
         refreshButton.setText("Refresh");
-        refreshButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
+        refreshButton.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
                 refreshButtonActionPerformed(evt);
             }
         });
@@ -346,13 +355,15 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
         pluginsTable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
+            new Object [][]
+            {
                 {null, null, null, null},
                 {null, null, null, null},
                 {null, null, null, null},
                 {null, null, null, null}
             },
-            new String [] {
+            new String []
+            {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
@@ -365,7 +376,7 @@ public class PreferencesPluginsPanel extends javax.swing.JPanel
         gridBagConstraints.weighty = 1.0;
         jPanel1.add(jScrollPane1, gridBagConstraints);
 
-        jLabel1.setText("<html><body>If you cannot find your plugin on the list please make sure if proper plugins folder is added.<br>Most common issues are:<br>\n - added folder does not contain any plugin subfolder containing proper plugin JAR file<br>\n - plugin JAR file root does not contain library.xml file<br>\n - plugin was not compiled for this version of VisNow</body></html>");
+        jLabel1.setText("<html><body>If you cannot find your plugin on the list please make sure if proper plugins folder is added.<br>Most common issues are:<br>\n - added folder does not contain any plugin subfolder containing proper plugin JAR file<br>\n - plugin JAR file root does not contain library.xml file<br>\n - top library name in the library.xml file duplicates another active top library name<br>\n - plugin was not compiled for this version of VisNow</body></html>");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;

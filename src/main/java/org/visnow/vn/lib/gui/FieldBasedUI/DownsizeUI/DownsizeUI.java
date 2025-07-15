@@ -219,12 +219,12 @@ public class DownsizeUI extends javax.swing.JPanel
         preferredNodeNumberSlider.setToolTipText("<html>set preferred number of sample nodes<p>\nIf the sampled field is regular and 'regular' option is chosen, <p>\neffective sample  size can be slightly different.<p>\nNote: The slider upper bound value is used when <p>\nthe 'minimal downsize' button is clicked.</html>"); // NOI18N
         preferredNodeNumberSlider.addUserActionListener(new org.visnow.vn.gui.swingwrappers.UserActionListener()
         {
+            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
+            {
+            }
             public void userChangeAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
             {
                 preferredNodeNumberSliderUserChangeAction(evt);
-            }
-            public void userAction(org.visnow.vn.gui.swingwrappers.UserEvent evt)
-            {
             }
         });
         sliderPanel.add(preferredNodeNumberSlider, java.awt.BorderLayout.CENTER);
@@ -248,7 +248,7 @@ public class DownsizeUI extends javax.swing.JPanel
         });
         auxModeSelectorPanel.add(newSeedButton);
 
-        minimalDownButton.setText("maximum sample");
+        minimalDownButton.setText("max sample");
         minimalDownButton.setToolTipText("<html>click this button to set downsized sample to maximum allowed size<p>\n(text glyphs admit by default 2000 glyphs, glyphs admit up to 100000 glyphs)<p>\nThis upper limit of sample size can be changed by editing <p>\nthe 'preferred sample size' slider upper bound field</html>\n");
         minimalDownButton.setMargin(new java.awt.Insets(2, 2, 2, 2));
         minimalDownButton.addActionListener(new java.awt.event.ActionListener()
@@ -370,8 +370,9 @@ public class DownsizeUI extends javax.swing.JPanel
         boolean regularDownPossible = params.getDown() != null;
         if (regularDownPossible)
             updateSpinners();
-        auxModeSelectorPanel.setVisible(regularDownPossible);
+        auxModeSelectorPanel.setVisible(params.isRandom());
         spinnerPanel.setVisible(regularDownPossible);
+        randomModeSelectorPanel.setVisible(regularDownPossible);
         preferredNodeNumberSlider.setAll(params.getMinSize(),
                                          params.getMaxSize(),
                                          params.getPreferredSize());

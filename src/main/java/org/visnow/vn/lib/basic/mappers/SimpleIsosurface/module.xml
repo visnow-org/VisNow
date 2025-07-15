@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module name="isosurface with simple GUI" class="SimpleIsosurface">
+    <inputs>
+        <input name="inField" type="org.visnow.vn.lib.types.VNField" modifiers="NECESSARY:TRIGGERING">
+            <description value="Input for data field to extract isosurface"/>
+            <acceptor>
+                <param name="REGULAR" value="true"/>
+                <param name="NDIMS" value="3"/>
+                <param name="LARGE" value="true"/>
+            </acceptor>
+            <acceptor>
+                <param name="IRREGULAR" value="true"/>
+                <param name="DATA_VECLEN" value="1"/>
+                <param name="CELLS_3D" value="true"/>
+            </acceptor>
+        </input>
+    </inputs>
+
+    <outputs>
+        <output name="isosurfaceField" type="org.visnow.vn.lib.types.VNIrregularField">
+            <description value="Output for surface field"/>
+            <schema>
+                <param name="IRREGULAR" value="true"/>
+                <param name="CELLS_TRIANGLE" value="true"/>
+            </schema>
+        </output>
+        <geometryOutput/>
+    </outputs>
+    <description value="Maps volumetric data creating surface of constant data values."/>
+</module>

@@ -313,7 +313,7 @@ public class GUI extends javax.swing.JPanel
         this.params = params;
         fontGUI.setParams(params.getFontParams());
         downsizeUI.setParams(params.getDownsizeParams());
-        thresholdUI.setComponentValue(params.getValidComponentRange());
+        thresholdUI.setComponentRange(params.getValidComponentRange());
         params.getDownsizeParams().addChangeListener(new ChangeListener(){
             @Override
             public void stateChanged(ChangeEvent e) {
@@ -322,6 +322,12 @@ public class GUI extends javax.swing.JPanel
         
         });
     }
+    
+    public void updateParams()
+    {
+        mapComboBox.setComponentName(params.getComponent());
+    }
+
 
     
     // Variables declaration - do not modify//GEN-BEGIN:variables

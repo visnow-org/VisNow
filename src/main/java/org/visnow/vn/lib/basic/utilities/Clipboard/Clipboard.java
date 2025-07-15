@@ -32,9 +32,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.visnow.jlargearrays.FloatLargeArray;
+import org.visnow.jlargearrays.IntLargeArray;
 import org.visnow.jlargearrays.LargeArray;
+import org.visnow.jlargearrays.LongLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.PointField;
 import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.engine.core.InputEgg;
@@ -47,6 +51,7 @@ import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.types.VNRegularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import static org.visnow.vn.lib.basic.utilities.Clipboard.ClipboardShared.*;
+import org.visnow.vn.lib.types.VNPointField;
 
 /**
  *
@@ -118,11 +123,7 @@ public class Clipboard extends OutFieldVisualizationModule
     @Override
     protected Parameter[] createDefaultParameters()
     {
-        return new Parameter[]{
-            new Parameter<>(SELECTED_FIELD_NAME, ""),
-            new Parameter<>(REMOVE, false),
-            new Parameter<>(CLEAR, false),
-            new Parameter<>(CREATE_GEOMETRIES, true)};
+        return ClipboardShared.createDefaultParameters();
     }
 
     @Override
@@ -145,6 +146,35 @@ public class Clipboard extends OutFieldVisualizationModule
         updateGUIs();
     }
 
+    public static final void add(String name, Object array, long[] dims, boolean coords)
+    {
+        if (dims == null || dims.length < 1 || dims.length > 3) 
+            throw new IllegalArgumentException("dims == null || dims.length < 1 || dims.length > 3");
+        long nNodes = 1;
+        for (long dim : dims) 
+            nNodes *= dim;
+        RegularField field = null;
+        if (array instanceof FloatLargeArray && ((FloatLargeArray)array).length() == 3 * nNodes) {
+            field = new RegularField(dims);
+            field.setCoords((FloatLargeArray)array, 0);
+            LongLargeArray ind = new LongLargeArray(nNodes);
+            for (long i = 0; i < nNodes; i++) 
+                ind.set(i, i);
+            field.addComponent(DataArray.create(ind, 1, "indices"));
+        }
+        else if (array instanceof float[] && ((float[])array).length == 3 * nNodes) {
+            field = new RegularField(dims);
+            field.setCoords(new FloatLargeArray((float[])array), 0);
+            LongLargeArray ind = new LongLargeArray(nNodes);
+            for (long i = 0; i < nNodes; i++) 
+                ind.set(i, i);
+            field.addComponent(DataArray.create(ind, 1, "indices"));
+        }
+        else
+            throw new IllegalArgumentException("wrong array type or length");
+        add(name, field);
+    }
+    
     public static final void add(String name, Object array, long[] dims, int vlen)
     {
         if (dims == null || dims.length < 1 || dims.length > 3 || vlen < 1) {
@@ -166,33 +196,63 @@ public class Clipboard extends OutFieldVisualizationModule
         field.addComponent(da);
         add(name, field);
     }
+    
+    
+    public static final void add(String name, Object array, boolean coords)
+    {
+        PointField field = null;
+        if (array instanceof float[]) {
+            float[] crd = (float[])array;
+            if (crd.length % 3 == 0) {
+                int nNodes = crd.length / 3;
+                field = new PointField(nNodes);
+                field.setCoords(new FloatLargeArray(crd), 0);
+                LongLargeArray ind = new LongLargeArray(nNodes);
+                for (long i = 0; i < nNodes; i++) 
+                    ind.set(i, i);
+                field.addComponent(DataArray.create(ind, 1, "indices"));
+            }
+        }
+        else if (array instanceof FloatLargeArray) {
+            FloatLargeArray crd = (FloatLargeArray)array;
+            if (crd.length() % 3 == 0) {
+                long nNodes = crd.length() / 3;
+                field = new PointField(nNodes);
+                field.setCoords(crd, 0);
+                LongLargeArray ind = new LongLargeArray(nNodes);
+                for (long i = 0; i < nNodes; i++) 
+                    ind.set(i, i);
+                field.addComponent(DataArray.create(ind, 1, "indices"));
+            }
+        }
+        if (field == null)
+            throw new IllegalArgumentException("array of wrong type or length");
+        add(name, field);
+    }
 
     public static final void add(String name, Object array, int vlen)
     {
-        long[] dims = {0};
+        long nData = 0;
         if (array instanceof byte[])
-            dims[0] = ((byte[]) array).length;
+            nData = ((byte[]) array).length;
         else if (array instanceof short[])
-            dims[0] = ((short[]) array).length;
+            nData = ((short[]) array).length;
         else if (array instanceof int[])
-            dims[0] = ((int[]) array).length;
+            nData = ((int[]) array).length;
         else if (array instanceof long[])
-            dims[0] = ((long[]) array).length;
+            nData = ((long[]) array).length;
         else if (array instanceof float[])
-            dims[0] = ((float[]) array).length;
+            nData = ((float[]) array).length;
         else if (array instanceof double[])
-            dims[0] = ((double[]) array).length;
+            nData = ((double[]) array).length;
         else if (array instanceof String[])
-            dims[0] = ((String[]) array).length;
+            nData = ((String[]) array).length;
         else if (array instanceof LargeArray)
-            dims[0] = ((LargeArray) array).length();
-
-        if (dims[0] > 0 && dims[0] % vlen == 0) {
-            dims[0] /= vlen;
-            add(name, array, dims, vlen);
-        } else {
+            nData = ((LargeArray) array).length();
+        if (nData % vlen == 0) 
+            add(name, array, new long[]{nData / vlen}, vlen);
+        else 
             throw new IllegalArgumentException("Invalid array type.");
-        }
     }
 
     public static final void add(String name, Object array)
@@ -224,9 +284,11 @@ public class Clipboard extends OutFieldVisualizationModule
         outField = null;
         outRegularField = null;
         outIrregularField = null;
+        outPointField = null;
         if (tmpField == null || tmpField.getNComponents() < 1) {            
             setOutputValue("outRegularField", null);
             setOutputValue("outIrregularField", null);
+            setOutputValue("outPointField", null);
         } else {
             if (p.get(CREATE_GEOMETRIES)) {
                 outField = tmpField;                
@@ -234,9 +296,15 @@ public class Clipboard extends OutFieldVisualizationModule
             if (tmpField instanceof RegularField) {
                 setOutputValue("outRegularField", new VNRegularField((RegularField) tmpField));
                 setOutputValue("outIrregularField", null);
+                setOutputValue("outPointField", null);
             } else if (tmpField instanceof IrregularField) {
                 setOutputValue("outRegularField", null);
                 setOutputValue("outIrregularField", new VNIrregularField((IrregularField) tmpField));
+                setOutputValue("outPointField", null);
+            } else if (tmpField instanceof PointField) {
+                setOutputValue("outRegularField", null);
+                setOutputValue("outIrregularField", null);
+                setOutputValue("outPointField", new VNPointField((PointField) tmpField));
             }
         }
         prepareOutputGeometry();

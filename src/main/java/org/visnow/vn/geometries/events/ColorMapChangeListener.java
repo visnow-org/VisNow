@@ -34,6 +34,5 @@ package org.visnow.vn.geometries.events;
  */
 public interface ColorMapChangeListener
 {
-
     public void ColorMapChanged(ColorMapEvent e);
 }

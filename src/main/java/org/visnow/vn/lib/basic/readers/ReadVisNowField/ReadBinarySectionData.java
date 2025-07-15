@@ -28,6 +28,8 @@
 
 package org.visnow.vn.lib.basic.readers.ReadVisNowField;
 
+import java.io.EOFException;
+import java.io.IOException;
 import javax.imageio.stream.ImageInputStream;
 import org.visnow.jlargearrays.ComplexFloatLargeArray;
 import org.visnow.jscic.dataarrays.DataArrayType;
@@ -220,7 +222,11 @@ public class ReadBinarySectionData
                         }
                     }
                 }
-        } catch (Exception e) {
+        } 
+        catch (EOFException ex) {
+            System.out.println("Premature end of file in " + filePath);
+        }
+        catch (IOException e) {
             throw new VNIOException("error in data file ", filePath, -1, schema.getHeaderFile(), schema.getHeaderLine(), e);
         }
         return 0;

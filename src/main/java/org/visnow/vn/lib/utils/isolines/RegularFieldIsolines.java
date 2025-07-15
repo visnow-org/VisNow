@@ -44,6 +44,7 @@ import org.visnow.jscic.utils.ConvertUtils;
 import org.visnow.jscic.utils.LargeArrayMath;
 import org.visnow.vn.lib.utils.field.subset.subvolume.LinearInterpolation;
 import org.visnow.vn.lib.utils.field.subset.subvolume.NewNode;
+import org.visnow.vn.lib.basic.mappers.Isolines.IsolinesParams;
 import org.visnow.vn.system.main.VisNow;
 
 /**
@@ -331,6 +332,11 @@ public class RegularFieldIsolines
         outLines.addCells(segCellArray);
         outField.addCellSet(outLines);
         return outField;
+    }
+
+    public static IrregularField create(RegularField inField, IsolinesParams params)
+    {
+        return create(inField, inField.getComponent(params.getComponent()), 0, params.getThresholds());
     }
 
 }

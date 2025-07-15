@@ -49,4 +49,51 @@ public class ColorUtils
         c.getComponents(fc);
         return new Color3f(fc);
     }
+    
+    /**
+     * used to check if background is dark and white/light gray should be used
+     * @param c a color (usually background color of a canvas3D
+     * @return true if the color c is visually dark and light palette should be 
+     * used for better visibility e.g. of texts and graphs; return value false suggests
+     * that the dark palette should be used
+     */
+    public static boolean isDark(Color c)
+    {
+        float[] v = new float[3];
+        Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), v);
+        return v[2] < .5;
+    }
+    
+ 
+    /**
+     * darkens a given color
+     * @param c an AWT color
+     * @return an AWT color with the same hue and saturation but with reduced brightness
+     */
+    public static Color darken(Color c)
+    {
+        if (isDark(c))
+            return c;
+        float[] v = new float[3];
+        Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), v);
+        return Color.getHSBColor(v[0], v[1], v[2] - .4f); 
+    }
+    
+    /**
+     * brightens a given color
+     * @param c an AWT color
+     * @return an AWT color with the same hue and saturation but with increased brightness
+     */
+    public static Color brighten(Color c)
+    {
+        if (!isDark(c))
+            return c;
+        float[] v = new float[3];
+        Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), v);
+        return Color.getHSBColor(v[0], v[1], Math.min(1, v[2] + .4f)); 
+    }
+   
+    public static Color color(Color3f c) {
+        return new Color(c.x, c.y, c.z);    
+    }
 }

@@ -25,7 +25,6 @@
  *  have any questions.
  *
  */
-
 package org.visnow.vn.lib.gui.ComponentBasedUI.value;
 
 import java.awt.BorderLayout;
@@ -40,88 +39,91 @@ import org.visnow.vn.lib.gui.ComponentBasedUI.ComponentFeatureUI;
  *
  * @author know
  */
-
-
 public class ComponentValueUI extends ComponentFeatureUI
 {
-   protected FloatSlider valueSlider = new FloatSlider();
-   protected ComponentValue param;
 
-   public ComponentValueUI()
-   {
-      super();
-      add (valueSlider, BorderLayout.CENTER);
-      valueSlider.addChangeListener(new ChangeListener()
-      {
-         @Override
-         public void stateChanged(ChangeEvent e)
-         {
-            valChanged();
-         }
-      });
-   }
+    protected FloatSlider valueSlider = new FloatSlider();
+    protected ComponentValue param;
 
-   public void setComponentValue(ComponentValue param)
-   {
-      userUpdate = false;
-      this.param = param;
-      super.setComponentFeature(param);
-      param.setUI(this);
-      valueSlider.setMinMax(param.getComponentPhysMin(),param.getComponentPhysMax());
-      userUpdate = true;
-   }
+    public ComponentValueUI(boolean resetable)
+    {
+        super(resetable);
+        add(valueSlider, BorderLayout.CENTER);
+        valueSlider.addChangeListener(new ChangeListener()
+        {
+            @Override
+            public void stateChanged(ChangeEvent e)
+            {
+                valChanged();
+            }
+        });
+    }
+    
+    public ComponentValueUI()
+    {
+        this(false);
+    }
 
-   public boolean isAdjusting()
-   {
-      return valueSlider.isAdjusting();
-   }
+    public void setComponentValue(ComponentValue param)
+    {
+        userUpdate = false;
+        this.param = param;
+        super.setComponentFeature(param);
+        param.setUI(this);
+        valueSlider.setMinMax(param.getComponentPhysMin(), param.getComponentPhysMax());
+        userUpdate = true;
+    }
 
-   void setRange(float min, float max)
-   {
-      userUpdate = false;
-      valueSlider.setMinMax(min, max);
-      userUpdate = true;
-   }
+    public boolean isAdjusting()
+    {
+        return valueSlider.isAdjusting();
+    }
 
-   void updateRange()
-   {
-      userUpdate = false;
-      if (param != null)
-         valueSlider.setMinMax(param.getComponentPhysMin(), param.getComponentPhysMax());
-      userUpdate = true;
-   }
+    void setRange(float min, float max)
+    {
+        userUpdate = false;
+        valueSlider.setMinMax(min, max);
+        userUpdate = true;
+    }
 
-   void updateValue()
-   {
-      userUpdate = false;
-      if (param != null)
-         valueSlider.setVal(param.getPhysicalValue());
-      userUpdate = true;
-   }
+    void updateRange()
+    {
+        userUpdate = false;
+        if (param != null)
+            valueSlider.setMinMax(param.getComponentPhysMin(), param.getComponentPhysMax());
+        userUpdate = true;
+    }
 
-   FloatValueModificationListener listener = null;
+    void updateValue()
+    {
+        userUpdate = false;
+        if (param != null)
+            valueSlider.setVal(param.getPhysicalValue());
+        userUpdate = true;
+    }
 
-   public void setListener(FloatValueModificationListener listener)
-   {
-      this.listener = listener;
-   }
+    FloatValueModificationListener listener = null;
 
-   public void clearListener()
-   {
-      listener = null;
-   }
+    public void setListener(FloatValueModificationListener listener)
+    {
+        this.listener = listener;
+    }
 
-   private void valChanged()
-   {
-      if (listener != null && userUpdate)
-         listener.floatValueChanged(new FloatValueModificationEvent(this, valueSlider.getVal(), valueSlider.isAdjusting()));
-   }
+    public void clearListener()
+    {
+        listener = null;
+    }
 
-   @Override
+    private void valChanged()
+    {
+        if (listener != null && userUpdate)
+            listener.floatValueChanged(new FloatValueModificationEvent(this, valueSlider.getVal(), valueSlider.isAdjusting()));
+    }
+
+    @Override
     protected void updateUIToNewComponent(boolean isNull)
     {
         valueSlider.setEnabled(!isNull);
     }
-
 
 }

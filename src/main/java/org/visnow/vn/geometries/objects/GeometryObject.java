@@ -51,7 +51,6 @@ import org.jogamp.vecmath.Point3f;
 import org.visnow.vn.geometries.events.ColorEvent;
 import org.visnow.vn.geometries.events.ColorListener;
 import org.visnow.vn.geometries.events.LightDirectionListener;
-import org.visnow.vn.geometries.events.TransformEvent;
 import org.visnow.vn.geometries.events.TransformListener;
 import org.visnow.vn.geometries.objects.generics.OpenAppearance;
 import org.visnow.vn.geometries.objects.generics.OpenBranchGroup;
@@ -64,6 +63,7 @@ import org.visnow.vn.geometries.viewer3d.Display3DPanel;
 import org.visnow.vn.geometries.viewer3d.RenderingWindowInterface;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickEvent;
 import org.visnow.vn.geometries.viewer3d.eventslisteners.pick.PickListener;
+import org.visnow.vn.geometries.viewer3d.subwindows.MultiWindows;
 import org.visnow.vn.lib.templates.visualization.modules.RenderWindowListeningModule;
 import org.visnow.vn.lib.utils.geometry2D.GeometryObject2DStruct;
 
@@ -107,7 +107,7 @@ public class GeometryObject implements GeometryParent, Comparable
     protected GeometryParent parent = null;
     protected String name = null;
     protected boolean needToKnowProjection = false;
-    protected SortedSet<GeometryObject> geomChildren = Collections.synchronizedSortedSet(new TreeSet<GeometryObject>());
+    protected SortedSet<GeometryObject> geomChildren = Collections.synchronizedSortedSet(new TreeSet<>());
     protected RenderingParams renderingParams = new RenderingParams(this);
     protected DataMappingParams dataMappingParams = null;
     protected OpenAppearance appearance = null;
@@ -125,11 +125,13 @@ public class GeometryObject implements GeometryParent, Comparable
          {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE}};
     protected Texture2D texture = null;
     protected TextureAttributes ta = new TextureAttributes();
-    protected Vector<Geometry2D> geometries2D = new Vector<Geometry2D>();
+    protected Vector<Geometry2D> geometries2D = new Vector<>();
     protected SignalingTransform3D currentTransform = new SignalingTransform3D();
     protected LocalToWindow localToWindow = null;
     protected TransformListener currentTransformListener;
     protected LightDirectionListener lightDirectionListener;
+    
+    protected MultiWindows multiWindows = null;
 
     protected ColorListener backgroundColorListener = new ColorListener()
         {
@@ -170,16 +172,9 @@ public class GeometryObject implements GeometryParent, Comparable
         transformObj.addChild(geometryObj);
         outObj.addChild(transformObj);
         outObj.setName(name);
-        outObj2DStruct.setName(name);
+        outObj2DStruct.setName(name);   
 
-        currentTransformListener = new TransformListener()
-        {
-            @Override
-            public void transformChanged(TransformEvent e)
-            {
-                updateExtents();
-            }
-        };
+        currentTransformListener = (evt -> updateExtents());
         currentTransform.addTransformListener(currentTransformListener);
     }
 
@@ -194,6 +189,7 @@ public class GeometryObject implements GeometryParent, Comparable
         this("object");
     }
 
+    @Override
     public String toString()
     {
         return name;
@@ -207,7 +203,7 @@ public class GeometryObject implements GeometryParent, Comparable
     /**
      * Utility field holding list of PickListeners.
      */
-    protected transient ArrayList<PickListener> PickListenerList = new ArrayList<PickListener>();
+    protected transient ArrayList<PickListener> PickListenerList = new ArrayList<>();
 
     /**
      * Registers PickListener to receive events.
@@ -451,8 +447,11 @@ public class GeometryObject implements GeometryParent, Comparable
             localToWindow.update(transformObj.getChild(0));
         else
             localToWindow.update(transformObj);
-        for (GeometryObject g : geomChildren)
-            g.draw2D(vGraphics, localToWindow, w, h);
+        try {
+            for (GeometryObject g : geomChildren)
+                g.draw2D(vGraphics, localToWindow, w, h);
+        } catch (java.util.ConcurrentModificationException e) {
+        }
         drawLocal2D(vGraphics, localToWindow, w, h);
         for (Geometry2D geometry2D : geometries2D)
             if (geometry2D != null)
@@ -906,4 +905,17 @@ public class GeometryObject implements GeometryParent, Comparable
     {
         return appearance;
     }
+    
+    
+    
+    public MultiWindows getMultiWindows()
+    {
+        return multiWindows;
+    }
+
+    public void setMultiWindows(MultiWindows multiWindows)
+    {
+        this.multiWindows = multiWindows;
+    }
+    
 }

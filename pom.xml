@@ -627,6 +627,21 @@
             <artifactId>laszip4j</artifactId>
             <version>0.8-SNAPTHOT</version>
         </dependency>
+        <dependency>
+            <groupId>org.zeromq</groupId>
+            <artifactId>jeromq</artifactId>
+            <version>0.6.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.16.0</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.unibas.cs.gravis</groupId>
+            <artifactId>niftijio</artifactId>
+            <version>0.1.0</version>
+        </dependency>
     </dependencies>
    
     <repositories>

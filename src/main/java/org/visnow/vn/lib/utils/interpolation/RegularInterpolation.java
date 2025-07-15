@@ -700,7 +700,7 @@ public class RegularInterpolation
         return interpolate(field, boxAffine, resolution,  computeContent);
     }
     
-    public static final RegularField interpolate(Field field, int[] outDims, float[][] outAffine)
+               public static final RegularField interpolate(Field field, int[] outDims, float[][] outAffine)
     {
         return interpolate(field, outDims, outAffine, COMPUTE_OUTPUT);
     }

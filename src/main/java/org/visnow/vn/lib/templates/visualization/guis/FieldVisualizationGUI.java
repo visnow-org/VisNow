@@ -35,6 +35,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import org.visnow.jscic.Field;
 import org.visnow.vn.geometries.gui.PresentationGUI;
+import org.visnow.vn.geometries.gui.SubwindowsGUI;
 import org.visnow.vn.system.swing.CustomSizePanel;
 
 /**
@@ -44,6 +45,7 @@ import org.visnow.vn.system.swing.CustomSizePanel;
 public class FieldVisualizationGUI extends javax.swing.JPanel
 {
     private JPanel computePanel;
+    private final SubwindowsGUI subwindowsGUI = new SubwindowsGUI();
 
     protected Field inField;
     protected CardLayout cL;
@@ -51,17 +53,27 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
     /**
      * Creates new form FieldVisualizationGUI
      */
-    public FieldVisualizationGUI()
+    public FieldVisualizationGUI(boolean subwindowsCapable)
     {
         initComponents();
+        if (subwindowsCapable)
+            mainPane.add("subwindows", subwindowsGUI);
         postInitComponents();
+    }
+
+    /**
+     * Creates new form FieldVisualizationGUI
+     */
+    public FieldVisualizationGUI()
+    {
+        this(false);
     }
 
     private void postInitComponents()
     {
         computePanel = new CustomSizePanel(new BorderLayout());
         computeScrollPane.setViewportView(computePanel);
-        hidePresentation();
+        showPresentation();
     }
 
     public void hidePresentation()
@@ -113,14 +125,17 @@ public class FieldVisualizationGUI extends javax.swing.JPanel
     {
         addComputeGUI(gui, "Computation");
     }
+
+    public SubwindowsGUI getSubwindowsGUI()
+    {
+        return subwindowsGUI;
+    }
     
     public void insertAdditionalGUI(JPanel gui, String title)
     {
-        JPanel additionalPanel = new CustomSizePanel(new BorderLayout());
         JScrollPane additionalScrollPane = new javax.swing.JScrollPane();
-        additionalScrollPane.setViewportView(additionalPanel);
-        additionalPanel.add(gui, BorderLayout.NORTH);
-        mainPane.insertTab(title, null, additionalScrollPane, "", 1);
+        additionalScrollPane.setViewportView(gui);
+        mainPane.addTab(title, additionalScrollPane);
     }
 
     public PresentationGUI getPresentationGUI()

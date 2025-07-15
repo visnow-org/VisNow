@@ -36,14 +36,15 @@ import org.visnow.jscic.RegularField;
 import org.visnow.jscic.dataarrays.DataArray;
 import org.visnow.vn.engine.core.InputEgg;
 import org.visnow.vn.engine.core.OutputEgg;
-import static org.visnow.vn.gui.widgets.RunButton.RunState.NO_RUN;
-import org.visnow.vn.lib.gui.ComponentBasedUI.value.ComponentValue;
+import org.visnow.vn.engine.core.Parameter;
+import static org.visnow.vn.gui.widgets.RunButton.RunState.*;
 import org.visnow.vn.lib.templates.visualization.modules.OutFieldVisualizationModule;
 import org.visnow.vn.lib.types.VNField;
 import org.visnow.vn.lib.types.VNIrregularField;
 import org.visnow.vn.lib.utils.SwingInstancer;
 import org.visnow.vn.lib.utils.field.subset.subvolume.IrregularFieldSplitter;
 import org.visnow.vn.lib.utils.field.subset.subvolume.RegularFieldSplitter;
+import static org.visnow.vn.lib.basic.mappers.Isovolume.IsovolumeShared.*;
 
 /**
  * @author Krzysztof S. Nowinski (know@icm.edu.pl) Warsaw University,
@@ -69,29 +70,33 @@ public class Isovolume extends OutFieldVisualizationModule {
     protected RegularField regularInField;
     protected GUI computeUI = null;
     protected boolean fromGUI = false;
-    protected Params params;
-    protected ComponentValue threshold;
     protected boolean debug = true;
     protected boolean ignoreUI = false;
+    private int runQueue = 0;
 
     public Isovolume() {
-        parameters = params = new Params();
-        threshold = params.getThreshold();
         SwingInstancer.swingRunAndWait(() -> {
             computeUI = new GUI();
-            computeUI.setParams(params);
+            computeUI.setParams(parameters);
             ui.addComputeGUI(computeUI);
         });
         outObj.setName("isovolume");
-        params.addChangeListener((ChangeEvent evt) -> {
-            if (ignoreUI || params.getRunState() == NO_RUN) {
-                ignoreUI = false;
+        parameters.addParameterChangelistener((String name) -> {
+            if (!parameters.isParameterActive())
                 return;
-            }
-            fromGUI = true;
-            startAction();
+            if (name != null && name.equals(RUNNING_MESSAGE.getName()) && parameters.get(RUNNING_MESSAGE) == RUN_ONCE) {
+                runQueue++;
+                startAction();
+            } else if (parameters.get(RUNNING_MESSAGE) == RUN_DYNAMICALLY)
+                startAction();
         });
         setPanel(ui);
+    }
+    
+    @Override
+    protected Parameter[] createDefaultParameters()
+    {
+        return IsovolumeShared.createDefaultParametersAsList();
     }
 
     @Override
@@ -108,9 +113,9 @@ public class Isovolume extends OutFieldVisualizationModule {
                     }
                     if (inField == null || inField != newInField) {
                         inField = newInField;
-                        threshold.setContainerSchema(inField.getSchema());
+                        parameters.get(THRESHOLD).setContainer(inField);
                         outField = outIrregularField = null;
-                        if (params.getRunState() == NO_RUN) {
+                        if (parameters.get(RUNNING_MESSAGE) == NO_RUN) {
                             prepareOutputGeometry();
                             show();
                         }
@@ -119,18 +124,18 @@ public class Isovolume extends OutFieldVisualizationModule {
                 }
             }
             fromGUI = false;
-            if (params.getRunState() == NO_RUN)
+            if (parameters.get(RUNNING_MESSAGE) == NO_RUN)
                 return;
-            params.setRunState(NO_RUN);
+            parameters.set(RUNNING_MESSAGE, NO_RUN);
 
-            DataArray isoDataArray = inField.getComponent(threshold.getComponentName());
-            float thr = threshold.getValue();
+            DataArray isoDataArray = inField.getComponent(parameters.get(THRESHOLD).getComponentName());
+            float thr = parameters.get(THRESHOLD).getValue();
             if (inField instanceof IrregularField)
                 outIrregularField = IrregularFieldSplitter.splitField((IrregularField)inField, isoDataArray.getRawFloatArray(), isoDataArray.getVectorLength(),
-                                                                     thr, params.getType() > 0);
+                                                                      thr, parameters.get(ABOVE));
             else
                 outIrregularField = RegularFieldSplitter.splitField((RegularField)inField, isoDataArray.getRawFloatArray(), isoDataArray.getVectorLength(),
-                                                                     thr, params.getType() > 0);
+                                                                     thr, parameters.get(ABOVE));
             if (outIrregularField != null) {
                 setOutputValue("outField", new VNIrregularField(outIrregularField));
             } else {

@@ -78,9 +78,6 @@
       <SubComponents>
         <Component class="org.visnow.vn.gui.components.NumericTextField" name="maxNF">
           <Properties>
-            <Property name="value" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
-              <Connection code="Double.MAX_VALUE" type="code"/>
-            </Property>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="f7" green="f7" red="f7" type="rgb"/>
             </Property>
@@ -92,9 +89,13 @@
               </Border>
             </Property>
             <Property name="horizontalAlignment" type="int" value="4"/>
+            <Property name="value" type="java.lang.Number" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="Double.MAX_VALUE" type="code"/>
+            </Property>
           </Properties>
           <Events>
             <EventHandler event="userChangeAction" listener="org.visnow.vn.gui.swingwrappers.UserActionListener" parameters="org.visnow.vn.gui.swingwrappers.UserEvent" handler="maxNFValueChangedAction"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="maxNFActionPerformed"/>
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout" value="org.netbeans.modules.form.compat2.layouts.DesignGridBagLayout$GridBagConstraintsDescription">

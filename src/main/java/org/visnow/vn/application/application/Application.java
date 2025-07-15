@@ -31,9 +31,6 @@ package org.visnow.vn.application.application;
 import java.awt.Point;
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import javax.swing.SwingUtilities;
@@ -63,7 +60,6 @@ public class Application
 
     public static enum ApplicationStatus
     {
-
         OK,
         WARNING,
         ERROR

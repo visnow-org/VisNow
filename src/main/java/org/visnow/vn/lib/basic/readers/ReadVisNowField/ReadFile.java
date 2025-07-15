@@ -36,7 +36,11 @@ import java.util.Scanner;
 import javax.imageio.stream.FileImageInputStream;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
+import org.visnow.jscic.CellArray;
+import org.visnow.jscic.CellSet;
 import org.visnow.jscic.Field;
+import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.cells.CellType;
 import org.visnow.vn.engine.core.ProgressAgent;
 import org.visnow.vn.lib.basic.readers.ReadVisNowField.utils.*;
 import org.visnow.vn.lib.utils.io.VNIOException;
@@ -182,6 +186,7 @@ public class ReadFile
                     sectionReader.setSectionSchema((FileSectionSchema) partSchema, 0, fileSchema.getDecimalSeparator(), fileSchema.getEntrySeparator());
                     if (sectionReader.readSection() > 1)
                         return;
+           
                     fileSchema.setLastRead(0);
                     currentPart += 1;
                     if(progressAgent != null) progressAgent.setProgress(((float)file + (float)currentPart / partCount)/ nFiles );

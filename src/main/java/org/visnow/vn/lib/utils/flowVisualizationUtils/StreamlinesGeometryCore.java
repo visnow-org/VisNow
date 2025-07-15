@@ -28,15 +28,15 @@
 
 package org.visnow.vn.lib.utils.flowVisualizationUtils;
 
-import java.util.Arrays;
+import java.util.Vector;
 import org.jogamp.java3d.GeometryArray;
-import org.jogamp.java3d.IndexedGeometryArray;
-import org.jogamp.java3d.IndexedLineStripArray;
+import org.jogamp.java3d.LineStripArray;
 import org.visnow.jlargearrays.FloatLargeArray;
 import org.visnow.jscic.Field;
 import org.visnow.jscic.IrregularField;
+import org.visnow.jscic.PolystripCellArray;
+import org.visnow.jscic.cells.CellType;
 import org.visnow.jscic.dataarrays.DataArray;
-import org.visnow.vn.engine.core.ParameterChangeListener;
 
 import org.visnow.vn.engine.core.Parameters;
 import org.visnow.vn.engine.core.ProgressAgent;
@@ -87,9 +87,10 @@ abstract public class StreamlinesGeometryCore
     protected byte[] mask = null;
     protected byte[] colors = null;
 
+    protected Vector<int[]> polylines = new Vector<>();
     protected StreamlinePresentationParams presentationParams;
     protected ProgressAgent progressAgent = null;
-    protected IndexedLineStripArray lineStrips = null;
+    protected LineStripArray lineStrips = null;
     protected OpenShape3D lineShape = new OpenShape3D();
     protected OpenAppearance appearance = new OpenAppearance();
     protected OpenLineAttributes lineAttributes = new OpenLineAttributes(1.f, OpenLineAttributes.PATTERN_SOLID, true);
@@ -138,17 +139,26 @@ abstract public class StreamlinesGeometryCore
     public DataArray computeApproximatePeriodicity()
     {
         float[] outCrds = outField.getCoords(0).getData();
+        Vector<int[]> trajectories = ((PolystripCellArray)outField.getCellSet(0).
+                                     getCellArray(CellType.SEGMENT)).getPolystrips();
         float[] periodicityIndices = new float[nvert];
         int nValidSrc = nvert / nSteps;
-        for (int iPoint = 0; iPoint < nValidSrc; iPoint++) {
+        for (int[] trajectory : trajectories) {
+            if (trajectory.length < 10) {
+                for (int i = 0; i < trajectory.length; i++) 
+                    periodicityIndices[trajectory[i]] = 0;
+                continue;
+            }
             float[] startPoint = new float[3];
-            System.arraycopy(outCrds, 3 * iPoint, startPoint, 0, 3);
+            System.arraycopy(outCrds, 3 *trajectory[0] , startPoint, 0, 3);
             float maxDist = 0;
             float periodicityIndex = 1;
-            for (int step = 1; step < nSteps; step++)
+            int iPoint = 0;
+            for (int step = 1; step < trajectory.length; step++)
                 try {
+                    iPoint = trajectory[step];
                     float[] cPoint = new float[3];
-                    System.arraycopy(outCrds, (nValidSrc * step + iPoint) * 3, cPoint, 0, 3);
+                    System.arraycopy(outCrds, 3 * iPoint, cPoint, 0, 3);
                     float dist = 0;
                     for (int j = 0; j < 3; j++)
                         dist += (cPoint[j] - startPoint[j]) * (cPoint[j] - startPoint[j]);
@@ -164,8 +174,8 @@ abstract public class StreamlinesGeometryCore
                     System.out.printf("%8d %5d %5d %5d %8d%n", outCrds.length, nSrc, step, iPoint, (nSrc * step + iPoint) * 3);
                 }
             periodicityIndex = 1 - (float)Math.sqrt(periodicityIndex);
-            for (int i = 0; i < nSteps; i++)
-                periodicityIndices[nValidSrc * i + iPoint] = periodicityIndex;
+            for (int i = 0; i < trajectory.length; i++)
+                periodicityIndices[trajectory[i]] = periodicityIndex;
         }
         return DataArray.create(periodicityIndices, 1, "periodicity_index", "", null);
     }
@@ -181,28 +191,22 @@ abstract public class StreamlinesGeometryCore
     {
         if (outField == null)
             return;
-        coords = outField.getCoords(0);
-        colors = new byte[4 * nvert];
-        int[] coordIndices = new int[nvert];
+        polylines = ((PolystripCellArray)outField.getCellSet(0).
+                    getCellArray(CellType.SEGMENT)).getPolystrips();
         lineShape.removeAllGeometries();
-        int[] lineLengths = new int[nTrajects];
-        Arrays.fill(lineLengths, nSteps);
-        for (int i = 0, l = 0; i < nSteps; i++)
-            for (int j = 0; j < nTrajects; j++, l++)
-                coordIndices[j * nSteps + i] = l;
-        lineStrips = new IndexedLineStripArray(nvert,
-                                               GeometryArray.COORDINATES |
-                                               GeometryArray.COLOR_4 |
-                                               GeometryArray.BY_REFERENCE,
-                                               nvert, lineLengths);
-        lineStrips.setCapability(IndexedGeometryArray.ALLOW_COORDINATE_INDEX_READ);
-        lineStrips.setCapability(IndexedGeometryArray.ALLOW_COORDINATE_INDEX_WRITE);
+        int[] lineLengths = new int[polylines.size()];
+        for (int i = 0; i < lineLengths.length; i++) 
+            lineLengths[i] = polylines.get(i).length;
+        lineStrips = new LineStripArray(nvert,
+                                       GeometryArray.COORDINATES |
+                                       GeometryArray.COLOR_4 |
+                                       GeometryArray.BY_REFERENCE,
+                                       lineLengths);
         lineStrips.setCapability(GeometryArray.ALLOW_REF_DATA_READ);
         lineStrips.setCapability(GeometryArray.ALLOW_REF_DATA_WRITE);
-        lineStrips.setCoordinateIndices(0, coordIndices);
-        lineStrips.setColorIndices(0, coordIndices);
-        lineStrips.setCoordRefFloat(coords.getData());
-        ColorMapper.map(outField, dataMappingParams, colors);
+        lineStrips.setCoordRefFloat(outField.getCoords(0).getData());
+        colors = null;
+        colors = ColorMapper.map(outField, dataMappingParams, colors);
         lineStrips.setColorRefByte(colors);
         lineShape.addGeometry(lineStrips);
         lineAttributes.setLineWidth(presentationParams.getLineWidth());
