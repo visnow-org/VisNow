@@ -42,7 +42,7 @@ The output field is regular 2D or 1D with affine geometry.
 
 ### **Computation parameters**
 
-**![](images/image1.png)**
+![](images/image1.png)
 
 The **projection method** drop down list chooses between several projection methods: *Maximum, Minimum, Mean, Normalized mean*.
 
@@ -54,7 +54,7 @@ If the input field is 3D the **second projection axis** checkbox can be switched
 
 ### **Example**
 
-**![](images/image2.png)**
+![](images/image2.png)
 
 Choose the **test field** module from test objects library, **simple projection** module from data filters library, **graph 3D** and **axes 3D** modules from 2D field mappers library and connect them. In the test field module choose 3D. In the simple projection module UI choose *k* as the first projection axis with *Maximum* projection method. In graph 3D module UI switch *set axis to data range* option on.
 
