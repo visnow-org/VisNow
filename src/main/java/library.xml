@@ -47,12 +47,14 @@
             <core package="org.visnow.vn.lib.basic.readers.ExtendedReadGADGET2"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadEnSightGoldCase"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadFluent"/>
+            <core package="org.visnow.vn.lib.basic.readers.ReadTetGen"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadSTL"/>
         </folder>
         <core package="org.visnow.vn.lib.basic.readers.ReadVisNowField"/>
         <core package="org.visnow.vn.lib.basic.readers.ReadVTK"/>
     </folder>
     <folder name="test objects" autosort="yes">
+        <core package="org.visnow.vn.lib.basic.testdata.DevelopmentTestRegularField"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestField"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestPoints"/>
         <core package="org.visnow.vn.lib.basic.testdata.TestLineMesh"/>
@@ -125,7 +127,6 @@
         <core package="org.visnow.vn.lib.basic.filters.MulticomponentHistogram"/>
         <core package="org.visnow.vn.lib.basic.filters.AreaStatistics"/>
         <core package="org.visnow.vn.lib.basic.mappers.AreaBoundaries"/>
-        <core package="org.visnow.vn.lib.basic.mappers.ParallelCoordinates"/>
         <core package="org.visnow.vn.lib.basic.mappers.BoxPlot"/>
         <core package="org.visnow.vn.lib.basic.mappers.Histograms"/>
         <core package="org.visnow.vn.lib.basic.mappers.TimeGraphs"/>
@@ -139,6 +140,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.ConnectedComponents"/>
         <core package="org.visnow.vn.lib.basic.mappers.ScaleCells"/>
         <core package="org.visnow.vn.lib.basic.mappers.CellCenters"/>
+        <core package="org.visnow.vn.lib.basic.mappers.FlowVisualization"/>
         <core package="org.visnow.vn.lib.basic.mappers.TimeGraphs"/>
         <core package="org.visnow.vn.lib.basic.mappers.Tubes"/>
         <core package="org.visnow.vn.lib.basic.mappers.Ribbons"/>
@@ -151,8 +153,7 @@
         <core package="org.visnow.vn.lib.basic.mappers.VolumeRenderer"/>
         <core package="org.visnow.vn.lib.basic.mappers.PlanarSlice"/>
         <core package="org.visnow.vn.lib.basic.mappers.RegularFieldSlice"/>
-        <core package="org.visnow.vn.lib.basic.mappers.InterpolatedSlice"/>
-        <core package="org.visnow.vn.lib.basic.mappers.FlowVisualization"/>
+        <core package="org.visnow.vn.lib.basic.mappers.InterpolatedSlice"/>        
         <core package="org.visnow.vn.lib.basic.mappers.VectorFieldDisplacement"/>
         <core package="org.visnow.vn.lib.basic.mappers.ObjectFlow"/>
         <core package="org.visnow.vn.lib.basic.mappers.Trajectories"/>
@@ -165,7 +166,6 @@
         <core package="org.visnow.vn.lib.basic.mappers.RibbonPlot"/>
         <core package="org.visnow.vn.lib.basic.mappers.CityPlot"/>
         <core package="org.visnow.vn.lib.basic.mappers.LineProbe"/>
-        <core package="org.visnow.vn.lib.basic.mappers.FlowVisualization"/>
     </folder>
     <folder name="1D field mappers" autosort="yes">
         <core package="org.visnow.vn.lib.basic.mappers.Graph"/>
