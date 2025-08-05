@@ -3,10 +3,6 @@
     This library contains internal VisNow modules for acquiring,
     analysing and displaying data.
     -->
-    <core package="org.visnow.vn.lib.basic.readers.ReadVisNowField"/>
-    <core package="org.visnow.vn.lib.basic.viewers.Viewer2D"/>
-    <core package="org.visnow.vn.lib.basic.viewers.Viewer3D"/>
-    <core package="org.visnow.vn.lib.basic.viewers.FieldViewer3D"/>
     <folder name="readers" open="yes">
         <core package="org.visnow.vn.lib.basic.readers.ReadVisNowField"/>
         <core package="org.visnow.vn.lib.basic.readers.ReadVTK"/>
