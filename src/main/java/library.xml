@@ -4,8 +4,6 @@
     analysing and displaying data.
     -->
     <folder name="readers" open="yes">
-        <core package="org.visnow.vn.lib.basic.readers.ReadVisNowField"/>
-        <core package="org.visnow.vn.lib.basic.readers.ReadVTK"/>
         <folder name="Geometry data readers">
             <core package="org.visnow.vn.lib.basic.readers.ReadImage"/>
             <core package="org.visnow.vn.lib.basic.readers.ReadSTL"/>
@@ -53,7 +51,6 @@
         </folder>
         <core package="org.visnow.vn.lib.basic.readers.ReadVisNowField"/>
         <core package="org.visnow.vn.lib.basic.readers.ReadVTK"/>
-        <core package="org.visnow.vn.lib.basic.readers.material_science.ReadVASP"/>
     </folder>
     <folder name="test objects" autosort="yes">
         <core package="org.visnow.vn.lib.basic.testdata.TestField"/>
