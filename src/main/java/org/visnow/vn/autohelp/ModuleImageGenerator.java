@@ -34,18 +34,12 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import javax.swing.JFrame;
 import org.visnow.vn.application.area.widgets.ModulePanel;
-import static org.visnow.vn.autohelp.AutoHelpGenerator.toCapital;
 import org.visnow.vn.engine.core.ModuleCore;
 import org.visnow.vn.engine.core.ModuleXMLReader;
 import org.visnow.vn.engine.main.ModuleBox;
-import org.visnow.vn.lib.utils.ImageUtils;
-import org.visnow.vn.lib.utils.SwingInstancer;
-import org.visnow.vn.system.main.VisNow;
 
 /**
  *
@@ -55,76 +49,7 @@ import org.visnow.vn.system.main.VisNow;
 public class ModuleImageGenerator
 {
 
-    public static void main(final String[] args)
-    {
-        SwingInstancer.swingRunAndWait(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                String libraryXml = AutoHelpGenerator.LIBRARY_XML;
-                String[] vnargs = new String[0];
-                VisNow.mainBlocking(vnargs, false);
-
-                String workDir = System.getProperty("user.dir");
-                String srcDir = workDir + File.separator + "src" + File.separator + "main" + File.separator + "java";
-                String resDir = workDir + File.separator + "src" + File.separator + "main" + File.separator + "resources";
-                System.out.println("scanning source dir: " + srcDir + File.separator + libraryXml);
-
-                ArrayList<String> modulePackageFilters = new ArrayList<String>();
-                modulePackageFilters.add("org.visnow.vn.lib.basic");
-                ArrayList<String> modules = AutoHelpGenerator.listModules(srcDir + File.separator + libraryXml, modulePackageFilters);
-                System.out.println("done.");
-
-                for (int i = 0; i < modules.size(); i++) {
-                    String module = modules.get(i);
-                    String moduleName =  null;
-                    try {
-                        String moduleXmlPath = srcDir + File.separator + module.replace(".", File.separator) + File.separator + "module.xml";
-                        File moduleXmlFile = new File(moduleXmlPath);
-                        InputStream is = new FileInputStream(moduleXmlFile);
-                        if (is == null) {
-                            System.err.println("Error reading module.xml for module: " + module);
-                            return;
-                        }
-                        String[] moduleInfo = ModuleXMLReader.getModuleInfoFromStream(module, is, null);
-                        is.close();
-                        moduleName = toCapital(moduleInfo[0]);
-                    } catch(Exception ex) {
-                        ex.printStackTrace();
-                    }
-                    
-                    BufferedImage img = createModuleImage(srcDir, module);
-                    if (img == null) {
-                        continue;
-                    }
-                    try {
-                        String location = resDir + File.separator +
-                            AutoHelpGenerator.AUTOHELP_ROOT + File.separator +
-                            AutoHelpGenerator.AUTOHELP_MODULES_DIR + File.separator +
-                            moduleName + File.separator +
-                            "resources" + File.separator;
-                        String imageFileName = "module_image_" + module + ".png";
-                        File dir = new File(location);
-                        if (!dir.exists()) {
-                            dir.mkdirs();
-                        }
-                        File imgFile = new File(location + File.separator + imageFileName);
-                        ImageUtils.writeImagePNG(img, imgFile);
-                        System.out.println("   written image " + (i + 1) + " of " + modules.size() + ": " + imageFileName);
-                    } catch (IOException ex) {
-                        ex.printStackTrace();
-                        continue;
-                    }
-                }
-                System.out.println("done.");
-                //System.exit(0);
-            }
-        });
-
-    }
-
-    private static BufferedImage createModuleImage(String srcDir, String module)
+    public static BufferedImage createModuleImage(String srcDir, String module)
     {
 
         String moduleName = null;

@@ -138,7 +138,7 @@ public class MainConfig
 
     //<editor-fold defaultstate="collapsed" desc=" [Constructor] - find config file ">
     //--------------------------------------------------------------------------
-    public MainConfig(String jarPath) throws VNOuterIOException
+    public MainConfig() throws VNOuterIOException
     {
         File file = new File(VISNOW_CONFIG_DIR);
         if (!file.exists()) {
@@ -1283,6 +1283,11 @@ public class MainConfig
         } catch (Exception e) {
             return false;
         }
+    }
+    
+    public String getDocsTopURL()
+    {
+        return getProperty("visnow.docs.url");
     }
 
 }

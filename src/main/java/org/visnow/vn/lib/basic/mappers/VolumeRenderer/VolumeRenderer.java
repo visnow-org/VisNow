@@ -150,7 +150,7 @@ public class VolumeRenderer extends VisualizationModule
         outObj.setCreator(this);
         colormapLegend.setParams(dataMappingParams.getColormapLegendParameters());
         outObj.addGeometry2D(colormapLegend);
-        needPowerOf2Textures = VisNow.get().getMainConfig().isPower2TextureNeeded();
+        needPowerOf2Textures = VisNow.get()!=null?VisNow.get().getMainConfig().isPower2TextureNeeded():false;
 
         projectionListener = (ProjectionEvent e) -> {
             locToWin = e.getLocalToWindow();

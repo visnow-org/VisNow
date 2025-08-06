@@ -16,5 +16,5 @@
     </outputs>    
     <parameters>
     </parameters>
-    <description value="creates labelled coordinate axes and box "/>
+    <description value="Creates labelled coordinate axes and box "/>
 </module>

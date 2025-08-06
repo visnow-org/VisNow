@@ -97,9 +97,11 @@ public class Viewer3D extends ModuleCore
             displayPanel.setControlsFrame(null);
             displayPanel.setControlsPanel(controlsPanel);
             internalFrame.setVisible(true);
-            MainWindow mainWindow = VisNow.get().getMainWindow();
-            frame.setBounds(VisNow.getPreferredViewerWindowBounds(mainWindow.getGraphicsConfiguration().getBounds(),
-                                                                  mainWindow.getBounds()));
+            if (VisNow.get() != null) {
+                MainWindow mainWindow = VisNow.get().getMainWindow();
+                frame.setBounds(VisNow.getPreferredViewerWindowBounds(mainWindow.getGraphicsConfiguration().getBounds(),
+                        mainWindow.getBounds()));
+            }
             frame.setVisible(!exportWindows);
         });
     }

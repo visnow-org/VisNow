@@ -151,7 +151,7 @@ public class LoopMetaBlock extends MetaBlock
             }
         }
         MainMetaBlock block = new MainMetaBlock(subtemplate, data);
-        return block.parseTemplate();
+        return block.parseTemplate().trim()+"\n";
     }
 
 }

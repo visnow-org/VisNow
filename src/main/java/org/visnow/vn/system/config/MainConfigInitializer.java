@@ -174,6 +174,8 @@ public class MainConfigInitializer
     public static void initProperties(File file) throws VNOuterIOException
     {
         Properties props = new Properties();
+        props.setProperty("visnow.docs.url", "https://visnow.readthedocs.io/");
+        
         props.setProperty("visnow.startupViewer3D", "true");
         props.setProperty("visnow.startupViewer2D", "false");
         props.setProperty("visnow.startupFieldViewer3D", "false");

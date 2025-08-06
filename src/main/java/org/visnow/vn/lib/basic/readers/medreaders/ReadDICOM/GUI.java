@@ -134,9 +134,9 @@ public class GUI extends javax.swing.JPanel
                 parameters.fireParameterChanged(null);
             }
         });
-        if ("meter".equalsIgnoreCase(VisNow.get().getMainConfig().getDefaultLengthUnit()))
+        if (VisNow.get()!=null && "meter".equalsIgnoreCase(VisNow.get().getMainConfig().getDefaultLengthUnit()))
             scaleMRB.setSelected(true);
-        else if ("centimeter".equalsIgnoreCase(VisNow.get().getMainConfig().getDefaultLengthUnit()))
+        else if (VisNow.get()!=null && "centimeter".equalsIgnoreCase(VisNow.get().getMainConfig().getDefaultLengthUnit()))
             scaleCMRB.setSelected(true);
         else
             scaleMMRB.setSelected(true);

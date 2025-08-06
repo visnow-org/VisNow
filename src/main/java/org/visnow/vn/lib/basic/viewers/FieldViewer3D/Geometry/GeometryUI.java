@@ -78,7 +78,8 @@ public class GeometryUI extends javax.swing.JPanel implements ListSelectionListe
         this.frame = frame;
         this.wizard = new PointsWizardDialog(frame, false);
         this.wizard2 = new ToolsActivityWizardDialog(frame, false);
-        fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getAdditionalConfigPath()));
+        if(VisNow.get()!=null)
+            fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getAdditionalConfigPath()));
         
         //---remove the below lines to show the disabled functions
         slicePositioningCB.setVisible(false);

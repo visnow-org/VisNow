@@ -210,6 +210,8 @@ public class DatFileChooser extends javax.swing.JDialog
 
     public void centerOnScreen()
     {
+        if(VisNow.get() == null)
+            return;
         int screenID = ScreenInfo.getScreenID(VisNow.get().getMainWindow());
         Dimension screenSize = ScreenInfo.getScreenDimension(screenID);
         int x = (screenSize.width - this.getWidth()) / 2;

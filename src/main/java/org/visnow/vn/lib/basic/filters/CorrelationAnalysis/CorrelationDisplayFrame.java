@@ -953,7 +953,7 @@ public class CorrelationDisplayFrame extends javax.swing.JFrame
     {//GEN-HEADEREND:event_csvItemActionPerformed
         if (corrArray == null || corrArray.length < 1)
             return;
-        if (lastPath == null)
+        if (lastPath == null && VisNow.get()!=null)
             fileChooser.setCurrentDirectory(new File(VisNow.get().getMainConfig().getWorkeffectPath()));
         else
             fileChooser.setCurrentDirectory(new File(lastPath));
